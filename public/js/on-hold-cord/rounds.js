@@ -29,13 +29,13 @@ export const ROUNDS = [
     ],
   },
   {
-    title: 'The old phone',
-    says: '“We sent your code to your old phone!”',
+    title: 'The old email',
+    says: '“Code sent to old, random email!”',
     oddball: 'sock',
     shelves: [{ x: 200, y: 460, width: 146 }, RIGHT, LEFT],
     who: [
       { name: 'flipPhone', x: 165, on: 0 },
-      { name: 'fax', x: 235, on: 0 },
+      { name: 'laptop', x: 235, on: 0 },
       { name: 'envelope', x: 308, on: 1 },
       { name: 'smartphone', x: 92, on: 2 },
     ],
