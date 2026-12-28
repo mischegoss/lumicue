@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LumiCue: the caregiving app that lets you goof off</title>
-<meta name="description" content="Remember when you only worried about getting a frog across the highway? Now you take care of everyone. LumiCue is an app full of dumb little games about caregiving. Coming soon.">
+<meta name="description" content="Remember when your biggest worry was getting a frog across the highway? Now you’re carrying everyone else. Take five minutes and play something silly. Ad-free, and we never sell your data.">
 <meta property="og:title" content="LumiCue: the caregiving app that lets you goof off">
-<meta property="og:description" content="Remember when you only worried about getting a frog across the highway? Now you take care of everyone. Take a minute.">
+<meta property="og:description" content="Now you’re carrying everyone else. Take five minutes, play something silly, and breathe. Completely ad-free.">
 <meta property="og:image" content="https://mylumicue.com/images/share-frog.png">
 <meta property="og:url" content="https://mylumicue.com/">
 <meta name="twitter:card" content="summary_large_image">
@@ -103,10 +103,7 @@ legend,.q{font:clamp(16px,4.3vw,20px)/1.5 Pixel,monospace;padding:0;margin:0 0 6
 #thanks{outline:0}
 [hidden]{display:none!important}
 
-.about{display:grid;gap:22px;align-items:start}
-.about img{display:block;width:170px;height:170px;filter:grayscale(1) contrast(1.1);mix-blend-mode:luminosity}
-.pic{background:var(--li);width:170px;border:4px solid var(--li);isolation:isolate}
-@media(min-width:640px){.about{grid-template-columns:178px 1fr;gap:34px}}
+.plain{list-style:none;padding:0;margin:0;display:grid;gap:14px;line-height:1.22}.plain li{padding-left:1.4em;text-indent:-1.4em}.plain li:before{content:"* ";display:inline-block;width:1.4em;text-indent:0;color:var(--pale)}
 footer{border-top:4px solid var(--li);padding:26px 0 30px;color:var(--pale);display:flex;flex-wrap:wrap;gap:4px 34px;justify-content:space-between}
 footer p{margin:0}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cur{animation:none}}
@@ -116,16 +113,16 @@ footer p{margin:0}
 <div class="screen">
   <header>
     <a class="logo" href="#top" aria-label="LumiCue home"><svg viewBox="12 6 40 53" aria-hidden="true"><path d="M32 8C29 16 25 20 23 26C21 24 19 25 19 28C16 31 14 37 14 43C14 52 21 57 32 57C43 57 50 52 50 43C50 37 48 31 45 28C44 24 41 21 38 19C37 15 35 12 33 10C32.5 12 32.5 14 32 8Z" fill="#fff"/><g stroke="#352879" stroke-width="1.6" stroke-linecap="round" fill="#352879"><circle cx="32" cy="44" r="3.2"/><path d="M32 35.5V38M32 50v2.5M23.5 44H26M38 44h2.5M26 38l1.8 1.8M36.2 48.2L38 50M26 50l1.8-1.8M36.2 39.8L38 38"/></g></svg>LumiCue</a>
-    <nav aria-label="Page"><a href="#app">The app</a><a href="#games">Games</a><a href="#signup">Get it first</a></nav>
+    <nav aria-label="Page"><a href="#games">Games</a><a href="#privacy">Your data</a><a href="#signup">Get it first</a></nav>
   </header>
 
   <main id="top">
     <p class="boot">64 THINGS ON YOUR LIST. 0 MINUTES FREE.<br>READY. <span class="cur"></span></p>
     <div class="hero">
       <div>
-        <h1>Remember when you only worried about getting a frog safely across the busy highway?</h1>
-        <p class="now">Now you take care of everyone.</p>
-        <p class="so">So take a minute. Play something dumb and relax.</p>
+        <h1>Remember when your biggest worry was getting a frog across the highway?</h1>
+        <p class="now">Now you’re carrying everyone else.</p>
+        <p class="so">Take five minutes, play something silly, and breathe. It’s completely ad-free.</p>
         <p class="what">LumiCue is a new app for caregivers, full of tiny games about the things that make you want to scream into a dish towel. It’s coming soon. <a href="#play">The frog is ready now.</a></p>
         <a class="btn" href="#signup">Get the app first</a>
       </div>
@@ -151,8 +148,8 @@ footer p{margin:0}
       <div class="two">
         <h2>Most caregiving apps give you more to do. This one doesn’t.</h2>
         <div>
-          <p class="lead">No reminders. No tracking. No tips. LumiCue is for the four minutes you’re stuck on hold, in the clinic parking lot, or hiding in the bathroom.</p>
-          <p class="pale">Every game takes about a minute and one finger. There are no ads, and you can drop it the second somebody yells your name.</p>
+          <p class="lead">No reminders. No charts. No tips. LumiCue is for the four minutes you’re stuck on hold, in the clinic parking lot, or hiding in the bathroom.</p>
+          <p class="pale">Every game takes about a minute and one finger, and you can drop it the second somebody yells your name.</p>
         </div>
       </div>
     </section>
@@ -217,18 +214,31 @@ footer p{margin:0}
           </div>
           <div class="hp" aria-hidden="true"><label for="website">Website (leave blank)</label><input id="website" tabindex="-1" autocomplete="off"></div>
           <div><p id="err" role="alert"></p><button class="btn" id="go" type="submit">Sign me up</button>
-          <p class="pale" style="margin:16px 0 0">Only LumiCue sees this, and we’ll only email you about LumiCue. Please leave out names and medical details.</p></div>
+          <p class="pale" style="margin:16px 0 0">We don’t sell your data. We’ll only email you about LumiCue. Please leave out other people’s names and any medical details.</p></div>
         </form>
       </div>
       <div id="thanks" tabindex="-1" hidden><h2>Got it. You’re on the list.</h2><p>And unlike the other lists, there’s nothing on this one you have to do. We’ll email you when the app is ready.</p><a class="btn" href="on-hold.html">Go shred something</a></div>
     </section>
 
-    <section id="about" class="about">
-      <div class="pic"><img src="images/headshot.jpg" width="170" height="170" loading="lazy" alt="Tamar Auber"></div>
-      <div><h2>Who’s behind this?</h2>
-        <p>I’m Tamar Auber, an instructional designer and software developer in New York. LumiCue grew out of caring for my grandmother and other people with memory loss.</p>
-        <p>There’s plenty out there for the person being cared for. This one is for you.</p>
-        <p><a href="mailto:hello@mylumicue.com">hello@mylumicue.com</a></p></div>
+    <section id="privacy">
+      <div class="two">
+        <h2>We don’t sell your data. Not to anyone. Not even the goat.</h2>
+        <div>
+          <p class="lead">You’ve filled out enough forms for people who lost them. Here’s the whole deal:</p>
+          <ul class="plain">
+            <li>The games never ask who you are, and they don’t send us anything about you.</li>
+            <li>If you sign up, we keep only what you put in the form. We use it to email you about LumiCue and pick the next games.</li>
+            <li>No ads, no ad trackers, and no selling your information.</li>
+            <li>Want off the list? Email <a href="mailto:hello@mylumicue.com">hello@mylumicue.com</a> and we’ll delete it. You won’t be put on hold.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="about">
+      <h2>A labor of love, from one tired caregiver to another.</h2>
+      <p class="lead">No gurus. No sunsets with quotes on them. Nobody here will ask if you’ve tried journaling.</p>
+      <p>Just one tired caregiver who figured you didn’t need another pamphlet. You needed a frog.</p>
     </section>
   </main>
   <footer><p>Best viewed with reading glasses.</p><p>© 2026 LumiCue. Built with care in NY &amp; WV.</p></footer>
@@ -322,10 +332,6 @@ form.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';
         addDoc,
         serverTimestamp,
       } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js'
-      import {
-        getAnalytics,
-        logEvent,
-      } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-analytics.js'
 
       // ⬇️ Firebase config for the my-lumicue project
       const firebaseConfig = {
@@ -335,12 +341,10 @@ form.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';
         storageBucket: 'my-lumicue.firebasestorage.app',
         messagingSenderId: '106863139505',
         appId: '1:106863139505:web:4f4bef34c27633dfb9a090',
-        measurementId: 'G-F0BNQ0TLHG',
       }
 
       const app = initializeApp(firebaseConfig)
       const db = getFirestore(app)
-      const analytics = getAnalytics(app)
 
       // Expose the submit function to the main (non-module) script
       window.submitWaitlist = async function ({ name, email, role, notes }) {
@@ -356,11 +360,6 @@ form.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';
         if (trimmedNotes) payload.notes = trimmedNotes.slice(0, 1000)
 
         const docRef = await addDoc(collection(db, 'waitlist'), payload)
-        // Track signup as a conversion event in Analytics
-        logEvent(analytics, 'waitlist_signup', {
-          role: role,
-          has_notes: Boolean(trimmedNotes),
-        })
         return docRef.id
       }
     </script>
