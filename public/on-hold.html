@@ -323,6 +323,7 @@ eat.onclick=()=>bite();
 addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&!e.repeat){e.preventDefault();bite()}});
 addEventListener('contextmenu',e=>e.preventDefault());
 
+if(window.name==='demo')$('more').target='_parent'; // playing inside the home page
 $('again').onclick=()=>{fresh();keep();start()};
 $('send').onclick=async()=>{const text=`I got A REAL HUMAN in ${last()} shreds. How long will you be on hold?`,url=SHARE_URL||(/^http/.test(location.protocol)?location.href:'');
   const d={title:'On Hold? Shred It!',text};if(url)d.url=url;
