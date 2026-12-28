@@ -1,260 +1,178 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LumiCue: short, silly games for caregivers</title>
-<meta name="description" content="LumiCue is a new app of short, funny, ad-free games for caregivers. Play the first demo now.">
-<meta property="og:title" content="LumiCue: short, silly games for caregivers">
-<meta property="og:description" content="Take five minutes, play something silly, and breathe. Completely ad-free.">
-<meta property="og:image" content="https://mylumicue.com/images/share-frog.png">
-<meta property="og:url" content="https://mylumicue.com/">
-<meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h2v1h4V1h2v1h1v2h1v4h-1v2H1V8H0V4h1V2h1z' fill='%231F7A3A'/%3E%3Cpath d='M2 2h2v2H2zM8 2h2v2H8z' fill='%23fff'/%3E%3Cpath d='M3 3h1v1H3zM8 3h1v1H8zM2 6h1v1h6V6h1v1H9v1H3V7H2z'/%3E%3C/svg%3E">
-<style>
-@font-face{font-family:Pixel;font-display:swap;src:url(fonts/press-start-2p.woff2) format("woff2")}
-@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-400.woff2) format("woff2")}
-@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-800.woff2) format("woff2")}
-/* Highway signs: made to be read fast. Sign green, warning yellow, white and asphalt. Overpass is the free version of the road-sign typeface. */
-:root{--green:#005A34;--yellow:#FFD02E;--road:#333;--ink:#141414}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--ink);font:400 22px/1.5 Overpass,Verdana,sans-serif}
-.w{width:min(100% - 36px,960px);margin:0 auto}
-h1,h2{font-weight:800;line-height:1.14;margin:0 0 .45em;text-wrap:balance;letter-spacing:-.005em}
-h1{font-size:clamp(33px,8.6vw,56px)}h2{font-size:clamp(30px,7.4vw,44px)}
-p{margin:0 0 .8em;text-wrap:pretty}
-:focus-visible{outline:4px solid #0B4BD8;outline-offset:3px;box-shadow:0 0 0 3px #fff}
-.skip{position:absolute;left:-9999px;background:#fff;color:#000;padding:12px;z-index:9}.skip:focus{left:8px;top:8px}
-header{background:var(--green);color:#fff;padding:13px 0 11px}
-.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:30px;line-height:1;margin:0}.logo svg{width:25px;height:33px}.logo span{padding-top:6px}
-section{padding:56px 0}.play{padding:0}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LumiCue: short, silly games for caregivers</title>
+    <meta
+      name="description"
+      content="LumiCue is an app filled with short, snarkily fun, low-tech games for caregivers. No ads. Play the first demo now." />
+    <meta property="og:title" content="LumiCue: short, silly games for caregivers" />
+    <meta
+      property="og:description"
+      content="Take five minutes, play something silly, and breathe. Completely ad-free." />
+    <meta property="og:image" content="https://mylumicue.com/images/share-frog.png" />
+    <meta property="og:url" content="https://mylumicue.com/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h2v1h4V1h2v1h1v2h1v4h-1v2H1V8H0V4h1V2h1z' fill='%231F7A3A'/%3E%3Cpath d='M2 2h2v2H2zM8 2h2v2H8z' fill='%23fff'/%3E%3Cpath d='M3 3h1v1H3zM8 3h1v1H8zM2 6h1v1h6V6h1v1H9v1H3V7H2z'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="css/home/base.css" />
+    <link rel="stylesheet" href="css/home/frog.css" />
+    <link rel="stylesheet" href="css/home/sections.css" />
+    <link rel="stylesheet" href="css/home/form.css" />
+    <script type="module" src="js/home/main.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <header>
+      <div class="wrap">
+        <p class="logo">
+          <svg viewBox="12 6 40 53" aria-hidden="true">
+            <path
+              d="M32 8C29 16 25 20 23 26C21 24 19 25 19 28C16 31 14 37 14 43C14 52 21 57 32 57C43 57 50 52 50 43C50 37 48 31 45 28C44 24 41 21 38 19C37 15 35 12 33 10C32.5 12 32.5 14 32 8Z"
+              fill="#fff" />
+            <g stroke="#005A34" stroke-width="1.6" stroke-linecap="round" fill="#005A34">
+              <circle cx="32" cy="44" r="3.2" />
+              <path
+                d="M32 35.5V38M32 50v2.5M23.5 44H26M38 44h2.5M26 38l1.8 1.8M36.2 48.2L38 50M26 50l1.8-1.8M36.2 39.8L38 38" />
+            </g></svg
+          ><span>LumiCue</span>
+        </p>
+      </div>
+    </header>
 
-/* frog game */
-.banner{position:relative;background:var(--road)}
-#road{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-#road:focus-visible{outline:5px solid #fff;outline-offset:-9px;box-shadow:inset 0 0 0 4px #0B4BD8}
-canvas{display:block;width:100%;height:288px;image-rendering:pixelated}
-.hud{background:var(--road);color:#fff;padding:11px 0 8px;font-weight:800;line-height:1.3}
-.hud .w{display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:62px}.hud p{margin:0}#count{flex:none;color:var(--yellow)}
-#try{flex:none;font:800 24px/1.2 Overpass,Verdana,sans-serif;color:#000;background:var(--yellow);border:3px solid #000;border-radius:10px;padding:13px 24px 9px;min-height:54px;cursor:pointer}#try:hover{background:#FFE07A}
+    <!-- Frog game: js/home/frog -->
+    <section class="frog-game" aria-label="Frog game">
+      <div class="banner">
+        <button
+          id="road"
+          type="button"
+          aria-label="Frog game. Press to hop one lane forward. Get across without getting hit."
+          aria-describedby="frog-message">
+          <canvas id="road-canvas"></canvas>
+        </button>
+      </div>
+      <div class="frog-bar">
+        <div class="wrap">
+          <p id="frog-message" role="status">Get the frog across the road.</p>
+          <button id="try-frog" type="button">Try it</button>
+          <p id="frog-score" hidden>Crossed: <span id="frog-score-number">0</span></p>
+        </div>
+      </div>
+    </section>
 
-/* headline sign */
-.hero{background:#DDEFFA;padding:62px 0 0}
-.sign{position:relative;background:var(--green);color:#fff;border-radius:22px;padding:9px;z-index:1}
-.sign>div{border:5px solid #fff;border-radius:15px;padding:clamp(22px,5vw,44px) clamp(18px,5vw,48px) clamp(14px,4vw,32px)}
-.tab{position:absolute;right:26px;bottom:calc(100% - 9px);background:var(--green);border-radius:12px 12px 0 0;padding:9px 9px 0;font-weight:800;font-size:20px;line-height:1;margin:0}
-.tab span{display:block;border:4px solid #fff;border-bottom:0;border-radius:7px 7px 0 0;padding:9px 14px 6px}
-.sign .big{font-size:clamp(24px,5.6vw,31px);line-height:1.35}
-.posts{height:54px;margin:0 14%;border:solid #7B8794;border-width:0 18px}
+    <main id="main">
+      <!-- Headline, on a highway sign -->
+      <section class="hero">
+        <div class="wrap">
+          <div class="sign">
+            <p class="sign-tab"><span>Rest stop: 5 min</span></p>
+            <div>
+              <h1>Remember when your biggest worry was getting a frog across the highway?</h1>
+              <p class="lead">
+                Now you’re carrying everyone else. Take five minutes, play something silly, and breathe. It’s completely
+                ad-free.
+              </p>
+            </div>
+          </div>
+          <div class="sign-posts"></div>
+        </div>
+      </section>
 
-.what .w{max-width:760px}.what p{font-size:clamp(22px,5vw,26px)}.what p:last-child{margin:0}strong{font-weight:800}
-.demo{background:var(--yellow)}
-.demo .w{display:grid;gap:26px;align-items:center}
-.demo ol{margin:0 0 .8em;padding-left:1.25em}.demo li{padding-left:.2em;margin-bottom:.35em}
-.demo iframe{display:block;width:100%;max-width:336px;height:580px;margin:0 auto;border:6px solid #000;border-radius:14px;background:#3B1ED4}
-@media(min-width:800px){.demo .w{grid-template-columns:1fr 380px;gap:64px}.demo iframe{max-width:none;height:660px}}
+      <!-- What is LumiCue? -->
+      <section class="about">
+        <div class="wrap">
+          <h2>What is LumiCue?</h2>
+          <p>
+            LumiCue is an app filled with short, snarkily fun, low-tech games for caregivers. No advice, no extra stress, no ragebaiting calls
+            for you to “just relax for a while.”
+          </p>
+          <p>
+            Instead, each game takes something that drives you up the wall and lets you shred it, squash it, or launch
+            it into space. Then you get back to your day.
+          </p>
+          <p><strong>LumiCue is coming soon. Meanwhile, you can try out a preview below.</strong></p>
+        </div>
+      </section>
 
-.ask{background:var(--green);color:#fff}
-.ask .w,.tell .w{max-width:760px}
-form{display:grid;gap:22px}
-label{display:block;font-weight:800;font-size:25px;line-height:1.25;margin-bottom:7px}
-input,textarea{display:block;width:100%;font:400 22px/1.4 Overpass,Verdana,sans-serif;color:#000;background:#fff;border:3px solid #000;border-radius:9px;padding:12px 14px;min-height:60px}
-.ask :focus-visible{outline-color:var(--yellow);box-shadow:none}
-[aria-invalid=true]{outline:5px solid var(--yellow)}
-#go{font:800 27px/1.2 Overpass,Verdana,sans-serif;color:#000;background:var(--yellow);border:4px solid #000;border-radius:12px;padding:17px 34px 12px;min-height:64px;cursor:pointer}
-#go:hover{background:#FFE07A}
-#err{font-weight:800;color:var(--yellow);margin:0}#err:empty{display:none}
-#thanks{outline:0}
-.hp{position:absolute;left:-9999px}
-[hidden]{display:none!important}
+      <!-- Playable demo: on-hold.html and js/on-hold -->
+      <section class="demo">
+        <div class="wrap">
+          <div>
+            <h2>Try a game:<br />On Hold? Shred It!</h2>
+            <p>You’re on hold with the pharmacy. Again.</p>
+            <ol>
+              <li>Swipe the card down into the shredder.</li>
+              <li>Watch your hold time go up or down.</li>
+              <li>Keep shredding until a real person answers.</li>
+            </ol>
+            <p>It takes about a minute. There’s no sound.</p>
+          </div>
+          <iframe name="demo" src="on-hold.html" title="On Hold? Shred It! Playable game" loading="lazy"></iframe>
+        </div>
+      </section>
 
-.rule{max-width:620px;margin:0 auto;background:#fff;border:7px solid #000;border-radius:18px;padding:30px clamp(18px,5vw,40px) 16px;text-align:center}
-.love{background:var(--road);color:#fff;text-align:center;padding:0 0 46px}
-.love:before{content:"";display:block;height:10px;margin-bottom:46px;background:repeating-linear-gradient(90deg,var(--yellow) 0 56px,transparent 56px 96px)}
-footer{background:var(--road);color:#fff;text-align:center;padding:0 0 30px;font-size:19px}footer p{margin:0}
-</style>
-</head>
-<body>
-<a class="skip" href="#main">Skip to main content</a>
-<header><div class="w"><p class="logo"><svg viewBox="12 6 40 53" aria-hidden="true"><path d="M32 8C29 16 25 20 23 26C21 24 19 25 19 28C16 31 14 37 14 43C14 52 21 57 32 57C43 57 50 52 50 43C50 37 48 31 45 28C44 24 41 21 38 19C37 15 35 12 33 10C32.5 12 32.5 14 32 8Z" fill="#fff"/><g stroke="#005A34" stroke-width="1.6" stroke-linecap="round" fill="#005A34"><circle cx="32" cy="44" r="3.2"/><path d="M32 35.5V38M32 50v2.5M23.5 44H26M38 44h2.5M26 38l1.8 1.8M36.2 48.2L38 50M26 50l1.8-1.8M36.2 39.8L38 38"/></g></svg><span>LumiCue</span></p></div></header>
+      <!-- Sign-up form: js/home/signup-form.js -->
+      <section class="signup" id="signup">
+        <div class="wrap">
+          <div id="signup-questions">
+            <h2>Help us make the next game</h2>
+            <p>We’ll also email you when the app is ready.</p>
+            <form id="signup-form" novalidate>
+              <div>
+                <label for="bugging-you">What’s bugging you?</label
+                ><textarea id="bugging-you" rows="2" maxlength="450"></textarea>
+              </div>
+              <div>
+                <label for="next-game">What game would you like to see next?</label
+                ><textarea id="next-game" rows="2" maxlength="450"></textarea>
+              </div>
+              <div>
+                <label for="email">Your email</label
+                ><input
+                  id="email"
+                  type="email"
+                  autocomplete="email"
+                  maxlength="200"
+                  required
+                  aria-describedby="signup-error" />
+              </div>
+              <div class="bot-trap" aria-hidden="true">
+                <label for="website">Leave this blank</label><input id="website" tabindex="-1" autocomplete="off" />
+              </div>
+              <p id="signup-error" role="alert"></p>
+              <div><button id="signup-button" type="submit">Let us know</button></div>
+            </form>
+          </div>
+          <div id="signup-thanks" tabindex="-1" hidden>
+            <h2>Thank you. We got it.</h2>
+            <p>We’ll email you when the app is ready. That’s one thing you can stop thinking about.</p>
+          </div>
+        </div>
+      </section>
 
-<section class="play" aria-label="Frog game">
-<div class="banner">
-  <button id="road" type="button" aria-label="Frog game. Press to hop one lane forward. Get across without getting hit." aria-describedby="says"><canvas id="c" height="144"></canvas></button>
-</div>
-<div class="hud"><div class="w"><p id="says" role="status">Get the frog across the road.</p><button id="try" type="button">Try it</button><p id="count" hidden>Crossed: <span id="n">0</span></p></div></div>
-</section>
+      <!-- Privacy promise. If what we collect ever changes, change this too. -->
+      <section class="promise">
+        <div class="wrap">
+          <div class="promise-sign">
+            <h2>We do not sell your data.</h2>
+            <p>
+              We use your email only to write to you about LumiCue. There are no ads and no ad trackers. The games don’t
+              collect anything about you. There is no AI in the background.
+            </p>
+            <p>This is just good, old-fashioned Atari-level stress relief.</p>
+          </div>
+        </div>
+      </section>
 
-<main id="main">
-  <section class="hero"><div class="w">
-    <div class="sign"><p class="tab"><span>Rest stop: 5 min</span></p><div>
-      <h1>Remember when your biggest worry was getting a frog across the highway?</h1>
-      <p class="big">Now you’re carrying everyone else. Take five minutes, play something silly, and breathe. It’s completely ad-free.</p>
-    </div></div>
-    <div class="posts"></div>
-  </div></section>
-
-  <section class="what"><div class="w">
-    <h2>What is LumiCue?</h2>
-    <p>LumiCue is a new app of short, fun games for caregivers. No advice, no extra stress, no ragebaiting calls for you to “just relax for a while.”</p>
-    <p>Instead, each game takes something that drives you up the wall and lets you shred it, squash it, or launch it into space. Then you get back to your day.</p>
-    <p><strong>LumiCue is coming soon. Meanwhile, you can try out a preview below.</strong></p>
-  </div></section>
-
-  <section class="demo"><div class="w">
-    <div>
-      <h2>Try a game:<br>On Hold? Shred It!</h2>
-      <p>You’re on hold with the pharmacy. Again.</p>
-      <ol><li>Swipe the card down into the shredder.</li><li>Watch your hold time go up or down.</li><li>Keep shredding until a real person answers.</li></ol>
-      <p>It takes about a minute. There’s no sound.</p>
-    </div>
-    <iframe name="demo" src="on-hold.html" title="On Hold? Shred It! Playable game" loading="lazy"></iframe>
-  </div></section>
-
-  <section class="ask" id="signup"><div class="w">
-    <div id="ask">
-      <h2>Help us make the next game</h2>
-      <p>We’ll also email you when the app is ready.</p>
-      <form id="form" novalidate>
-        <div><label for="bug">What’s bugging you?</label><textarea id="bug" rows="2" maxlength="450"></textarea></div>
-        <div><label for="next">What game would you like to see next?</label><textarea id="next" rows="2" maxlength="450"></textarea></div>
-        <div><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="err"></div>
-        <div class="hp" aria-hidden="true"><label for="website">Leave this blank</label><input id="website" tabindex="-1" autocomplete="off"></div>
-        <p id="err" role="alert"></p>
-        <div><button id="go" type="submit">Let us know</button></div>
-      </form>
-    </div>
-    <div id="thanks" tabindex="-1" hidden><h2>Thank you. We got it.</h2><p>We’ll email you when the app is ready. That’s one thing you can stop thinking about.</p></div>
-  </div></section>
-
-  <section class="tell"><div class="w"><div class="rule">
-    <h2>We do not sell your data.</h2>
-    <p>We use your email only to write to you about LumiCue. There are no ads and no ad trackers. The games don’t collect anything about you. There is no AI in the background.</p>
-    <p>This is just good, old-fashioned Atari-level stress relief.</p>
-  </div></div></section>
-
-  <section class="love"><div class="w">
-    <h2>A labor of love, from one tired caregiver to another.</h2>
-    <p>We promise never to ask if you’ve tried yoga.</p>
-  </div></section>
-</main>
-<footer><p>© 2026 LumiCue. Made in NY &amp; WV.</p></footer>
-
-<script>
-{
-const $=i=>document.getElementById(i);
-/* ---------- frog game: tap to hop, get hit and you are back at the start ----------
-   Until a visitor steps in, the frog plays by himself to show how it works. Their first tap stops everything
-   and hands him over, so there is always a way to stop the motion. People who ask for less motion get a still road. */
-const cv=$('c'),x=cv.getContext('2d'),says=$('says'),R=24,ROWS=6,HOME=5,GAP=205,HOP=.11;
-const F=['..gg....gg..','.gwwg..gwwg.','.gwkg..gwkg.','.gggggggggg.','gggggggggggg','ggdggggggdgg','gggddddddggg','.gggggggggg.','ggglllllllgg','gg.llllll.gg','g..g....g..g','.gg......gg.'];
-const J=['..gg....gg..','.gwwg..gwwg.','ggwkg..gwkgg','g.gggggggg.g','gggggggggggg','.gdggggggdg.','.ggddddddgg.','.gggggggggg.','.gglllllggg.','gg.llllll.gg','g..........g','gg........gg'];
-const C={g:'#93E84F',d:'#2F6B17',w:'#fff',k:'#111',l:'#DDFBC4'};
-const LANES=[[4,26,['BILLS','ON HOLD','FAX']],[3,-32,['FORMS','PORTAL','COPAY']],[2,22,['REFILL','BILLS','FORMS']],[1,-28,['ADVICE','FAX','ON HOLD']]],long=t=>t.length*8+22;
-let W=195,cars=[],f={r:HOME,c:0,x:0,y:HOME*R},from=null,t0=0,next=null,bonk=0,bx=0,by=0,safe=0,crossed=0,playing=false,auto=!matchMedia("(prefers-reduced-motion:reduce)").matches,mine=false,wait=.9,run=0,idle=0,seen=true,going=false,last=0;
-const mid=()=>(W>>1)-12;
-function size(){W=Math.max(150,Math.round(cv.clientWidth/2));cv.width=W;const n=Math.ceil((W+90)/GAP)+1;f.c=0;f.x=mid();
-  cars=LANES.flatMap(([r,v,t],l)=>Array.from({length:n},(_,k)=>({r,v,t:t[k%3],span:n*GAP,p:k*GAP+l*67+24,w:long(t[k%3])})));draw()}
-const at=c=>((c.p%c.span)+c.span)%c.span-86;
-function word(t,X,Y,c,big){x.font=(big?16:8)+'px Pixel,monospace';x.textBaseline='top';x.fillStyle=c;x.fillText(t,X,Y)}
-function draw(){
-  x.fillStyle='#333';x.fillRect(0,0,W,144);
-  for(const y of[0,HOME]){x.fillStyle='#1B7A3E';x.fillRect(0,y*R,W,R);x.fillStyle='#2A9552';for(let k=0;k<W/14;k++)x.fillRect(k*14+(y?6:0),y*R+4+(k*7%15),4,2)}
-  x.fillStyle='#fff';for(const y of[2,4])for(let k=0;k<W/28;k++)x.fillRect(k*28+6,y*R-1,14,2);x.fillStyle='#FFD02E';x.fillRect(0,3*R-2,W,1);x.fillRect(0,3*R+1,W,1);
-  for(const c of cars){const X=Math.round(at(c)),Y=c.r*R+3,r=c.v>0;if(X>W||X+c.w<0)continue;
-    x.fillStyle='#000';x.fillRect(X-1,Y-1,c.w+2,20);x.fillStyle='#fff';x.fillRect(X+(r?0:15),Y,c.w-15,18);x.fillStyle='#FFD02E';x.fillRect(r?X+c.w-14:X,Y+1,14,16);x.fillStyle='#111';x.fillRect(r?X+c.w-7:X+3,Y+4,4,10);word(c.t,X+(r?4:18),Y+5,'#111')}
-  const air=from!==null&&bonk<=0,X=Math.round(f.x),Y=Math.round(f.y)-(air?3:0),S=air?J:F;
-  if(!(bonk>0&&(bonk*12|0)%2)){for(const o of[1,0])S.forEach((q,j)=>[...q].forEach((ch,k)=>{if(!C[ch])return;x.fillStyle=o?'#111':C[ch];x.fillRect(X+k*2-o,Y+j*2-o,2+o*2,2+o*2)}))}
-  if(bonk>0){const w=80,Bx=Math.max(4,Math.min(W-w-4,bx+12-w/2));x.fillStyle='#000';x.fillRect(Bx-6,by-1,w+12,26);x.fillStyle='#FFD02E';x.fillRect(Bx-4,by+1,w+8,22);word('BONK!',Bx,by+4,'#000',1)}
-}
-function move(r,c){from={x:f.x,y:f.y};t0=0;f.r=r;f.c=c}
-function hop(d){
-  if(!mine){take();return}
-  if(!playing){playing=true;says.textContent='Tap the road to hop. Don’t get hit.'}
-  idle=0;if(bonk>0||safe>0)return;if(from){next=d;return}
-  const c=f.c+(d==='l'?-1:d==='r'?1:0),r=f.r+(d==='u'?-1:d==='d'?1:0),X=mid()+c*R;if(r>HOME||X<0||X>W-R)return;move(r,c);go()}
-function take(){auto=playing=false;idle=0;mine=true;bonk=safe=0;start();$('try').hidden=true;$('count').hidden=false;says.textContent='Your turn! Tap the road to hop.';draw()}
-const over=(r,t,m)=>cars.some(c=>c.r===r&&[-c.span,0,c.span].some(o=>{const a=at(c)+c.v*t+o;return a<f.x+19+m&&a+c.w>f.x+5-m}));
-/* look ahead: from this lane, at this moment, is there a safe way all the way across? */
-function route(r,t,seen=new Map()){if(r<1)return true;const k=r*1000+Math.round(t*10);if(seen.has(k))return seen.get(k);let ok=false;
-  for(let u=0;u<5;u+=.1){if(over(r,t+u,3))break;if(u>.3&&route(r-1,t+u,seen)){ok=true;break}}seen.set(k,ok);return ok}
-let bored=0;
-function autopilot(d){wait-=d;if(from||bonk>0||safe>0||wait>0)return;
-  /* he looks before he hops, unless he has waited too long. Then he goes for it, and people see what a hit does */
-  if(f.r===HOME)bored+=d;const rash=bored>4;
-  if(rash?!over(f.r-1,HOP,2):route(f.r-1,0)){wait=.27;move(f.r-1,0)}}
-function start(){bored=0;f.c=0;f.r=HOME;f.x=mid();f.y=HOME*R;from=null;next=null}
-function tick(t){if(!playing&&!auto){going=false;return}
-  const d=Math.min(.045,(t-last)/1000||0);last=t;idle+=d;
-  for(const c of cars)c.p+=c.v*d;
-  if(auto)autopilot(d);
-  if(from){t0+=d;const k=Math.min(1,t0/HOP);f.x=from.x+(mid()+f.c*R-from.x)*k;f.y=from.y+(f.r*R-from.y)*k;
-    if(k===1){from=null;if(f.r===0){if(auto)run++;else{crossed++;$('n').textContent=crossed;says.textContent='He made it! One less thing to worry about.'}safe=1.6;next=null}else if(next){const n=next;next=null;hop(n)}}}
-  if(safe>0&&(safe-=d)<=0){start();wait=.6;if(!auto)says.textContent='Take him across again? Tap to hop.'}
-  if(bonk>0)bonk-=d;
-  else if(f.r>0&&f.r<HOME||from&&from.y<HOME*R){const row=Math.round(f.y/R);for(const c of cars)if(c.r===row){const a=at(c);if(a+3<f.x+19&&a+c.w-3>f.x+5){bx=f.x;by=row*R;bonk=.9;start();if(auto){run++;wait=1.2}else says.textContent='Bonk! Back to the start.';break}}}
-  if(!auto&&idle>14&&bonk<=0&&safe<=0){playing=false;start();says.textContent='Tap the road to hop. Don’t get hit.'}
-  draw();if((playing||auto)&&seen&&!document.hidden)requestAnimationFrame(tick);else going=false}
-const go=()=>{if(!going&&(playing||auto)&&seen){going=true;last=performance.now();requestAnimationFrame(tick)}};
-$('road').addEventListener('click',()=>hop('u'));
-$('try').addEventListener('click',()=>{take();$('road').focus({preventScroll:true})});
-$('road').addEventListener('keydown',e=>{const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(d){e.preventDefault();if(!e.repeat)hop(d)}});
-new IntersectionObserver(e=>{seen=e[0].isIntersecting;go()}).observe(cv);document.addEventListener('visibilitychange',go);
-let cw=0;addEventListener('resize',()=>{if(cv.clientWidth!==cw){cw=cv.clientWidth;start();size()}});cw=cv.clientWidth;
-start();size();if(document.fonts)Promise.all([document.fonts.load('8px Pixel'),document.fonts.load('16px Pixel')]).then(draw,()=>{});
-window.frog=()=>({auto,run,r:f.r,x:f.x,air:!!from,bonk,safe,crossed,playing,cars:cars.map(c=>({r:c.r,v:c.v,x:at(c),w:c.w,span:c.span}))});
-
-/* ---------- form: saved to the same Firestore waitlist, answers go in "notes" ---------- */
-const form=$('form'),btn=$('go'),err=$('err'),email=$('email'),done=()=>{$('ask').hidden=true;$('thanks').hidden=false;$('thanks').focus()};
-email.addEventListener('input',()=>email.removeAttribute('aria-invalid'));
-form.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';if($('website').value)return done();
-  const to=email.value.trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){email.setAttribute('aria-invalid','true');err.textContent='Please enter your email, like name@example.com.';email.focus();return}
-  const notes=[['Bugging me',$('bug').value.trim()],['Next game',$('next').value.trim()]].filter(a=>a[1]).map(a=>a.join(': ')).join('\n');
-  btn.disabled=true;btn.textContent='Sending…';
-  // The database rules need a name and a role. We no longer ask for them, so these are fixed values.
-  try{if(typeof window.submitWaitlist!=='function')throw new Error('Firebase did not load');await window.submitWaitlist({name:'Not asked',email:to,role:'other',notes});done()}
-  catch(x){console.error('Signup failed:',x);btn.disabled=false;btn.textContent='Let us know';err.textContent='That didn’t send. Your answers are still here. Please try again in a minute.'}});
-}
-</script>
-<script type="module">
-      import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js'
-      import {
-        getFirestore,
-        collection,
-        addDoc,
-        serverTimestamp,
-      } from 'https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js'
-
-      // ⬇️ Firebase config for the my-lumicue project
-      const firebaseConfig = {
-        apiKey: 'AIzaSyA_GV-c1KhwK9_oSWtBNP0aE8ooG58x8Lo',
-        authDomain: 'my-lumicue.firebaseapp.com',
-        projectId: 'my-lumicue',
-        storageBucket: 'my-lumicue.firebasestorage.app',
-        messagingSenderId: '106863139505',
-        appId: '1:106863139505:web:4f4bef34c27633dfb9a090',
-      }
-
-      const app = initializeApp(firebaseConfig)
-      const db = getFirestore(app)
-
-      // Expose the submit function to the main (non-module) script
-      window.submitWaitlist = async function ({ name, email, role, notes }) {
-        const payload = {
-          name: name.slice(0, 100),
-          email: email.toLowerCase().slice(0, 200),
-          role: role,
-          createdAt: serverTimestamp(),
-        }
-        // Only include notes when provided — keeps the Firestore rules' hasOnly
-        // whitelist happy for the common (empty) case.
-        const trimmedNotes = (notes || '').trim()
-        if (trimmedNotes) payload.notes = trimmedNotes.slice(0, 1000)
-
-        const docRef = await addDoc(collection(db, 'waitlist'), payload)
-        return docRef.id
-      }
-    </script>
-</body>
+      <!-- Labor of love -->
+      <section class="love">
+        <div class="wrap">
+          <h2>A labor of love, from one tired caregiver to another.</h2>
+        </div>
+      </section>
+    </main>
+    <footer><p>© 2026 LumiCue. Made in NY &amp; WV.</p></footer>
+  </body>
 </html>

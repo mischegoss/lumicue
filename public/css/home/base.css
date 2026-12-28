@@ -1,0 +1,112 @@
+/* The basics for the whole home page: fonts, colors, text and spacing.
+   The look is highway signs, because they are made to be read fast.
+   Overpass is a free typeface based on the lettering on US road signs. */
+
+@font-face {
+  font-family: Pixel;
+  font-display: swap;
+  src: url(../../fonts/press-start-2p.woff2) format('woff2');
+}
+@font-face {
+  font-family: Overpass;
+  font-weight: 400;
+  font-display: swap;
+  src: url(../../fonts/overpass-400.woff2) format('woff2');
+}
+@font-face {
+  font-family: Overpass;
+  font-weight: 800;
+  font-display: swap;
+  src: url(../../fonts/overpass-800.woff2) format('woff2');
+}
+:root {
+  --green: #005a34;
+  --yellow: #ffd02e;
+  --road: #333;
+  --ink: #141414;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: #fff;
+  color: var(--ink);
+  font:
+    400 22px/1.5 Overpass,
+    Verdana,
+    sans-serif;
+}
+.wrap {
+  width: min(100% - 36px, 960px);
+  margin: 0 auto;
+}
+h1,
+h2 {
+  font-weight: 800;
+  line-height: 1.14;
+  margin: 0 0 0.45em;
+  text-wrap: balance;
+  letter-spacing: -0.005em;
+}
+h1 {
+  font-size: clamp(33px, 8.6vw, 56px);
+}
+h2 {
+  font-size: clamp(30px, 7.4vw, 44px);
+}
+p {
+  margin: 0 0 0.8em;
+  text-wrap: pretty;
+}
+:focus-visible {
+  outline: 4px solid #0b4bd8;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #fff;
+}
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  background: #fff;
+  color: #000;
+  padding: 12px;
+  z-index: 9;
+}
+.skip-link:focus {
+  left: 8px;
+  top: 8px;
+}
+header {
+  background: var(--green);
+  color: #fff;
+  padding: 13px 0 11px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 30px;
+  line-height: 1;
+  margin: 0;
+}
+.logo svg {
+  width: 25px;
+  height: 33px;
+}
+.logo span {
+  padding-top: 6px;
+}
+section {
+  padding: 56px 0;
+}
+
+strong {
+  font-weight: 800;
+}
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,136 @@
+/* The sections down the page, in the order they appear. */
+/* headline sign */
+.hero {
+  background: #ddeffa;
+  padding: 62px 0 0;
+}
+.sign {
+  position: relative;
+  background: var(--green);
+  color: #fff;
+  border-radius: 22px;
+  padding: 9px;
+  z-index: 1;
+}
+.sign > div {
+  border: 5px solid #fff;
+  border-radius: 15px;
+  padding: clamp(22px, 5vw, 44px) clamp(18px, 5vw, 48px) clamp(14px, 4vw, 32px);
+}
+.sign-tab {
+  position: absolute;
+  right: 26px;
+  bottom: calc(100% - 9px);
+  background: var(--green);
+  border-radius: 12px 12px 0 0;
+  padding: 9px 9px 0;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1;
+  margin: 0;
+}
+.sign-tab span {
+  display: block;
+  border: 4px solid #fff;
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  padding: 9px 14px 6px;
+}
+.sign .lead {
+  font-size: clamp(24px, 5.6vw, 31px);
+  line-height: 1.35;
+}
+.sign-posts {
+  height: 54px;
+  margin: 0 14%;
+  border: solid #7b8794;
+  border-width: 0 18px;
+}
+
+/* What is LumiCue? */
+.about .wrap {
+  max-width: 760px;
+}
+.about p {
+  font-size: clamp(22px, 5vw, 26px);
+}
+.about p:last-child {
+  margin: 0;
+}
+
+/* the On Hold demo */
+.demo {
+  background: var(--yellow);
+}
+.demo .wrap {
+  display: grid;
+  gap: 26px;
+  align-items: center;
+}
+.demo ol {
+  margin: 0 0 0.8em;
+  padding-left: 1.25em;
+}
+.demo li {
+  padding-left: 0.2em;
+  margin-bottom: 0.35em;
+}
+.demo iframe {
+  display: block;
+  width: 100%;
+  max-width: 336px;
+  height: 580px;
+  margin: 0 auto;
+  border: 6px solid #000;
+  border-radius: 14px;
+  background: #3b1ed4;
+}
+@media (min-width: 800px) {
+  .demo .wrap {
+    grid-template-columns: 1fr 380px;
+    gap: 64px;
+  }
+  .demo iframe {
+    max-width: none;
+    height: 660px;
+  }
+}
+
+/* privacy promise */
+.promise .wrap {
+  max-width: 760px;
+}
+.promise-sign {
+  max-width: 620px;
+  margin: 0 auto;
+  background: #fff;
+  border: 7px solid #000;
+  border-radius: 18px;
+  padding: 30px clamp(18px, 5vw, 40px) 16px;
+  text-align: center;
+}
+
+/* labor of love, with a road line across the top */
+.love {
+  background: var(--road);
+  color: #fff;
+  text-align: center;
+  padding: 0 0 46px;
+}
+.love:before {
+  content: '';
+  display: block;
+  height: 10px;
+  margin-bottom: 46px;
+  background: repeating-linear-gradient(90deg, var(--yellow) 0 56px, transparent 56px 96px);
+}
+footer {
+  background: var(--road);
+  color: #fff;
+  text-align: center;
+  padding: 0 0 30px;
+  font-size: 19px;
+}
+footer p {
+  margin: 0;
+}

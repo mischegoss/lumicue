@@ -1,0 +1,173 @@
+/* The game screen: colors, the clock and the words at the top. */
+@font-face {
+  font-family: Goof;
+  font-weight: 800;
+  src: url(../../fonts/grandstander-800.woff2) format('woff2');
+}
+:root {
+  --purple: #3b1ed4;
+  --deep-purple: #150a52;
+  --ink: #1d1147;
+  --yellow: #ffe14d;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+body {
+  background: var(--purple);
+  color: #fff;
+  font:
+    800 20px/1.1 Goof,
+    'Comic Sans MS',
+    sans-serif;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 4px solid #fff;
+  outline-offset: 4px;
+}
+
+/* layout.js sets --card-width and --card-height here */
+#stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+}
+
+/* Hold time */
+#clock {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  z-index: 5;
+  transform: translateX(-50%);
+  background: var(--deep-purple);
+  border-radius: 14px;
+  padding: 9px 18px 3px;
+  font-size: clamp(23px, 7.2vw, 34px);
+  white-space: nowrap;
+}
+#clock b {
+  color: var(--yellow);
+  display: inline-block;
+}
+#clock.went-up {
+  animation: clock-up 0.5s;
+}
+#clock.went-down {
+  animation: clock-down 0.5s;
+}
+@keyframes clock-up {
+  30% {
+    transform: translateX(-50%) scale(1.16) rotate(-3deg);
+    background: #d3203a;
+  }
+}
+@keyframes clock-down {
+  30% {
+    transform: translateX(-50%) scale(1.16) rotate(3deg);
+    background: #0e8a4f;
+  }
+}
+
+/* What the cards and surprises say */
+#message {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(23px, 7.4vw, 40px);
+}
+#message.shouted {
+  color: var(--yellow);
+  animation: shout 0.45s cubic-bezier(0.2, 1.8, 0.5, 1) both;
+}
+@keyframes shout {
+  from {
+    transform: scale(0.2) rotate(9deg);
+  }
+  to {
+    transform: rotate(-4deg);
+  }
+}
+
+/* The big "+15 min" */
+#time-change {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 7;
+  pointer-events: none;
+  opacity: 0;
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1;
+  font-size: clamp(58px, 19vw, 92px);
+  paint-order: stroke;
+  -webkit-text-stroke: 12px var(--ink);
+}
+#time-change.bad-news {
+  color: #ff7a85;
+}
+#time-change.good-news {
+  color: #7bf0a8;
+}
+
+/* Shown when a phone is held sideways, where the game does not fit */
+#turn-phone {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  place-items: center;
+  text-align: center;
+  background: var(--purple);
+  font-size: 30px;
+  padding: 20px;
+}
+@media (max-height: 440px) and (orientation: landscape) {
+  #turn-phone {
+    display: grid;
+  }
+}
+
+/* Read by screen readers, not shown */
+.for-screen-readers {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Inside the home page, only the card catches your finger, so the page can still scroll */
+.is-in-page,
+.is-in-page body {
+  overscroll-behavior: auto;
+}
+.is-in-page #stage {
+  touch-action: pan-y;
+}
+.is-in-page .card.is-top {
+  touch-action: none;
+}
