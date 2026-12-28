@@ -2,7 +2,8 @@
  * Where's My Code?
  *
  * To reach a human you need a five-number code, and nobody wants to give it to you.
- * There are five rounds, one number each. A round goes like this:
+ * You have one, but these characters just locked it. passcode.js shows how.
+ * There are five rounds, and each one unlocks a number. A round goes like this:
  *   1. The phone line gives you an excuse, and characters sit on shelves.  rounds.js
  *   2. The player pulls the phone back on its cord and lets go.            cord.js
  *   3. It swings out and back, and knocks down who it hits.                physics.js
@@ -10,7 +11,7 @@
  *      paperwork and 1 duck jump out.                                      passcode.js, things.js
  * You cannot lose. Every miss puts a knot in the cord, and after a few of them
  * a "Start over" button offers to untangle it.
- * Then the whole code appears, you smash it, everything explodes,
+ * Then you dial the whole code on a giant rotary phone, everything goes flying,  dial.js
  * and a real human picks up.                                               ending.js
  */
 import { CHARACTERS } from '../on-hold/art/characters/index.js';
@@ -19,9 +20,10 @@ import { announce, showMessage } from '../on-hold/messages.js';
 import { page } from '../on-hold/page.js';
 import { shareResult } from '../on-hold/share.js';
 import { drawPhone, listenForPulls } from './cord.js';
+import { createDial } from './dial.js';
 import { hideEnding, isShowingEnding, showEnding } from './ending.js';
 import { MISSES, STUCK, TOO_KNOTTED } from './hold-lines.js';
-import { countOut, drawCode, explode, pickNumber } from './passcode.js';
+import { countOut, drawCode, explode, newCode, lockCode } from './passcode.js';
 import { createWorld, HOOK, pullTo, REST, STEP } from './physics.js';
 import { FINALE, ROUNDS } from './rounds.js';
 
@@ -42,14 +44,15 @@ const DANCE_TIME = 2800;
 const MOVE_CHANCE = 0.6; // how often a dancer lands somewhere new
 const HOP_TIME = 480;
 const CRY_TIME = 3000; // in the big finish, how long each one gets to be the big crier
-const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does in the big finish
 
 const byId = (id) => document.getElementById(id);
 const wait = (time) => new Promise((done) => setTimeout(done, time));
 const view = { scale: 1, left: 0, top: 0 };
 const shown = { ...REST }; // where the phone is drawn right now
 const round = {}; // everything about the round being played. startRound fills it in.
-let { roundNumber, won } = loadPlace(); // which round, and the numbers won so far
+let { code, won } = loadPlace(); // the five numbers, and the ones unlocked so far
+let roundNumber = won.length;
+let isNewCall = !won.length; // the locking scene plays once, at the start of a call
 let knots = 0; // how tangled the cord is. Every miss adds one.
 let untangleAt = 0; // when the phone started spinning the knots out
 
@@ -59,7 +62,7 @@ function startRound() {
   const plan = ROUNDS[roundNumber] ?? FINALE;
   hideEnding();
   hideHint();
-  page.stage.classList.remove('is-knotted', 'is-beaten', 'is-winning', 'is-exploding', 'is-cracking', 'is-ganging-up');
+  page.stage.classList.remove('is-knotted', 'is-beaten', 'is-winning', 'is-exploding', 'is-whirling', 'is-ganging-up', 'is-locking');
   page.stage.classList.toggle('is-finale', Boolean(plan.isFinale));
   page.cardArea.textContent = '';
   page.effects.textContent = '';
@@ -67,9 +70,10 @@ function startRound() {
   Object.assign(round, {
     plan,
     world: createWorld(plan),
-    phase: plan.isFinale ? 'watching' : 'aiming', // watching, aiming, swinging or won
+    phase: plan.isFinale ? 'watching' : 'aiming', // watching, aiming, swinging, dialing or won
     heldAt: null, // where the player is holding the phone
-    hint: HINT_PULL, // the pull that the demo hand shows
+    hint: null, // the pull that the demo hand shows
+    dial: null, // the rotary phone, in the big finish
     hintFrom: performance.now() + (roundNumber === 0 ? 1800 : 6000),
     teaseAt: performance.now() + 500, // when somebody next sticks a tongue out
     danceAt: performance.now() + 4300, // when somebody next gets big and dances
@@ -81,7 +85,8 @@ function startRound() {
   // Let the phone dangle and spin until the cord is straight again, as everybody used to do
   if (knots) untangleAt = performance.now();
 
-  plan.shelves.forEach(addShelf);
+  if (plan.isFinale) addDial();
+  else plan.shelves.forEach(addShelf);
   round.world.characters.forEach(addCharacter);
   drawCode(won, ROUNDS.length);
   updateLayout();
@@ -91,9 +96,56 @@ function startRound() {
   }
   round.hint = helpfulPull();
   showMessage(plan.says);
+  if (isNewCall) {
+    isNewCall = false;
+    lockItUp();
+    return;
+  }
   announce(
     `Round ${roundNumber + 1} of ${ROUNDS.length}: ${plan.title}. ${plan.says} ${plan.who.length} to knock down.`,
   );
+}
+
+/** You have your code! No, you don't. A tap skips this. */
+async function lockItUp() {
+  const { world } = round;
+  const isOver = () => round.world !== world || round.phase !== 'watching';
+  round.phase = 'watching';
+  page.stage.classList.add('is-locking');
+  drawCode(code, ROUNDS.length);
+  await untilOnScreen();
+  await wait(1300);
+  if (isOver()) return;
+  page.stage.classList.add('is-ganging-up');
+  await wait(650);
+  if (isOver()) return;
+  await lockCode(world.characters, { place: toScreen, scale: view.scale, isOver });
+  if (!isOver()) finishLocking();
+}
+
+function finishLocking() {
+  page.stage.classList.remove('is-locking', 'is-ganging-up');
+  page.effects.textContent = '';
+  drawCode(won, ROUNDS.length);
+  round.phase = 'aiming';
+  round.hintFrom = performance.now() + 1500;
+  everybodyLaughs();
+  announce(`${round.plan.says} They locked your code. Knock all ${round.plan.who.length} of them down to unlock a number.`);
+}
+
+/** On the home page, the game loads before anybody has scrolled down to it. */
+function untilOnScreen() {
+  return new Promise((done) => {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        watcher.disconnect();
+        done();
+      },
+      { threshold: 0.6 },
+    );
+    watcher.observe(page.stage);
+  });
 }
 
 function addShelf({ x, y, width }) {
@@ -107,10 +159,6 @@ function addShelf({ x, y, width }) {
 }
 
 function addCharacter(character, i) {
-  if (character.name === 'code') {
-    addCode(character);
-    return;
-  }
   const { bodyColors, draw } = CHARACTERS[character.name];
   character.color = pickOne(bodyColors);
   character.element = document.createElement('div');
@@ -120,15 +168,12 @@ function addCharacter(character, i) {
   page.cardArea.append(character.element);
 }
 
-/** At the end, the whole code sits on the shelf, as big as it gets. */
-function addCode(character) {
-  character.element = document.createElement('div');
-  character.element.id = 'whole-code';
-  character.element.innerHTML = `${won.map((digit) => `<span>${digit}</span>`).join('')}`;
-  page.cardArea.append(character.element);
+function addDial() {
+  round.dial = createDial(won, { canSpin: () => round.phase === 'dialing', toScreen, onSpin: dialTheCode });
+  page.cardArea.append(round.dial.element);
 }
 
-/** The code lands. Then everybody you smashed comes back to stand on it and cry. */
+/** The code lands in the dial. Then the bad guys come back to stand on the phone and cry. */
 async function showOff() {
   const { world, plan } = round;
   showMessage('');
@@ -141,8 +186,9 @@ async function showOff() {
   announce(plan.says);
   await wait(500);
   if (round.world !== world) return;
-  round.phase = 'aiming';
-  round.hintFrom = performance.now() + 8000; // they know how by now
+  round.phase = 'dialing';
+  round.hintFrom = performance.now() + 600;
+  round.dial.element.focus({ preventScroll: true, focusVisible: false });
 }
 
 function updateLayout() {
@@ -184,6 +230,7 @@ function updateLayout() {
     left: `${view.left + REST.x * view.scale - grabSize / 2}px`,
     top: `${view.top + REST.y * view.scale - grabSize / 2}px`,
   });
+  round.dial?.place(view);
   page.cardArea.querySelectorAll('.shelf').forEach((shelf) => shelf.place());
 }
 
@@ -207,12 +254,6 @@ function knockDown() {
 }
 
 function afterSwing() {
-  // You cannot lose the big finish
-  if (round.plan.isFinale) {
-    round.phase = 'aiming';
-    round.hintFrom = performance.now() + 1500;
-    return;
-  }
   const left = round.world.left().length;
   const isMiss = left === round.standingBefore && !round.world.wasStuck; // the cord catching is not your fault
   round.phase = 'aiming';
@@ -263,10 +304,10 @@ function dance(now) {
   hideHint();
 }
 
-/** The big finish: they take turns getting big and bawling on top of your code. Only the middle ones, so they fit. */
+/** The big finish: they take turns getting big and bawling on top of the phone. Only the middle ones, so they fit. */
 function cry(now) {
   if (round.phase === 'won' || now < round.cryAt) return;
-  const middle = round.world.characters.filter(({ name, perch }) => name !== 'code' && Math.abs(perch.x - HOOK.x) < 100);
+  const middle = round.world.characters.filter(({ perch }) => Math.abs(perch.x - HOOK.x) < 100);
   round.crier = pickOne(middle.filter((character) => character !== round.crier));
   round.cryAt = now + CRY_TIME;
 }
@@ -322,7 +363,7 @@ async function win() {
   round.heldAt = null;
   hideHint();
 
-  const number = pickNumber();
+  const number = code[roundNumber];
   won[roundNumber] = number;
   savePlace();
 
@@ -334,34 +375,31 @@ async function win() {
   await countOut(number, roundNumber, { oddball: plan.oddball, place: toScreen, scale: view.scale });
   if (!stillHere()) return;
   page.stage.classList.add('is-beaten');
-  showBigButton(won.length === ROUNDS.length ? 'Unlock code' : 'Next round');
+  showBigButton(won.length === ROUNDS.length ? 'Dial my code' : 'Next round');
 }
 
 /** Turns a spot in the game into a spot on the screen. */
 const toScreen = (x, y) => ({ x: view.left + x * view.scale, y: view.top + y * view.scale });
 
-/** The code got hit. That is all it takes. */
-async function smashCode() {
-  const { world } = round;
-  const code = won;
+/** The dial got spun. That is all it takes. */
+async function dialTheCode() {
+  const { world, dial } = round;
   round.phase = 'won';
   hideHint();
-  won = [];
-  savePlace(); // the next visit starts a new call
+  forgetCode(); // the next visit starts a new call
 
-  // Hold on that first crack for a moment...
-  page.stage.classList.add('is-cracking');
+  // Round and round it goes, and off come the numbers...
+  page.stage.classList.add('is-whirling');
   showMessage('');
-  navigator.vibrate?.([60, 40, 60, 40, 60]);
-  await wait(850);
+  await dial.whirl(view.scale);
   if (round.world !== world) return;
 
-  // ...and up it all goes
-  page.stage.classList.remove('is-cracking');
+  // ...and then everybody else
+  page.stage.classList.remove('is-whirling');
   page.stage.classList.add('is-exploding');
   navigator.vibrate?.([250]);
   const gang = [...page.cardArea.querySelectorAll('.character')].map((element) => element.innerHTML);
-  await explode(code, gang, { place: toScreen, scale: view.scale });
+  await explode(gang, { place: toScreen, scale: view.scale });
   if (round.world === world) showEnding();
 }
 
@@ -374,13 +412,19 @@ function showBigButton(text) {
 function goToRound(number) {
   roundNumber = number;
   startRound();
-  byId('grab').focus({ preventScroll: true, focusVisible: false });
+  if (!round.dial) byId('grab').focus({ preventScroll: true, focusVisible: false });
 }
 
 function startOver() {
-  won = [];
-  savePlace();
+  forgetCode();
   goToRound(0);
+}
+
+function forgetCode() {
+  code = newCode();
+  won = [];
+  isNewCall = true;
+  savePlace();
 }
 
 /* ---------- drawing, about 60 times a second ---------- */
@@ -401,23 +445,19 @@ function draw(now) {
   dance(now);
   cry(now);
   drawCharacters(now);
-  drawThePhone(now);
+  if (round.dial) drawDialHint(now);
+  else drawThePhone(now);
 }
 
 function tick() {
   const { world } = round;
   const wasStuck = world.stuckAt > 0;
-  if (page.stage.classList.contains('is-cracking')) return; // everything freezes
   world.step().forEach(knockDown);
   if (world.stuckAt && !wasStuck) {
     announce(STUCK);
     navigator.vibrate?.([20, 60, 20, 60, 20]);
   }
-  if (round.phase === 'won') return;
-  if (round.plan.isFinale && world.isSwinging && world.phone.isSolid && world.characters.some(({ body }) => body.speed > 1.5)) {
-    smashCode();
-    return;
-  }
+  if (round.phase === 'won' || round.plan.isFinale) return;
   // Even a character that wobbles off late counts.
   if (!world.left().length) {
     page.stage.classList.remove('is-knotted');
@@ -495,6 +535,19 @@ function drawThePhone(now) {
 
 /* ---------- the hint: a hand shows you how to pull back ---------- */
 
+/** In the big finish, the hand turns the dial. */
+function drawDialHint(now) {
+  if (round.phase !== 'dialing' || now < round.hintFrom) return;
+  const spot = round.dial.hint(now - round.hintFrom);
+  page.hintHand.classList.toggle('is-showing', Boolean(spot));
+  if (spot) moveHand(spot);
+}
+
+function moveHand(spot) {
+  const { x, y } = toScreen(spot.x, spot.y);
+  page.hintHand.style.transform = `translate(${x - 34}px,${y - 6}px)`;
+}
+
 function hintSpot(now) {
   const progress = ((now - round.hintFrom) % 2400) / 2400;
   let amount = 0;
@@ -503,11 +556,7 @@ function hintSpot(now) {
   const isHolding = progress < 0.72;
   const { x: pullX, y: pullY } = round.hint;
   const spot = pullTo(pullX * amount, pullY * amount);
-  if (isHolding) {
-    const x = view.left + spot.x * view.scale - 34;
-    const y = view.top + spot.y * view.scale - 6;
-    page.hintHand.style.transform = `translate(${x}px,${y}px)`;
-  }
+  if (isHolding) moveHand(spot);
   page.hintHand.classList.toggle('is-showing', isHolding);
   if (isHolding) return spot;
   // Let go: a quick pretend swing, fading back to the middle
@@ -524,17 +573,17 @@ function hideHint() {
 function loadPlace() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    const isGood = saved.length <= ROUNDS.length && saved.every((number) => number >= 1 && number <= 9);
-    if (isGood) return { roundNumber: saved.length, won: saved };
+    const isGood = new Set(saved.code).size === ROUNDS.length && saved.code.every((number) => number >= 1 && number <= 9);
+    if (isGood && saved.won <= ROUNDS.length) return { code: saved.code, won: saved.code.slice(0, saved.won) };
   } catch {
     // Nothing saved, or saving is blocked. Start fresh.
   }
-  return { roundNumber: 0, won: [] };
+  return { code: newCode(), won: [] };
 }
 
 function savePlace() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(won));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ code, won: won.length }));
   } catch {
     // Private browsing can block saving. The game still works without it.
   }
@@ -567,6 +616,11 @@ byId('big-button').addEventListener('click', () => {
   if (round.phase === 'won') goToRound(roundNumber + 1);
   else startRound();
 });
+const skipLocking = () => {
+  if (round.phase === 'watching' && !round.plan.isFinale) finishLocking();
+};
+addEventListener('pointerdown', skipLocking, true);
+addEventListener('keydown', skipLocking, true);
 page.playAgain.addEventListener('click', startOver);
 page.share.addEventListener('click', shareResult);
 addEventListener('contextmenu', (event) => event.preventDefault());

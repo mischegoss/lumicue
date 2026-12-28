@@ -4,7 +4,7 @@
  *
  *   title    read aloud by screen readers
  *   says     the excuse. It is the only thing the round says, so make it count.
- *            Up to about 60 letters. Over 46, it takes three rows instead of two.
+ *            Up to about 65 letters. Over 46, it takes three rows instead of two.
  *   oddball  what turns up with the paperwork. The drawings are in things.js.
  *   shelves  { x, y, width }     x is the middle of the shelf, y is its top
  *   who      { name, x, on }     name is from on-hold/art/characters
@@ -19,7 +19,7 @@ const RIGHT = { x: 308, y: 340, width: 70 };
 export const ROUNDS = [
   {
     title: 'The runaround',
-    says: '“Need help? Enter your code!”',
+    says: '“For service, unlock your code!”',
     oddball: 'duck',
     shelves: [{ x: 200, y: 460, width: 146 }, LEFT],
     who: [
@@ -54,7 +54,7 @@ export const ROUNDS = [
   },
   {
     title: 'The security question',
-    says: '“Name an obscure fact you’ll never remember to unlock code!”',
+    says: '“Enter your obscure security question fact you’ll never remember!”',
     oddball: 'cat',
     shelves: [{ x: 200, y: 470, width: 212 }, RIGHT, LEFT],
     who: [
@@ -80,24 +80,20 @@ export const ROUNDS = [
   },
 ];
 
-const CODE = { width: 340, height: 112 };
-const onTheCode = (name, x) => ({ name, x, on: 0, raise: CODE.height });
-
 /**
- * The big finish. Your code, huge, with the bad guys on top of it, crying. The shelf only holds it up. Nobody sees it.
- * One hit on any of them and it all goes off.
+ * The big finish. Your code is in the dial of a giant rotary phone (see dial.js), and the bad guys
+ * are on top of it, crying. The shelf holds them up. Nobody sees it.
  */
 export const FINALE = {
   isFinale: true,
   title: 'Your code',
-  says: 'Smash that code!',
-  shelves: [{ x: 200, y: 572, width: 356 }],
+  says: 'Dial that code!',
+  shelves: [{ x: 200, y: 340, width: 356 }],
   who: [
-    { name: 'code', x: 200, on: 0, ...CODE },
-    onTheCode('keypad', 70),
-    onTheCode('trafficLight', 135),
-    onTheCode('robot', 200),
-    onTheCode('flipPhone', 265),
-    onTheCode('padlock', 330),
+    { name: 'keypad', x: 70, on: 0 },
+    { name: 'trafficLight', x: 135, on: 0 },
+    { name: 'robot', x: 200, on: 0 },
+    { name: 'flipPhone', x: 265, on: 0 },
+    { name: 'padlock', x: 330, on: 0 },
   ],
 };
