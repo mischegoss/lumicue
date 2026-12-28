@@ -82,6 +82,102 @@
   }
 }
 
+/* The big finish: you have your code, and they are not taking it well */
+.sad {
+  visibility: hidden;
+}
+.is-sad .sad {
+  visibility: visible;
+}
+.is-sad .calm {
+  visibility: hidden;
+}
+.is-sad .tear {
+  animation: cry 0.9s ease-in infinite;
+}
+.is-sad .tear + .tear,
+.is-sad:nth-child(even) .tear {
+  animation-delay: -0.45s;
+}
+@keyframes cry {
+  from {
+    transform: translateY(-4px);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(46px);
+    opacity: 0;
+  }
+}
+.is-sad .bobbing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sob 0.55s ease-in-out infinite alternate;
+}
+@keyframes sob {
+  to {
+    transform: scale(1.05, 0.9);
+  }
+}
+
+/* They take turns having a really big cry */
+.character.is-bawling {
+  z-index: 2;
+}
+.is-bawling svg {
+  scale: 2.3;
+}
+.is-bawling .bobbing {
+  animation-duration: 0.28s;
+}
+.is-bawling .tear {
+  animation-duration: 0.6s;
+}
+
+/* Once in a while, one of them gets big and dances, then goes back to its perch, or a new one */
+.character svg {
+  transform-origin: 50% 100%;
+  transition: scale 0.28s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.character.is-dancing {
+  z-index: 2;
+}
+.is-dancing svg {
+  scale: 2.7;
+}
+.is-dancing .bobbing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: dance 1.12s ease-in-out infinite;
+}
+@keyframes dance {
+  0%,
+  50%,
+  100% {
+    transform: scale(1.06, 0.9);
+  }
+  12% {
+    transform: translate(-16px, -12px) rotate(-13deg);
+  }
+  25% {
+    transform: translateX(-12px) rotate(-9deg) scale(1.06, 0.9);
+  }
+  37% {
+    transform: translate(16px, -12px) rotate(13deg);
+  }
+  62% {
+    transform: translateY(-20px) scaleX(0.1);
+  }
+  75% {
+    transform: translateY(-20px) scaleX(-1);
+  }
+  88% {
+    transform: translateY(-10px) scaleX(0.1);
+  }
+}
+
 .flying {
   transition: transform 0.32s cubic-bezier(0.2, 2, 0.5, 1);
   transform-box: fill-box;
@@ -123,7 +219,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bobbing,
-  .tongue {
+  .tongue,
+  .tear {
     animation: none !important;
   }
 }

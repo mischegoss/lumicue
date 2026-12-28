@@ -38,12 +38,6 @@
   height: 100%;
   overflow: visible;
 }
-@keyframes gloat {
-  to {
-    transform: translateY(-7px);
-  }
-}
-
 #cord-ink,
 #cord {
   fill: none;
@@ -192,15 +186,16 @@
     box-shadow: 0 0 0 calc(9px * var(--scale)) #d3203a;
   }
 }
-/* The bad guys pop up one at a time, then hop around being pleased with themselves */
+/* No shelves here. Just the code, and the bad guys, who pop up on it one at a time. */
+.is-finale .shelf {
+  display: none;
+}
 .is-finale .character svg {
   transform: scale(0);
 }
 .is-ganging-up .character svg {
   transform: none;
-  animation:
-    pop-up 0.35s calc(var(--turn) * 0.07s) cubic-bezier(0.2, 1.8, 0.45, 1) both,
-    gloat 0.28s calc(0.5s + var(--turn) * 0.05s) ease-in-out infinite alternate;
+  animation: pop-up 0.35s calc(var(--turn) * 0.07s) cubic-bezier(0.2, 1.8, 0.45, 1) both;
 }
 /* Hit it, and the whole screen shakes before it blows */
 .is-cracking #card-area,

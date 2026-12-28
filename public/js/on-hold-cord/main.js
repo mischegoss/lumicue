@@ -37,6 +37,11 @@ const UNTANGLE_TIME = 1300; // milliseconds
 const TEASE_EVERY = [900, 2000]; // milliseconds between one tongue and the next
 const TEASE_TIME = 1300;
 const LAUGH_TIME = 2400;
+const DANCE_EVERY = [5000, 8000];
+const DANCE_TIME = 2800;
+const MOVE_CHANCE = 0.6; // how often a dancer lands somewhere new
+const HOP_TIME = 480;
+const CRY_TIME = 3000; // in the big finish, how long each one gets to be the big crier
 const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does in the big finish
 
 const byId = (id) => document.getElementById(id);
@@ -67,6 +72,10 @@ function startRound() {
     hint: HINT_PULL, // the pull that the demo hand shows
     hintFrom: performance.now() + (roundNumber === 0 ? 1800 : 6000),
     teaseAt: performance.now() + 500, // when somebody next sticks a tongue out
+    danceAt: performance.now() + 4300, // when somebody next gets big and dances
+    dancer: null,
+    crier: null,
+    cryAt: Infinity, // when the next big cry starts. The finish sets it.
   });
 
   // Let the phone dangle and spin until the cord is straight again, as everybody used to do
@@ -119,7 +128,7 @@ function addCode(character) {
   page.cardArea.append(character.element);
 }
 
-/** The code lands. Then everybody you smashed comes back to stand around it with their tongues out. */
+/** The code lands. Then everybody you smashed comes back to stand on it and cry. */
 async function showOff() {
   const { world, plan } = round;
   showMessage('');
@@ -127,12 +136,13 @@ async function showOff() {
   await wait(1500);
   if (round.world !== world) return;
   page.stage.classList.add('is-ganging-up');
+  round.cryAt = performance.now() + 700;
   showMessage(plan.says);
   announce(plan.says);
   await wait(500);
   if (round.world !== world) return;
   round.phase = 'aiming';
-  round.hintFrom = performance.now() + 1500;
+  round.hintFrom = performance.now() + 8000; // they know how by now
 }
 
 function updateLayout() {
@@ -151,8 +161,8 @@ function updateLayout() {
     height: `${messageHeight}px`,
     left: `${(width - messageWidth) / 2}px`,
     right: `${(width - messageWidth) / 2}px`,
-    // Two lines of about 23 letters, with a little extra for the tilt
-    fontSize: `${Math.min(36, messageHeight / 2.95, messageWidth / 13.6)}px`,
+    // Two rows of about 23 letters, or three for a long line
+    fontSize: `${Math.min(36, messageHeight / (round.plan.says.length > 46 ? 3.5 : 2.95), messageWidth / 13.6)}px`,
   });
   Object.assign(page.code.style, {
     top: `${view.top + CODE_BOXES.y * view.scale}px`,
@@ -221,6 +231,7 @@ function everybodyLaughs() {
   const now = performance.now();
   for (const character of round.world.left()) character.laughUntil = now + LAUGH_TIME;
   round.teaseAt = now + LAUGH_TIME + 400;
+  round.danceAt = Math.max(round.danceAt, now + LAUGH_TIME + 3000);
 }
 
 /** While you aim, they take turns sticking their tongues out at you. */
@@ -231,6 +242,46 @@ function tease(now) {
   round.lastTease = pickOne(rested.length ? rested : standing);
   round.lastTease.teaseUntil = now + TEASE_TIME;
   round.teaseAt = now + randomBetween(...TEASE_EVERY);
+}
+
+/** Once in a while, somebody gets big, dances at you, and hops to a perch: theirs, or a new one. Grab the phone and they run home. */
+function dance(now) {
+  if (round.plan.isFinale) return;
+  const isBusy = round.phase !== 'aiming' || round.heldAt;
+  if (round.dancer && (isBusy || now > round.danceEnds)) {
+    if (!isBusy && Math.random() < MOVE_CHANCE) hopSomewhereNew(round.dancer, now);
+    round.dancer = null;
+    round.danceAt = now + randomBetween(...DANCE_EVERY);
+  }
+  if (round.dancer || isBusy || now < round.danceAt) return;
+  const standing = round.world.left();
+  const rested = standing.filter((character) => character !== round.lastDancer);
+  round.dancer = pickOne(rested.length ? rested : standing);
+  round.lastDancer = round.dancer;
+  round.danceEnds = now + DANCE_TIME;
+  round.hintFrom = Math.max(round.hintFrom, round.danceEnds + 500); // one show at a time
+  hideHint();
+}
+
+/** The big finish: they take turns getting big and bawling on top of your code. Only the middle ones, so they fit. */
+function cry(now) {
+  if (round.phase === 'won' || now < round.cryAt) return;
+  const middle = round.world.characters.filter(({ name, perch }) => name !== 'code' && Math.abs(perch.x - HOOK.x) < 100);
+  round.crier = pickOne(middle.filter((character) => character !== round.crier));
+  round.cryAt = now + CRY_TIME;
+}
+
+function hopSomewhereNew(dancer, now) {
+  for (const { character, fromX, fromY } of round.world.changePerch(dancer)) character.hop = { fromX, fromY, startedAt: now };
+  round.hint = helpfulPull();
+}
+
+/** Where to draw somebody. In the middle of a hop, that is partway between the old perch and the new one. */
+function whereIs({ body, hop }, now) {
+  const { x, y } = body.position;
+  const left = hop ? 1 - (now - hop.startedAt) / HOP_TIME : 0;
+  if (left <= 0) return { x, y };
+  return { x: x + (hop.fromX - x) * left, y: y + (hop.fromY - y) * left - Math.sin(left * Math.PI) * 55 };
 }
 
 /** A pull that should hit whoever is lowest: enough cord to reach them, from the other side. */
@@ -283,7 +334,7 @@ async function win() {
   await countOut(number, roundNumber, { oddball: plan.oddball, place: toScreen, scale: view.scale });
   if (!stillHere()) return;
   page.stage.classList.add('is-beaten');
-  showBigButton(won.length === ROUNDS.length ? 'Get my code!' : 'Next round');
+  showBigButton(won.length === ROUNDS.length ? 'Unlock code' : 'Next round');
 }
 
 /** Turns a spot in the game into a spot on the screen. */
@@ -347,6 +398,8 @@ function draw(now) {
   }
   if (isShowingEnding()) return;
   tease(now);
+  dance(now);
+  cry(now);
   drawCharacters(now);
   drawThePhone(now);
 }
@@ -384,19 +437,23 @@ function drawCharacters(now) {
       element.remove();
       continue;
     }
-    const { x, y } = body.position;
+    const { x, y } = whereIs(character, now);
     element.style.width = `${width}px`;
     element.style.height = `${height}px`;
     element.style.transform = `translate(${left + x * scale - width / 2}px,${top + y * scale - height / 2}px) rotate(${body.angle}rad)`;
     const far = Math.hypot(shown.x - x, shown.y - y) || 1;
-    const isScared = body.speed > 1.2 || (round.world.isSwinging && far < 130);
+    const isSad = Boolean(round.plan.isFinale);
+    const isScared = !isSad && (body.speed > 1.2 || (round.world.isSwinging && far < 130));
+    element.classList.toggle('is-sad', isSad);
+    element.classList.toggle('is-bawling', character === round.crier);
     element.classList.toggle('is-worried', isScared);
     const isLaughing = !isScared && now < character.laughUntil;
-    const isTheirTurn = round.plan.isFinale ? round.phase !== 'swinging' : now < character.teaseUntil;
-    const isTeasing = !isScared && !isLaughing && isTheirTurn;
+    const isDancing = character === round.dancer;
+    const isTeasing = !isScared && !isLaughing && !isDancing && now < character.teaseUntil;
+    element.classList.toggle('is-dancing', isDancing);
     element.classList.toggle('is-laughing', isLaughing);
     element.classList.toggle('is-teasing', isTeasing);
-    element.classList.toggle('is-waiting', !isScared && !isLaughing && !isTeasing && round.phase !== 'swinging');
+    element.classList.toggle('is-waiting', !isSad && !isScared && !isLaughing && !isTeasing && !isDancing && round.phase !== 'swinging');
     element.style.setProperty('--look-x', `${((shown.x - x) / far) * 6}px`);
     element.style.setProperty('--look-y', `${((shown.y - y) / far) * 6}px`);
   }

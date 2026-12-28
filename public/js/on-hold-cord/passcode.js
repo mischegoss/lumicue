@@ -167,7 +167,7 @@ export async function explode(won, gang, { place, scale }) {
   const leaving = shuffled([...gang, ...Array(5).fill(ODDBALLS.duck)]);
   leaving.forEach((art, i) => {
     const element = document.createElement('div');
-    element.className = 'thing is-worried';
+    element.className = 'thing is-sad';
     element.innerHTML = art;
     Object.assign(element.style, { width: `${76 * scale}px`, height: `${76 * scale}px` });
     flyAway(element, i, leaving.length, 1.7);

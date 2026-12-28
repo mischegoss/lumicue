@@ -4,6 +4,7 @@
  *
  *   title    read aloud by screen readers
  *   says     the excuse. It is the only thing the round says, so make it count.
+ *            Up to about 60 letters. Over 46, it takes three rows instead of two.
  *   oddball  what turns up with the paperwork. The drawings are in things.js.
  *   shelves  { x, y, width }     x is the middle of the shelf, y is its top
  *   who      { name, x, on }     name is from on-hold/art/characters
@@ -18,7 +19,7 @@ const RIGHT = { x: 308, y: 340, width: 70 };
 export const ROUNDS = [
   {
     title: 'The runaround',
-    says: '“To get a code, please enter your code!”',
+    says: '“Need help? Enter your code!”',
     oddball: 'duck',
     shelves: [{ x: 200, y: 460, width: 146 }, LEFT],
     who: [
@@ -28,20 +29,20 @@ export const ROUNDS = [
     ],
   },
   {
-    title: 'The old phone',
-    says: '“We sent your code to your old phone!”',
+    title: 'The old email',
+    says: '“Code sent to old, random email!”',
     oddball: 'sock',
     shelves: [{ x: 200, y: 460, width: 146 }, RIGHT, LEFT],
     who: [
       { name: 'flipPhone', x: 165, on: 0 },
-      { name: 'fax', x: 235, on: 0 },
+      { name: 'laptop', x: 235, on: 0 },
       { name: 'envelope', x: 308, on: 1 },
       { name: 'smartphone', x: 92, on: 2 },
     ],
   },
   {
     title: 'The expired code',
-    says: '“Sorry! Your code has expired!”',
+    says: '“The code expired after 1 minute!”',
     oddball: 'toast',
     shelves: [{ x: 200, y: 470, width: 84 }, RIGHT, LEFT],
     who: [
@@ -52,8 +53,8 @@ export const ROUNDS = [
     ],
   },
   {
-    title: 'The password',
-    says: '“Security question! What’s your password?”',
+    title: 'The security question',
+    says: '“Name an obscure fact you’ll never remember to unlock code!”',
     oddball: 'cat',
     shelves: [{ x: 200, y: 470, width: 212 }, RIGHT, LEFT],
     who: [
@@ -83,18 +84,14 @@ const CODE = { width: 340, height: 112 };
 const onTheCode = (name, x) => ({ name, x, on: 0, raise: CODE.height });
 
 /**
- * The big finish. Your code, huge, with everybody you smashed standing around it with their tongues out.
+ * The big finish. Your code, huge, with the bad guys on top of it, crying. The shelf only holds it up. Nobody sees it.
  * One hit on any of them and it all goes off.
  */
 export const FINALE = {
   isFinale: true,
   title: 'Your code',
   says: 'Smash that code!',
-  shelves: [
-    { x: 200, y: 572, width: 356 },
-    { x: 52, y: 322, width: 72 },
-    { x: 348, y: 322, width: 72 },
-  ],
+  shelves: [{ x: 200, y: 572, width: 356 }],
   who: [
     { name: 'code', x: 200, on: 0, ...CODE },
     onTheCode('keypad', 70),
@@ -102,7 +99,5 @@ export const FINALE = {
     onTheCode('robot', 200),
     onTheCode('flipPhone', 265),
     onTheCode('padlock', 330),
-    { name: 'laptop', x: 52, on: 1 },
-    { name: 'alarmClock', x: 348, on: 2 },
   ],
 };
