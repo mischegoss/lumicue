@@ -13,81 +13,103 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Cpath d='M2 1h2v1h4V1h2v1h1v2h1v4h-1v2H1V8H0V4h1V2h1z' fill='%231F7A3A'/%3E%3Cpath d='M2 2h2v2H2zM8 2h2v2H8z' fill='%23fff'/%3E%3Cpath d='M3 3h1v1H3zM8 3h1v1H8zM2 6h1v1h6V6h1v1H9v1H3V7H2z'/%3E%3C/svg%3E">
 <style>
 @font-face{font-family:Pixel;font-display:swap;src:url(fonts/press-start-2p.woff2) format("woff2")}
-/* A plain late-90s web page: black on white, big Verdana, blue links, gray buttons. */
-:root{--ink:#111;--blue:#0000C8;--line:#767676}
+@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(fonts/overpass-400.woff2) format("woff2")}
+@font-face{font-family:Overpass;font-weight:800;font-display:swap;src:url(fonts/overpass-800.woff2) format("woff2")}
+/* Highway signs: made to be read fast. Sign green, warning yellow, white and asphalt. Overpass is the free version of the road-sign typeface. */
+:root{--green:#005A34;--yellow:#FFD02E;--road:#333;--ink:#141414}
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{margin:0;background:#fff;color:var(--ink);font:20px/1.6 Verdana,Geneva,"DejaVu Sans",sans-serif}
-.w{width:min(100% - 36px,760px);margin:0 auto}
-h1,h2{line-height:1.25;margin:0 0 .5em;text-wrap:balance}
-h1{font-size:clamp(28px,7vw,40px)}h2{font-size:clamp(25px,6vw,30px)}
-p{margin:0 0 1em}
-a{color:var(--blue)}
-:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
-.skip{position:absolute;left:-9999px;background:#fff;padding:12px;z-index:9}.skip:focus{left:8px;top:8px}
-header{padding:16px 0}
-.logo{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:26px;color:var(--ink);text-decoration:none}.logo svg{width:24px;height:32px}
-main section{padding:44px 0;border-top:2px solid var(--line)}
-main section:first-of-type{border:0;padding-top:34px}
-.big{font-size:23px;line-height:1.5}
-.btn{display:inline-block;font:700 22px/1.3 Verdana,Geneva,"DejaVu Sans",sans-serif;color:#000;background:#D4D4D4;border:4px outset #F2F2F2;padding:13px 26px;text-decoration:none;cursor:pointer;min-height:56px}
-.btn:hover{background:#E4E4E4}.btn:active{border-style:inset}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 22px/1.5 Overpass,Verdana,sans-serif}
+.w{width:min(100% - 36px,960px);margin:0 auto}
+h1,h2{font-weight:800;line-height:1.14;margin:0 0 .45em;text-wrap:balance;letter-spacing:-.005em}
+h1{font-size:clamp(33px,8.6vw,56px)}h2{font-size:clamp(30px,7.4vw,44px)}
+p{margin:0 0 .8em;text-wrap:pretty}
+:focus-visible{outline:4px solid #0B4BD8;outline-offset:3px;box-shadow:0 0 0 3px #fff}
+.skip{position:absolute;left:-9999px;background:#fff;color:#000;padding:12px;z-index:9}.skip:focus{left:8px;top:8px}
+header{background:var(--green);color:#fff;padding:13px 0 11px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:30px;line-height:1;margin:0}.logo svg{width:25px;height:33px}.logo span{padding-top:6px}
+section{padding:56px 0}.play{padding:0}
 
-/* frog banner */
-.banner{border-block:3px solid #000;background:#454545}
-#road{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation}
-#road:focus-visible{outline-offset:-6px;outline-color:#fff}
-canvas{display:block;width:100%;height:240px;image-rendering:pixelated}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0;min-height:64px;line-height:1.35}
-.bar p{margin:0}
-#stop{flex:none;font:18px/1.2 Verdana,Geneva,"DejaVu Sans",sans-serif;color:#000;background:#D4D4D4;border:3px outset #F2F2F2;padding:9px 12px;min-height:46px;cursor:pointer}
+/* frog game */
+.banner{position:relative;background:var(--road)}
+#road{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#road:focus-visible{outline:5px solid #fff;outline-offset:-9px;box-shadow:inset 0 0 0 4px #0B4BD8}
+canvas{display:block;width:100%;height:288px;image-rendering:pixelated}
+.how{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;padding:10px}
+.how div{background:var(--yellow);border:4px solid #000;outline:5px solid var(--yellow);border-radius:12px;padding:15px 22px 11px;text-align:center;line-height:1.25;color:#000}
+.how b{display:block;font-size:clamp(25px,7vw,34px);font-weight:800;line-height:1.1;margin-bottom:5px}
+.how span{display:block}.how .st{font-weight:800;margin-top:7px;text-decoration:underline;text-underline-offset:4px}
+.hud{background:var(--road);color:#fff;padding:11px 0 8px;font-weight:800;line-height:1.3}
+.hud .w{display:flex;justify-content:space-between;gap:18px}.hud p{margin:0}.hud p+p{flex:none;color:var(--yellow)}
 
-/* demo */
-.demo{display:grid;gap:26px}
-.demo img{display:block;width:100%;height:auto;border:3px solid #000}
-.demo iframe{display:block;width:100%;height:640px;border:3px solid #000}
-@media(min-width:700px){.demo{grid-template-columns:1fr 300px;gap:40px;align-items:center}.demo.playing{grid-template-columns:1fr 360px;align-items:start}}
+/* headline sign */
+.hero{background:#DDEFFA;padding:62px 0 0}
+.sign{position:relative;background:var(--green);color:#fff;border-radius:22px;padding:9px;z-index:1}
+.sign>div{border:5px solid #fff;border-radius:15px;padding:clamp(22px,5vw,44px) clamp(18px,5vw,48px) clamp(14px,4vw,32px)}
+.tab{position:absolute;right:26px;bottom:calc(100% - 9px);background:var(--green);border-radius:12px 12px 0 0;padding:9px 9px 0;font-weight:800;font-size:20px;line-height:1;margin:0}
+.tab span{display:block;border:4px solid #fff;border-bottom:0;border-radius:7px 7px 0 0;padding:9px 14px 6px}
+.sign .big{font-size:clamp(24px,5.6vw,31px);line-height:1.35}
+.posts{height:54px;margin:0 14%;border:solid #7B8794;border-width:0 18px}
 
-form{display:grid;gap:24px}
-label{display:block;font-weight:700;margin-bottom:6px}
-input,textarea{display:block;width:100%;font:20px/1.4 Verdana,Geneva,"DejaVu Sans",sans-serif;color:#000;background:#fff;border:2px solid #333;border-radius:0;padding:12px;min-height:56px}
-[aria-invalid=true]{border:4px solid #B00020}
-#err{color:#B00020;font-weight:700;margin:0}#err:empty{display:none}
+.demo{background:var(--yellow)}
+.demo .w{display:grid;gap:26px;align-items:center}
+.demo ol{margin:0 0 .8em;padding-left:1.25em}.demo li{padding-left:.2em;margin-bottom:.35em}
+.demo iframe{display:block;width:100%;max-width:336px;height:580px;margin:0 auto;border:6px solid #000;border-radius:14px;background:#3B1ED4}
+@media(min-width:800px){.demo .w{grid-template-columns:1fr 380px;gap:64px}.demo iframe{max-width:none;height:660px}}
+
+.ask{background:var(--green);color:#fff}
+.ask .w,.tell .w{max-width:760px}
+form{display:grid;gap:22px}
+label{display:block;font-weight:800;font-size:25px;line-height:1.25;margin-bottom:7px}
+input,textarea{display:block;width:100%;font:400 22px/1.4 Overpass,Verdana,sans-serif;color:#000;background:#fff;border:3px solid #000;border-radius:9px;padding:12px 14px;min-height:60px}
+.ask :focus-visible{outline-color:var(--yellow);box-shadow:none}
+[aria-invalid=true]{outline:5px solid var(--yellow)}
+#go{font:800 27px/1.2 Overpass,Verdana,sans-serif;color:#000;background:var(--yellow);border:4px solid #000;border-radius:12px;padding:17px 34px 12px;min-height:64px;cursor:pointer}
+#go:hover{background:#FFE07A}
+#err{font-weight:800;color:var(--yellow);margin:0}#err:empty{display:none}
 #thanks{outline:0}
 .hp{position:absolute;left:-9999px}
 [hidden]{display:none!important}
-footer{border-top:2px solid var(--line);padding:24px 0 44px;font-size:18px}
-footer p{margin:0}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.rule{max-width:620px;margin:0 auto;background:#fff;border:7px solid #000;border-radius:18px;padding:30px clamp(18px,5vw,40px) 16px;text-align:center}
+.love{background:var(--road);color:#fff;text-align:center;padding:0 0 46px}
+.love:before{content:"";display:block;height:10px;margin-bottom:46px;background:repeating-linear-gradient(90deg,var(--yellow) 0 56px,transparent 56px 96px)}
+footer{background:var(--road);color:#fff;text-align:center;padding:0 0 30px;font-size:19px}footer p{margin:0}
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to main content</a>
-<header><div class="w"><a class="logo" href="#main"><svg viewBox="12 6 40 53" aria-hidden="true"><path d="M32 8C29 16 25 20 23 26C21 24 19 25 19 28C16 31 14 37 14 43C14 52 21 57 32 57C43 57 50 52 50 43C50 37 48 31 45 28C44 24 41 21 38 19C37 15 35 12 33 10C32.5 12 32.5 14 32 8Z" fill="#111"/><g stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="#fff"><circle cx="32" cy="44" r="3.2"/><path d="M32 35.5V38M32 50v2.5M23.5 44H26M38 44h2.5M26 38l1.8 1.8M36.2 48.2L38 50M26 50l1.8-1.8M36.2 39.8L38 38"/></g></svg>LumiCue</a></div></header>
+<header><div class="w"><p class="logo"><svg viewBox="12 6 40 53" aria-hidden="true"><path d="M32 8C29 16 25 20 23 26C21 24 19 25 19 28C16 31 14 37 14 43C14 52 21 57 32 57C43 57 50 52 50 43C50 37 48 31 45 28C44 24 41 21 38 19C37 15 35 12 33 10C32.5 12 32.5 14 32 8Z" fill="#fff"/><g stroke="#005A34" stroke-width="1.6" stroke-linecap="round" fill="#005A34"><circle cx="32" cy="44" r="3.2"/><path d="M32 35.5V38M32 50v2.5M23.5 44H26M38 44h2.5M26 38l1.8 1.8M36.2 48.2L38 50M26 50l1.8-1.8M36.2 39.8L38 38"/></g></svg><span>LumiCue</span></p></div></header>
 
-<div class="banner"><button id="road" type="button" aria-label="Frog game. Press to hop the frog across the highway." aria-describedby="says"><canvas id="c" height="120"></canvas></button></div>
-<div class="w bar"><p id="says" role="status">Tap the road to help the frog cross.</p><button id="stop" type="button">Stop cars</button></div>
+<section class="play" aria-label="Frog game">
+<div class="banner">
+  <button id="road" type="button" aria-label="Frog game. Press to hop one lane forward. Get across without getting hit." aria-describedby="says"><canvas id="c" height="144"></canvas></button>
+  <div class="how" id="how" aria-hidden="true"><div><b>Get the frog across!</b><span>Tap to hop. Don’t get hit.</span><span class="st">Tap to start</span></div></div>
+</div>
+<div class="hud"><div class="w"><p id="says" role="status">Tap to hop. Don’t get hit.</p><p>Crossed: <span id="n">0</span></p></div></div>
+</section>
 
 <main id="main">
-  <section><div class="w">
-    <h1>Remember when your biggest worry was getting a frog across the highway?</h1>
-    <p class="big">Now you’re carrying everyone else. Take five minutes, play something silly, and breathe. It’s completely ad-free.</p>
-    <p><strong>LumiCue is a new app of short, funny games for caregivers.</strong> It’s coming soon. You can play the first game now.</p>
-    <a class="btn" href="#demo">Play the demo</a>
+  <section class="hero"><div class="w">
+    <div class="sign"><p class="tab"><span>Rest stop: 5 min</span></p><div>
+      <h1>Remember when your biggest worry was getting a frog across the highway?</h1>
+      <p class="big">Now you’re carrying everyone else. Take five minutes, play something silly, and breathe. It’s completely ad-free.</p>
+      <p>LumiCue is a new app of short, funny games for caregivers. It’s coming soon.</p>
+    </div></div>
+    <div class="posts"></div>
   </div></section>
 
-  <section id="demo"><div class="w demo" id="box">
+  <section class="demo"><div class="w">
     <div>
-      <h2>On Hold? Shred It!</h2>
+      <h2>Try a game:<br>On Hold? Shred It!</h2>
       <p>You’re on hold with the pharmacy. Again.</p>
-      <p>Swipe each character into the shredder. Your hold time will go up or down. Keep shredding until a real person answers.</p>
-      <p>It takes about a minute, and there’s no sound.</p>
-      <a class="btn" id="play" href="on-hold.html">Start the game</a>
+      <ol><li>Swipe the card down into the shredder.</li><li>Watch your hold time go up or down.</li><li>Keep shredding until a real person answers.</li></ol>
+      <p>It takes about a minute. There’s no sound.</p>
     </div>
-    <div id="slot"><img src="images/on-hold.png" width="600" height="892" alt="The game: a grinning robot on a card says “You are caller one million!” above a smiling shredder. Hold time is 42 minutes."></div>
+    <iframe name="demo" src="on-hold.html" title="On Hold? Shred It! Playable game" loading="lazy"></iframe>
   </div></section>
 
-  <section id="signup"><div class="w">
+  <section class="ask" id="signup"><div class="w">
     <div id="ask">
       <h2>Help us make the next game</h2>
       <p>We’ll also email you when the app is ready.</p>
@@ -97,65 +119,73 @@ footer p{margin:0}
         <div><label for="email">Your email</label><input id="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="err"></div>
         <div class="hp" aria-hidden="true"><label for="website">Leave this blank</label><input id="website" tabindex="-1" autocomplete="off"></div>
         <p id="err" role="alert"></p>
-        <div><button class="btn" id="go" type="submit">Let us know</button></div>
+        <div><button id="go" type="submit">Let us know</button></div>
       </form>
     </div>
     <div id="thanks" tabindex="-1" hidden><h2>Thank you. We got it.</h2><p>We’ll email you when the app is ready. That’s one thing you can stop thinking about.</p></div>
   </div></section>
 
-  <section id="privacy"><div class="w">
+  <section class="tell"><div class="w"><div class="rule">
     <h2>We do not sell your data.</h2>
-    <p>We use your email only to write to you about LumiCue. There are no ads and no ad trackers, and the games don’t collect anything about you.</p>
-    <p>Want us to delete your information? Email <a href="mailto:hello@mylumicue.com">hello@mylumicue.com</a>.</p>
-  </div></section>
+    <p>We use your email only to write to you about LumiCue. There are no ads and no ad trackers. The games don’t collect anything about you.</p>
+  </div></div></section>
 
-  <section id="about"><div class="w">
+  <section class="love"><div class="w">
     <h2>A labor of love, from one tired caregiver to another.</h2>
     <p>We promise never to ask if you’ve tried yoga.</p>
   </div></section>
 </main>
-<footer><div class="w"><p>© 2026 LumiCue. Made in NY &amp; WV.</p></div></footer>
+<footer><p>© 2026 LumiCue. Made in NY &amp; WV.</p></footer>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-/* ---------- frog banner: one tap, one hop ---------- */
-const cv=$('c'),x=cv.getContext('2d'),says=$('says'),stop=$('stop'),R=24,GAP=164;
+/* ---------- frog game: tap to hop, get hit and you are back at the start ----------
+   Cars move only while someone is playing, so the page never keeps moving on its own. */
+const cv=$('c'),x=cv.getContext('2d'),says=$('says'),R=24,ROWS=6,HOME=5,GAP=172,HOP=.11;
 const F=['..gg....gg..','.gwwg..gwwg.','.gwkg..gwkg.','.gggggggggg.','gggggggggggg','ggdggggggdgg','gggddddddggg','.gggggggggg.','ggglllllllgg','gg.llllll.gg','g..g....g..g','.gg......gg.'];
-const C={g:'#8BE04E',d:'#2F6B17',w:'#fff',k:'#111',l:'#DDFBC4'};
-const LANES=[[3,24,['BILLS','ON HOLD','FAX']],[2,-30,['FORMS','PORTAL','COPAY']],[1,20,['REFILL','ADVICE','FAX']]],long=t=>t.length*8+22;
-let W=195,cars=[],f={r:4,y:4*R,hop:0,flat:0},run=!matchMedia('(prefers-reduced-motion:reduce)').matches,seen=true,last=0,going=false,timer=0;
-function size(){W=Math.max(150,Math.round(cv.clientWidth/2));cv.width=W;const n=Math.ceil((W+90)/GAP)+1;cars=LANES.flatMap(([r,v,t],l)=>Array.from({length:n},(_,k)=>({r,v,t:t[k%t.length],span:n*GAP,p:k*GAP+l*61+30,w:long(t[k%t.length])})));draw()}
+const J=['..gg....gg..','.gwwg..gwwg.','ggwkg..gwkgg','g.gggggggg.g','gggggggggggg','.gdggggggdg.','.ggddddddgg.','.gggggggggg.','.gglllllggg.','gg.llllll.gg','g..........g','gg........gg'];
+const C={g:'#93E84F',d:'#2F6B17',w:'#fff',k:'#111',l:'#DDFBC4'};
+const LANES=[[4,26,['BILLS','ON HOLD','FAX']],[3,-32,['FORMS','PORTAL','COPAY']],[2,22,['REFILL','BILLS','FORMS']],[1,-28,['ADVICE','FAX','ON HOLD']]],long=t=>t.length*8+22;
+let W=195,cars=[],f={r:HOME,c:0,x:0,y:HOME*R},from=null,t0=0,next=null,bonk=0,bx=0,by=0,safe=0,crossed=0,playing=false,idle=0,seen=true,going=false,last=0;
+const mid=()=>(W>>1)-12;
+function size(){W=Math.max(150,Math.round(cv.clientWidth/2));cv.width=W;const n=Math.ceil((W+90)/GAP)+1;f.c=0;f.x=mid();
+  cars=LANES.flatMap(([r,v,t],l)=>Array.from({length:n},(_,k)=>({r,v,t:t[k%3],span:n*GAP,p:k*GAP+l*67+24,w:long(t[k%3])})));draw()}
 const at=c=>((c.p%c.span)+c.span)%c.span-86;
+function word(t,X,Y,c,big){x.font=(big?16:8)+'px Pixel,monospace';x.textBaseline='top';x.fillStyle=c;x.fillText(t,X,Y)}
 function draw(){
-  x.fillStyle='#454545';x.fillRect(0,0,W,120);
-  for(const y of[0,4]){x.fillStyle='#1F7A3A';x.fillRect(0,y*R,W,R);x.fillStyle='#2F9450';for(let k=0;k<W/14;k++)x.fillRect(k*14+(y?6:0),y*R+4+(k*7%15),4,2)}
-  x.fillStyle='#fff';for(const y of[2,3])for(let k=0;k<W/28;k++)x.fillRect(k*28+6,y*R-1,14,2);
-  x.font='8px Pixel,monospace';x.textBaseline='top';
+  x.fillStyle='#333';x.fillRect(0,0,W,144);
+  for(const y of[0,HOME]){x.fillStyle='#1B7A3E';x.fillRect(0,y*R,W,R);x.fillStyle='#2A9552';for(let k=0;k<W/14;k++)x.fillRect(k*14+(y?6:0),y*R+4+(k*7%15),4,2)}
+  word('SAFE',8,8,'#fff');word('START',8,HOME*R+8,'#fff');
+  x.fillStyle='#fff';for(const y of[2,4])for(let k=0;k<W/28;k++)x.fillRect(k*28+6,y*R-1,14,2);x.fillStyle='#FFD02E';x.fillRect(0,3*R-2,W,1);x.fillRect(0,3*R+1,W,1);
   for(const c of cars){const X=Math.round(at(c)),Y=c.r*R+3,r=c.v>0;if(X>W||X+c.w<0)continue;
-    x.fillStyle='#000';x.fillRect(X-1,Y-1,c.w+2,20);x.fillStyle='#fff';x.fillRect(X+(r?0:15),Y,c.w-15,18);x.fillStyle='#FFD84D';x.fillRect(r?X+c.w-14:X,Y+1,14,16);x.fillStyle='#111';x.fillRect(r?X+c.w-7:X+3,Y+4,4,10);x.fillText(c.t,X+(r?4:18),Y+5)}
-  const X=(W>>1)-12,Y=Math.round(f.y)-(f.hop>0?3:0);
-  F.forEach((q,j)=>[...q].forEach((ch,k)=>{if(!C[ch])return;x.fillStyle='#111';if(!f.flat)x.fillRect(X+k*2-1,Y+j*2-1,4,4)}));
-  F.forEach((q,j)=>[...q].forEach((ch,k)=>{if(!C[ch])return;x.fillStyle=C[ch];f.flat?x.fillRect(X+k*2,Y+16+(j*.5|0),2,1):x.fillRect(X+k*2,Y+j*2,2,2)}))}
-function tick(t){const d=Math.min(.045,(t-last)/1000||0);last=t;
-  if(run)for(const c of cars)c.p+=c.v*d;
-  if(f.hop>0){f.hop-=d;f.y+=(f.r*R-f.y)*.45;if(f.hop<=0){f.hop=0;f.y=f.r*R}}
-  if(f.flat>0){f.flat-=d;if(f.flat<=0){f.flat=0;f.r=4;f.y=4*R}}
-  else if(run&&f.r>0&&f.r<4){const X=(W>>1)-12;for(const c of cars)if(c.r===f.r){const a=at(c);if(a+3<X+19&&a+c.w-3>X+5){f.flat=.7;f.hop=0;f.y=f.r*R;says.textContent='He’s okay! Tap to try again.';break}}}
-  draw();if(seen&&(run||f.hop>0||f.flat>0))requestAnimationFrame(tick);else going=false}
-const go=()=>{if(!going){going=true;last=performance.now();requestAnimationFrame(tick)}},label=()=>{stop.textContent=run?'Stop cars':'Start cars'};
-$('road').addEventListener('click',()=>{if(f.flat||f.hop>.03)return;clearTimeout(timer);
-  if(f.r===0){f.r=4;f.y=4*R;says.textContent='Tap the road to help the frog cross.'}
-  else{f.r--;f.hop=.12;says.textContent=f.r?'Keep going!':'He made it! One less thing to worry about.'}
-  go()});
-stop.addEventListener('click',()=>{run=!run;label();go()});
-new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)go()}).observe(cv);addEventListener('resize',size);
-label();size();if(document.fonts)document.fonts.load('8px Pixel').then(draw,()=>{});
-window.frog=()=>({r:f.r,flat:f.flat,hop:f.hop,W,cars:cars.map(c=>({r:c.r,v:c.v,x:at(c),w:c.w,span:c.span}))});
-
-/* ---------- demo: plays on the page on big screens, opens full screen on phones ---------- */
-$('play').addEventListener('click',e=>{if(innerWidth<700||e.metaKey||e.ctrlKey)return;e.preventDefault();
-  const i=document.createElement('iframe');i.name='demo';i.src='on-hold.html';i.title='On Hold? Shred It! game';$('slot').replaceChildren(i);$('box').classList.add('playing');$('play').textContent='Restart the game';i.focus()});
+    x.fillStyle='#000';x.fillRect(X-1,Y-1,c.w+2,20);x.fillStyle='#fff';x.fillRect(X+(r?0:15),Y,c.w-15,18);x.fillStyle='#FFD02E';x.fillRect(r?X+c.w-14:X,Y+1,14,16);x.fillStyle='#111';x.fillRect(r?X+c.w-7:X+3,Y+4,4,10);word(c.t,X+(r?4:18),Y+5,'#111')}
+  const air=from!==null&&bonk<=0,X=Math.round(f.x),Y=Math.round(f.y)-(air?3:0),S=air?J:F;
+  if(!(bonk>0&&(bonk*12|0)%2)){for(const o of[1,0])S.forEach((q,j)=>[...q].forEach((ch,k)=>{if(!C[ch])return;x.fillStyle=o?'#111':C[ch];x.fillRect(X+k*2-o,Y+j*2-o,2+o*2,2+o*2)}))}
+  if(bonk>0){const w=80,Bx=Math.max(4,Math.min(W-w-4,bx+12-w/2));x.fillStyle='#000';x.fillRect(Bx-6,by-1,w+12,26);x.fillStyle='#FFD02E';x.fillRect(Bx-4,by+1,w+8,22);word('BONK!',Bx,by+4,'#000',1)}
+}
+function move(r,c){from={x:f.x,y:f.y};t0=0;f.r=r;f.c=c}
+function hop(d){
+  if(!playing){playing=true;$('how').hidden=true;says.textContent='Go! Tap to hop.';idle=0;go();return}
+  idle=0;if(bonk>0||safe>0)return;if(from){next=d;return}
+  const c=f.c+(d==='l'?-1:d==='r'?1:0),r=f.r+(d==='u'?-1:d==='d'?1:0),X=mid()+c*R;if(r>HOME||X<0||X>W-R)return;move(r,c);go()}
+function start(){f.c=0;f.r=HOME;f.x=mid();f.y=HOME*R;from=null;next=null}
+function tick(t){const d=Math.min(.045,(t-last)/1000||0);last=t;idle+=d;
+  for(const c of cars)c.p+=c.v*d;
+  if(from){t0+=d;const k=Math.min(1,t0/HOP);f.x=from.x+(mid()+f.c*R-from.x)*k;f.y=from.y+(f.r*R-from.y)*k;
+    if(k===1){from=null;if(f.r===0){crossed++;$('n').textContent=crossed;says.textContent='He made it! One less thing to worry about.';safe=1.6;next=null}else if(next){const n=next;next=null;hop(n)}}}
+  if(safe>0&&(safe-=d)<=0){start();says.textContent='Take him across again? Tap to hop.'}
+  if(bonk>0)bonk-=d;
+  else if(f.r>0&&f.r<HOME||from&&from.y<HOME*R){const row=Math.round(f.y/R);for(const c of cars)if(c.r===row){const a=at(c);if(a+3<f.x+19&&a+c.w-3>f.x+5){bx=f.x;by=row*R;bonk=.9;start();says.textContent='Bonk! Back to the start.';break}}}
+  if(idle>14&&bonk<=0&&safe<=0){playing=false;start();$('how').hidden=false;says.textContent='Tap to hop. Don’t get hit.'}
+  draw();if(playing&&seen&&!document.hidden)requestAnimationFrame(tick);else going=false}
+const go=()=>{if(!going&&playing){going=true;last=performance.now();requestAnimationFrame(tick)}};
+$('road').addEventListener('click',()=>hop('u'));
+$('road').addEventListener('keydown',e=>{const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(d){e.preventDefault();if(!e.repeat)hop(d)}});
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;go()}).observe(cv);document.addEventListener('visibilitychange',go);
+let cw=0;addEventListener('resize',()=>{if(cv.clientWidth!==cw){cw=cv.clientWidth;start();size()}});cw=cv.clientWidth;
+start();size();if(document.fonts)Promise.all([document.fonts.load('8px Pixel'),document.fonts.load('16px Pixel')]).then(draw,()=>{});
+window.frog=()=>({r:f.r,x:f.x,air:!!from,bonk,safe,crossed,playing,cars:cars.map(c=>({r:c.r,v:c.v,x:at(c),w:c.w,span:c.span}))});
 
 /* ---------- form: saved to the same Firestore waitlist, answers go in "notes" ---------- */
 const form=$('form'),btn=$('go'),err=$('err'),email=$('email'),done=()=>{$('ask').hidden=true;$('thanks').hidden=false;$('thanks').focus()};
@@ -166,7 +196,7 @@ form.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';i
   btn.disabled=true;btn.textContent='Sending…';
   // The database rules need a name and a role. We no longer ask for them, so these are fixed values.
   try{if(typeof window.submitWaitlist!=='function')throw new Error('Firebase did not load');await window.submitWaitlist({name:'Not asked',email:to,role:'other',notes});done()}
-  catch(x){console.error('Signup failed:',x);btn.disabled=false;btn.textContent='Let us know';err.textContent='That didn’t send. Please try again, or email hello@mylumicue.com.'}});
+  catch(x){console.error('Signup failed:',x);btn.disabled=false;btn.textContent='Let us know';err.textContent='That didn’t send. Your answers are still here. Please try again in a minute.'}});
 }
 </script>
 <script type="module">

@@ -97,6 +97,8 @@ svg .pu{transform:translate(var(--px,0px),var(--py,0px))}
 @media (max-height:440px) and (orientation:landscape){#turn{display:grid!important}}
 #turn{display:none;position:absolute;inset:0;z-index:9;background:var(--bg);place-items:center;text-align:center;font-size:30px;padding:20px}
 @media (prefers-reduced-motion:reduce){.idle svg .bob,#eat.munch,.blink,#ray{animation:none}}
+/* inside the home page: only the card catches your finger, so the page can still scroll */
+html.inpage,html.inpage body{overscroll-behavior:auto}html.inpage #stage{touch-action:pan-y}html.inpage .page.top{touch-action:none}
 </style>
 </head>
 <body>
@@ -323,7 +325,7 @@ eat.onclick=()=>bite();
 addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&!e.repeat){e.preventDefault();bite()}});
 addEventListener('contextmenu',e=>e.preventDefault());
 
-if(window.name==='demo')$('more').target='_parent'; // playing inside the home page
+if(window.name==='demo'){$('more').target='_parent';document.documentElement.classList.add('inpage')} // playing inside the home page
 $('again').onclick=()=>{fresh();keep();start()};
 $('send').onclick=async()=>{const text=`I got A REAL HUMAN in ${last()} shreds. How long will you be on hold?`,url=SHARE_URL||(/^http/.test(location.protocol)?location.href:'');
   const d={title:'On Hold? Shred It!',text};if(url)d.url=url;
