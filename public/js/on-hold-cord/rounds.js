@@ -4,6 +4,7 @@
  *
  *   title    read aloud by screen readers
  *   says     the excuse. It is the only thing the round says, so make it count.
+ *            Up to about 60 letters. Over 46, it takes three rows instead of two.
  *   oddball  what turns up with the paperwork. The drawings are in things.js.
  *   shelves  { x, y, width }     x is the middle of the shelf, y is its top
  *   who      { name, x, on }     name is from on-hold/art/characters
@@ -52,8 +53,8 @@ export const ROUNDS = [
     ],
   },
   {
-    title: 'The password',
-    says: '“Security question! What’s your password?”',
+    title: 'The security question',
+    says: '“Security ???: Name an obscure fact you’ll never remember”',
     oddball: 'cat',
     shelves: [{ x: 200, y: 470, width: 212 }, RIGHT, LEFT],
     who: [

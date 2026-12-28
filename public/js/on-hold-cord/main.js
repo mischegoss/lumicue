@@ -157,8 +157,8 @@ function updateLayout() {
     height: `${messageHeight}px`,
     left: `${(width - messageWidth) / 2}px`,
     right: `${(width - messageWidth) / 2}px`,
-    // Two lines of about 23 letters, with a little extra for the tilt
-    fontSize: `${Math.min(36, messageHeight / 2.95, messageWidth / 13.6)}px`,
+    // Two rows of about 23 letters, or three for a long line
+    fontSize: `${Math.min(36, messageHeight / (round.plan.says.length > 46 ? 3.5 : 2.95), messageWidth / 13.6)}px`,
   });
   Object.assign(page.code.style, {
     top: `${view.top + CODE_BOXES.y * view.scale}px`,
