@@ -29,10 +29,10 @@ public/
 
   js/on-hold-cord/        The Where's My Code? game (it began as On Hold, so the files still say so)
     main.js               Runs a game, start to finish. Read this one first.
-    rounds.js             The five rounds: who is on the shelves and what they yell
-    hold-lines.js         Tips after a miss, and the ending
+    rounds.js             The five rounds: the excuse, and who is on the shelves
+    hold-lines.js         The ending, and tips for screen readers
     passcode.js           Winning a number, and the explosion at the end
-    things.js             The nonsense that jumps out: ducks, toast, a sock
+    things.js             The paperwork that jumps out, and the ducks
     ending.js             The real human
     physics.js, cord.js   How the phone swings
 
@@ -50,13 +50,11 @@ firestore.rules           Who can write to the database, and what
 
 ## Common changes
 
-**Change the words.** Each round's lines are in `js/on-hold-cord/rounds.js`. Tips and the ending are in `js/on-hold-cord/hold-lines.js`.
+**Change the words.** Each round shows one line, in `js/on-hold-cord/rounds.js`. The ending is in `js/on-hold-cord/hold-lines.js`.
 
-**Add more nonsense.** Add a drawing to `js/on-hold-cord/things.js`. Keep at least nine.
+**Add more paperwork.** Add a drawing to `PAPERWORK` in `js/on-hold-cord/things.js`. Keep at least eight.
 
 **Change how often the cord catches on a shelf.** Edit `SNAG_CHANCE` in `js/on-hold-cord/physics.js`. 0 means never.
-
-**Change how fast the hold time drops.** Edit `MINUTES_PER_ROUND` at the top of `js/on-hold-cord/main.js`.
 
 **Add or change a round.** Edit `js/on-hold-cord/rounds.js`, then run `node tools/test-rounds.cjs` to see how hard it is.
 

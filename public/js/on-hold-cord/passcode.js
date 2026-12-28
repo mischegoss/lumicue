@@ -1,12 +1,13 @@
-/* The code boxes, the nonsense that jumps out when you win a number, and the big explosion at the end. */
+/* The code boxes, the paperwork that jumps out when you win a number, and the big explosion at the end. */
 import { randomBetween, randomWhole, shuffled } from '../on-hold/helpers.js';
 import { page } from '../on-hold/page.js';
-import { THINGS } from './things.js';
+import { ODDBALLS, PAPERWORK } from './things.js';
 
 const wait = (time) => new Promise((done) => setTimeout(done, time));
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export const pickNumber = () => randomWhole(1, 9);
+/** At least 2: one piece of paperwork and one oddball. */
+export const pickNumber = () => randomWhole(2, 9);
 
 /** Draws the boxes. "won" is a list of numbers. */
 export function drawCode(won, howMany) {
@@ -19,10 +20,11 @@ export function drawCode(won, howMany) {
 /**
  * They jump out from behind the code boxes one at a time, while a big number counts them.
  * Then the number flies to its box.
+ *   oddball      what turns up with the paperwork. It always comes last.
  *   place(x, y)  turns a spot in the game into a spot on the screen
  *   scale        how much the picture is zoomed
  */
-export async function countOut(digit, position, { place, scale }) {
+export async function countOut(digit, position, { oddball, place, scale }) {
   const number = document.createElement('div');
   number.id = 'big-number';
   number.style.fontSize = `${104 * scale}px`;
@@ -34,10 +36,10 @@ export async function countOut(digit, position, { place, scale }) {
   const size = 88 * scale;
   const start = place(200, 610);
   const crowd = [];
-  const names = shuffled(Object.keys(THINGS));
+  const crowdArt = [...shuffled(Object.values(PAPERWORK)).slice(0, digit - 1), ODDBALLS[oddball]];
   for (const [i, spot] of spotsFor(digit).entries()) {
     if (isGone()) return;
-    const element = addThing(names[i], size);
+    const element = addThing(crowdArt[i], size);
     const { x, y } = place(spot.x, spot.y);
     jumpOut(element, start, { x: x - size / 2, y: y - size / 2 }, size, i);
     crowd.push(element);
@@ -77,10 +79,10 @@ export async function countOut(digit, position, { place, scale }) {
   box.textContent = digit;
 }
 
-function addThing(name, size) {
+function addThing(art, size) {
   const element = document.createElement('div');
   element.className = 'thing';
-  element.innerHTML = THINGS[name];
+  element.innerHTML = art;
   Object.assign(element.style, { width: `${size}px`, height: `${size}px` });
   page.effects.append(element);
   return element;
@@ -133,19 +135,21 @@ export async function explode(won, gang, { place, scale }) {
     );
   };
 
-  const names = Object.keys(THINGS);
-  const heap = shuffled([...names, ...names, 'duck', 'duck', 'duck']);
+  if (!isCalm()) throwConfetti(from, scale);
+
+  const papers = Object.values(PAPERWORK);
+  const heap = shuffled([...papers, ...papers, ...papers, ...Object.values(ODDBALLS), ODDBALLS.duck]);
   const size = 84 * scale;
-  heap.forEach((name, i) => {
+  heap.forEach((art, i) => {
     // Back row first, so the front row lands on top
     const row = Math.floor((i / heap.length) * 3);
     const inRow = heap.length / 3;
     const across = ((i % inRow) + 0.5) / inRow;
     const end = place(8 + across * 384 + randomBetween(-10, 10), 640 + row * 42 + randomBetween(-10, 10));
-    fly(addThing(name, size), size, end, randomBetween(-28, 28));
+    fly(addThing(art, size), size, end, randomBetween(-28, 28));
   });
 
-  // The numbers, and everybody who said no, fly off for good
+  // The numbers, and everybody who said no, fly off for good. So do some ducks. They're free!
   const flyAway = (element, i, count, grow) => {
     page.effects.append(element);
     const angle = Math.PI * (1.08 + (i / (count - 1)) * 0.84);
@@ -160,12 +164,13 @@ export async function explode(won, gang, { place, scale }) {
       { duration: randomBetween(1100, 1500), easing: 'cubic-bezier(.15,.6,.5,1)', fill: 'both' },
     ).onfinish = () => element.remove();
   };
-  gang.forEach((art, i) => {
+  const leaving = shuffled([...gang, ...Array(5).fill(ODDBALLS.duck)]);
+  leaving.forEach((art, i) => {
     const element = document.createElement('div');
     element.className = 'thing is-worried';
     element.innerHTML = art;
     Object.assign(element.style, { width: `${76 * scale}px`, height: `${76 * scale}px` });
-    flyAway(element, i, gang.length, 1.7);
+    flyAway(element, i, leaving.length, 1.7);
   });
   won.forEach((digit, i) => {
     const element = document.createElement('div');
@@ -175,4 +180,27 @@ export async function explode(won, gang, { place, scale }) {
     flyAway(element, i, won.length, 2.4);
   });
   await wait(2300);
+}
+
+/** What is left of the rest of the paperwork. */
+function throwConfetti(from, scale) {
+  const colors = ['#fff', '#fff', '#FFE14D', '#8FD8FF', '#7BE3A0', '#FF7FA8'];
+  for (let i = 0; i < 70; i += 1) {
+    const scrap = document.createElement('div');
+    scrap.className = 'scrap';
+    const size = randomBetween(8, 17) * scale;
+    Object.assign(scrap.style, { width: `${size}px`, height: `${size * 0.6}px`, background: colors[i % colors.length] });
+    page.effects.append(scrap);
+    const x = randomBetween(0, innerWidth);
+    const y = randomBetween(0, innerHeight * 0.45);
+    const turn = randomBetween(-900, 900);
+    scrap.animate(
+      [
+        { transform: `translate(${from.x}px,${from.y}px)`, easing: 'cubic-bezier(.1,.8,.4,1)' },
+        { transform: `translate(${x}px,${y}px) rotate(${turn}deg)`, offset: 0.3, easing: 'ease-in' },
+        { transform: `translate(${x + randomBetween(-60, 60)}px,${innerHeight + 30}px) rotate(${turn * 2}deg)` },
+      ],
+      { duration: randomBetween(2400, 4200), fill: 'both' },
+    ).onfinish = () => scrap.remove();
+  }
 }

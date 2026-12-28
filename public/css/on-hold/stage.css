@@ -1,4 +1,4 @@
-/* The game screen: colors, the clock and the words at the top. */
+/* The game screen: colors and the words at the top. */
 @font-face {
   font-family: Goof;
   font-weight: 800;
@@ -50,43 +50,7 @@ button {
   touch-action: none;
 }
 
-/* Hold time */
-#clock {
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  z-index: 5;
-  transform: translateX(-50%);
-  background: var(--deep-purple);
-  border-radius: 14px;
-  padding: 9px 18px 3px;
-  font-size: clamp(23px, 7.2vw, 34px);
-  white-space: nowrap;
-}
-#clock b {
-  color: var(--yellow);
-  display: inline-block;
-}
-#clock.went-up {
-  animation: clock-up 0.5s;
-}
-#clock.went-down {
-  animation: clock-down 0.5s;
-}
-@keyframes clock-up {
-  30% {
-    transform: translateX(-50%) scale(1.16) rotate(-3deg);
-    background: #d3203a;
-  }
-}
-@keyframes clock-down {
-  30% {
-    transform: translateX(-50%) scale(1.16) rotate(3deg);
-    background: #0e8a4f;
-  }
-}
-
-/* What the phone line and the characters say */
+/* The phone line's excuse */
 #message {
   position: absolute;
   left: 12px;
@@ -96,18 +60,6 @@ button {
   text-align: center;
   text-wrap: balance;
   font-size: clamp(23px, 7.4vw, 40px);
-}
-#message.shouted {
-  color: var(--yellow);
-  animation: shout 0.45s cubic-bezier(0.2, 1.8, 0.5, 1) both;
-}
-@keyframes shout {
-  from {
-    transform: scale(0.2) rotate(9deg);
-  }
-  to {
-    transform: rotate(-4deg);
-  }
 }
 
 /* Shown when a phone is held sideways, where the game does not fit */

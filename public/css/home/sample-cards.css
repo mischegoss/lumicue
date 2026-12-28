@@ -56,7 +56,7 @@
       sans-serif;
     text-wrap: balance;
   }
-  .sample-card .worried {
+  .sample-card :is(.worried, .teasing) {
     display: none;
   } /* these cards have nothing to worry about */
 }

@@ -2,10 +2,11 @@
  * Drawing parts shared by every character: eyes, mouths, outlines and so on.
  *
  * Each character is drawn inside a box 200 wide and 190 tall.
- * Four wrappers control how a drawing behaves (the CSS is in css/on-hold/faces.css):
+ * Five wrappers control how a drawing behaves (the CSS is in css/on-hold/faces.css):
  *   bobbing(...)       sways gently while it waits
  *   calm(...)          shows only while the character is feeling smug
  *   worried(...)       shows only when the phone swings close
+ *   teasing(...)       shows only while the character is teasing you
  *   flying(move, ...)  jumps to a new spot when the character gets worried
  */
 
@@ -15,6 +16,7 @@ export const PAPER_LINES = '#C9C3E6';
 export const bobbing = (art) => `<g class="bobbing">${art}</g>`;
 export const calm = (art) => `<g class="calm">${art}</g>`;
 export const worried = (art) => `<g class="worried">${art}</g>`;
+export const teasing = (art) => `<g class="teasing">${art}</g>`;
 export const flying = (move, art) => `<g class="flying" style="--move:${move}">${art}</g>`;
 
 /** An open line. */
@@ -54,9 +56,17 @@ export const eyes = (leftX, rightX, y, r, eyelidColor) =>
 export const cheeks = (leftX, rightX, y) =>
   `<circle cx="${leftX}" cy="${y}" r="7" fill="#FF5E8E"/><circle cx="${rightX}" cy="${y}" r="7" fill="#FF5E8E"/>`;
 
-/** A lopsided smile that turns into a big round "uh-oh". */
+/** A big open grin. The tongue sticks out to tease you, and tucks away when they laugh. */
+export const grin = (x, y) =>
+  teasing(
+    shape(`M${x - 25} ${y - 9}Q${x} ${y - 2} ${x + 25} ${y - 11}Q${x + 23} ${y + 15} ${x} ${y + 15}T${x - 25} ${y - 9}Z`, INK) +
+      `<g class="tongue">${shape(`M${x - 12} ${y + 3}H${x + 14}V${y + 23}a13 13 0 0 1 -26 0Z`, '#FF5E7A')}${line(`M${x + 1} ${y + 6}v13`, 3)}</g>`,
+  );
+
+/** A smirk, up on one side. It turns into a grin to tease you, and a big round "uh-oh" when the phone comes. */
 export const mouth = (x, y, width = 16, height = 12) =>
-  calm(line(`M${x - 21} ${y - 4}q24 14 43 -5`, 6)) +
+  `<g class="smirk">${calm(line(`M${x - 20} ${y}q26 12 42 -11m-7 -3q8 0 11 7`, 6))}</g>` +
+  grin(x, y) +
   worried(`
     <ellipse cx="${x}" cy="${y}" rx="${width}" ry="${height}" fill="${INK}"/>
     <ellipse cx="${x}" cy="${y + height * 0.5}" rx="${width * 0.6}" ry="${height * 0.38}" fill="#FF5E7A"/>`);

@@ -19,10 +19,3 @@ export function shuffled(list) {
   }
   return copy;
 }
-
-/** Restarts a CSS animation by taking its class off and putting it back on. */
-export function replayClass(element, className) {
-  element.classList.remove(className);
-  void element.offsetWidth; // makes the browser notice the class was gone
-  element.classList.add(className);
-}

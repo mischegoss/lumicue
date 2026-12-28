@@ -15,7 +15,6 @@
 .is-over #cord-layer,
 .is-over #big-button,
 .is-over #grab,
-.is-over #info,
 .is-over #card-area {
   display: none;
 }
@@ -39,10 +38,6 @@
   height: 100%;
   overflow: visible;
 }
-/* A little happy hop when you miss them */
-.is-gloating .character svg {
-  animation: gloat 0.3s ease-in-out 4 alternate;
-}
 @keyframes gloat {
   to {
     transform: translateY(-7px);
@@ -64,21 +59,9 @@
   stroke-width: 4;
 }
 
-/* A gentler tilt than the cards had, so long lines stay clear of the wall phone */
 #message {
   z-index: 2; /* above the sun rays */
   line-height: 1.1;
-}
-#message.shouted {
-  animation-name: shout-gently;
-}
-@keyframes shout-gently {
-  from {
-    transform: scale(0.2) rotate(6deg);
-  }
-  to {
-    transform: rotate(-2.5deg);
-  }
 }
 
 /* A big, forgiving spot to grab */
@@ -104,37 +87,7 @@
   cursor: grabbing;
 }
 
-#info {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  z-index: 5;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 14px 6px;
-  border-radius: 12px;
-  background: var(--deep-purple);
-  font-size: 18px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-#round-name,
-#lives {
-  line-height: 1;
-}
-#lives svg {
-  width: 26px;
-  height: 14px;
-  margin-left: 4px;
-}
-#lives .is-used {
-  opacity: 0.22;
-}
-
-#big-button,
-#skip {
+#big-button {
   display: none;
   position: absolute;
   left: 50%;
@@ -151,32 +104,9 @@
   background: var(--yellow);
   font-size: 24px;
 }
-/* After losing a round twice, Skip goes beside Try again */
-.is-dropped.can-skip #big-button {
-  left: calc(50% - min(48vw, 215px));
-  width: min(56vw, 250px);
-  transform: none;
-}
-#skip {
-  left: auto;
-  right: calc(50% - min(48vw, 215px));
-  bottom: 12px;
-  transform: none;
-  width: min(37vw, 168px);
-  min-height: 54px;
-  padding: 6px 8px 2px;
-  background: #fff;
-  font-size: 18px;
-  line-height: 1.05;
-}
-.is-dropped #big-button,
-.is-beaten #big-button,
-.is-dropped.can-skip #skip {
+.is-knotted #big-button,
+.is-beaten #big-button {
   display: block;
-}
-.is-dropped #info,
-.is-beaten #info {
-  display: none;
 }
 
 /* The passcode. Characters fall behind it. */
@@ -219,8 +149,7 @@
 }
 /* At the end the code leaves its boxes and sits on the shelf */
 .is-finale #code,
-.is-finale #code-label,
-.is-finale #info {
+.is-finale #code-label {
   display: none;
 }
 #whole-code {
@@ -252,33 +181,9 @@
 #whole-code span:nth-child(3) { animation-delay: 0.6s; }
 #whole-code span:nth-child(4) { animation-delay: 0.85s; }
 #whole-code span:nth-child(5) { animation-delay: 1.1s; }
-/* The insult */
-#whole-code b {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  padding: 0.22em 0.4em 0.08em;
-  border: 5px solid #fff;
-  border-radius: 10px;
-  background: #d3203a;
-  color: #fff;
-  font-size: calc(48px * var(--scale));
-  opacity: 0;
-  transform: translate(-50%, -50%) rotate(-8deg);
-}
-.is-ganging-up #whole-code b {
-  opacity: 1;
-  animation: stamp 0.35s 0.55s cubic-bezier(0.3, 1.5, 0.6, 1) both;
-}
 @keyframes slam {
   from {
     transform: scale(3.5);
-    opacity: 0;
-  }
-}
-@keyframes stamp {
-  from {
-    transform: translate(-50%, -50%) scale(4) rotate(20deg);
     opacity: 0;
   }
 }
@@ -370,6 +275,11 @@
   paint-order: stroke;
   -webkit-text-stroke: 12px var(--ink);
 }
+.scrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
 .thing {
   position: absolute;
   left: 0;
@@ -402,17 +312,9 @@
   #more-games {
     padding: 4px 6px;
   }
-  #info {
-    font-size: 16px;
-  }
-  #clock {
-    top: 4px;
-    font-size: 21px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-gloating .character svg,
   .is-ganging-up .character svg,
   .is-cracking #card-area,
   .is-cracking #cord-layer,

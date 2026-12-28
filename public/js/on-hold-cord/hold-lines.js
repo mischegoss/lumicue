@@ -1,24 +1,22 @@
 /*
- * What the game says after a swing, and at the very end. Edit these freely.
- * The opening line for each round is in rounds.js.
+ * The very last line, and tips for people using a screen reader. Edit these freely.
+ * The one line each round shows is in rounds.js. Everything else is in their faces.
  * House rule: silly, not mean. We tease the phone line, never the person who works there.
- * Keep each one under about 45 letters. Leave actual times out, so they never argue with the clock.
  */
 
-/** Advice after a swing that hits nobody. */
+/** Read aloud by screen readers after a miss. Everyone else sees a hand showing them a better swing. */
 export const MISSES = {
-  tooShort: 'Too high! Pull down for more cord!',
-  tooLong: 'Too low! Use less cord!',
-  wrongSide: 'So close! Pull from the other side!',
-  tooWeak: 'Too gentle! Pull way out to the side!',
+  tooShort: 'Too high. Pull down for more cord.',
+  tooLong: 'Too low. Use less cord.',
+  wrongSide: 'So close. Pull from the other side.',
+  tooWeak: 'Too gentle. Pull way out to the side.',
 };
 
-/** The cord wrapped around a shelf. */
-export const STUCK = 'The cord’s all tangled! Come ooon!';
+/** Read aloud when the cord wraps around a shelf. */
+export const STUCK = 'The cord is all tangled.';
 
-/** Out of tries. */
-export const LOST = 'You got disconnected!';
-export const ONE_LEFT = 'Disconnected! Just one left!';
+/** Read aloud after four misses in one round. */
+export const TOO_KNOTTED = 'The cord is full of knots. You can start this round over.';
 
 /** The very end. {name} is the human. */
 export const ENDING = '{name} says “Thanks for holding! What’s your code?”';
