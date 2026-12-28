@@ -42,7 +42,7 @@ export const ROUNDS = [
   },
   {
     title: 'The expired code',
-    says: '“Sorry! Your code has expired!”',
+    says: '“The code expired after 1 minute!”',
     oddball: 'toast',
     shelves: [{ x: 200, y: 470, width: 84 }, RIGHT, LEFT],
     who: [
