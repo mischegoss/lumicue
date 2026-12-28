@@ -375,7 +375,7 @@ async function win() {
   await countOut(number, roundNumber, { oddball: plan.oddball, place: toScreen, scale: view.scale });
   if (!stillHere()) return;
   page.stage.classList.add('is-beaten');
-  showBigButton(won.length === ROUNDS.length ? 'Unlock code' : 'Next round');
+  showBigButton(won.length === ROUNDS.length ? 'Dial my code' : 'Next round');
 }
 
 /** Turns a spot in the game into a spot on the screen. */
