@@ -205,33 +205,6 @@
   background: #fff3cf;
   animation: pop-up 0.35s cubic-bezier(0.2, 1.9, 0.45, 1) both;
 }
-#code.is-wrong {
-  background: #d3203a;
-  animation: no-no 0.4s;
-}
-#code.is-right {
-  background: #2fc56f;
-}
-#code.is-checking > div {
-  animation: think 0.6s ease-in-out infinite alternate;
-}
-#code.is-checking > div:nth-child(even) {
-  animation-delay: 0.3s;
-}
-@keyframes no-no {
-  25%,
-  75% {
-    transform: translateX(-9px);
-  }
-  50% {
-    transform: translateX(9px);
-  }
-}
-@keyframes think {
-  to {
-    transform: translateY(-5px);
-  }
-}
 #code-label {
   position: absolute;
   z-index: 3;
@@ -244,8 +217,53 @@
   line-height: 1;
   white-space: nowrap;
 }
-.is-over #code-label {
+/* At the end the code leaves its boxes and sits on the shelf */
+.is-finale #code,
+.is-finale #code-label,
+.is-finale #info {
   display: none;
+}
+#whole-code {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 3%;
+  padding: calc(6px * var(--scale));
+  border: 4px solid var(--ink);
+  border-radius: calc(14px * var(--scale));
+  background: #ff8a1f;
+  color: var(--ink);
+  font-size: calc(46px * var(--scale));
+  line-height: 1;
+}
+#whole-code span {
+  display: grid;
+  place-items: center;
+  padding-top: 0.14em;
+  border-radius: calc(9px * var(--scale));
+  background: #fff3cf;
+}
+.is-exploding #card-area,
+.is-exploding #cord-layer {
+  display: none;
+}
+.is-exploding #rays {
+  display: block;
+}
+.flying-number {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--yellow);
+  line-height: 1;
+  paint-order: stroke;
+  -webkit-text-stroke: 10px var(--ink);
+}
+/* The heap lands in front of the human */
+.is-over #effects {
+  z-index: 3;
 }
 
 /* What jumps out, and the number counting them */
@@ -276,16 +294,10 @@
   height: 100%;
 }
 .is-winning #cord-layer,
-.is-winning .shelf,
-.is-finishing #cord-layer,
-.is-finishing #card-area {
+.is-winning .shelf {
   opacity: 0;
   transition: opacity 0.25s;
 }
-.is-finishing #info {
-  display: none;
-}
-
 /* Small phones, and the frame on the home page */
 @media (max-height: 700px) {
   #ending {
@@ -314,7 +326,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .is-gloating .character svg,
-  #code,
   #code > div {
     animation: none !important;
   }

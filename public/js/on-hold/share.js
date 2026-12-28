@@ -4,12 +4,12 @@ import { page } from './page.js';
 const GAME_URL = 'https://mylumicue.com/on-hold';
 
 export async function shareResult() {
-  const text = 'I swung a phone until A REAL HUMAN picked up. How long will you be on hold?';
+  const text = 'I needed a code to get a code to talk to A REAL HUMAN. So I smashed it.';
 
   // Phones have a built-in share menu. Use it if we can.
   if (navigator.share) {
     try {
-      await navigator.share({ title: 'On Hold? Smash It!', text, url: GAME_URL });
+      await navigator.share({ title: 'Where’s My Code?', text, url: GAME_URL });
       return;
     } catch (error) {
       if (error.name === 'AbortError') return; // they closed the menu, and that is fine

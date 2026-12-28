@@ -6,7 +6,6 @@ export const page = {
   clock: byId('clock'),
   minutes: byId('minutes'),
   message: byId('message'),
-  timeChange: byId('time-change'),
   cardArea: byId('card-area'),
   code: byId('code'), // the five passcode boxes
   hintHand: byId('hint-hand'),

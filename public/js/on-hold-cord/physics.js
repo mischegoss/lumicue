@@ -39,22 +39,22 @@ export function createWorld(plan) {
   const shelves = plan.shelves.map(({ x, y, width }) =>
     Bodies.rectangle(x, y + 7, width, 14, { isStatic: true, friction: 0.5, collisionFilter: { category: 2 } }),
   );
-  const characters = plan.who.map(({ name, x, on, up = 0 }) => {
-    const y = plan.shelves[on].y - CHARACTER_SIZE * (up + 0.5);
-    const body = Bodies.rectangle(x, y, CHARACTER_SIZE * 0.92, CHARACTER_SIZE, {
+  const characters = plan.who.map(({ name, x, on, up = 0, width = CHARACTER_SIZE, height = CHARACTER_SIZE }) => {
+    const y = plan.shelves[on].y - CHARACTER_SIZE * up - height / 2;
+    const body = Bodies.rectangle(x, y, width * 0.92, height, {
       friction: 0.12,
       restitution: 0.12,
       density: 0.001,
       chamfer: { radius: 6 },
     });
-    return { name, body, isDown: false, isGone: false };
+    return { name, width, height, body, isDown: false, isGone: false };
   });
   Composite.add(engine.world, [wall(-50), wall(450), ...shelves, ...characters.map((c) => c.body)]);
 
   // The phone swings in front of the shelves and walls. It only bumps into characters.
   const phone = Bodies.circle(REST.x, REST.y, 21, { density: 0.02, frictionAir: 0.002, friction: 0.1, restitution: 0.2 });
   let cord = null;
-  const world = { characters, phone, isSwinging: false, ticks: 0, calmTicks: 0, turns: 0, stuckAt: 0, canSnag: Math.random() < SNAG_CHANCE };
+  const world = { characters, phone, isSwinging: false, ticks: 0, calmTicks: 0, turns: 0, stuckAt: 0, canSnag: !plan.isFinale && Math.random() < SNAG_CHANCE };
   let direction = 0;
   let stuckOn = null;
   let isClearOfShelves = false; // a pull can start in front of a shelf, and that should not snag

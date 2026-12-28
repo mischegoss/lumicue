@@ -110,28 +110,6 @@ button {
   }
 }
 
-/* The big "+15 min" */
-#time-change {
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 7;
-  pointer-events: none;
-  opacity: 0;
-  text-align: center;
-  white-space: nowrap;
-  line-height: 1;
-  font-size: clamp(58px, 19vw, 92px);
-  paint-order: stroke;
-  -webkit-text-stroke: 12px var(--ink);
-}
-#time-change.bad-news {
-  color: #ff7a85;
-}
-#time-change.good-news {
-  color: #7bf0a8;
-}
-
 /* Shown when a phone is held sideways, where the game does not fit */
 #turn-phone {
   display: none;

@@ -20,5 +20,5 @@ export const STUCK = 'It’s stuck! Come ooon!';
 export const LOST = 'You got disconnected!';
 export const ONE_LEFT = 'Disconnected! Just one left!';
 
-/** The very end. {time} is the final hold time and {name} is the human. */
-export const ENDING = 'After {time}, {name} says “Thanks for holding! Can you hold?” No, {name}.';
+/** The very end. {name} is the human. */
+export const ENDING = '{name} says “Thanks for holding! What’s your code?”';

@@ -33,7 +33,7 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
   const report = ROUNDS.map((plan, i) => {
     const row = { round: i + 1 };
     for (const [name, choose] of Object.entries(players)) {
-      const wins = [0, 0, 0, 0];
+      const wins = Array(TRIES + 1).fill(0);
       let swings = 0;
       let snags = 0;
       const stuck = {};
@@ -54,7 +54,7 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
         else world.left().forEach((c) => (stuck[c.name] = (stuck[c.name] || 0) + 1));
       }
       const percent = (n) => `${Math.round((n / GAMES) * 100)}%`;
-      row[`${name}: wins`] = percent(wins[1] + wins[2] + wins[3]);
+      row[`${name}: wins`] = percent(wins.reduce((a, b) => a + b));
       if (name === 'beginner') row['beginner: stuck'] = `${Math.round((snags / swings) * 100)}%`;
       if (name === 'practiced') row['still standing'] = JSON.stringify(stuck);
     }
