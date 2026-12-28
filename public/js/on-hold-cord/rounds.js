@@ -83,13 +83,13 @@ const CODE = { width: 340, height: 112 };
 const onTheCode = (name, x) => ({ name, x, on: 0, raise: CODE.height });
 
 /**
- * The big finish. Your code, huge, with everybody you smashed standing around it saying no.
+ * The big finish. Your code, huge, with everybody you smashed standing around it with their tongues out.
  * One hit on any of them and it all goes off.
  */
 export const FINALE = {
   isFinale: true,
   title: 'Your code',
-  says: '“Invalid code! Please start over!”',
+  says: 'Smash that code!',
   shelves: [
     { x: 200, y: 572, width: 356 },
     { x: 52, y: 322, width: 72 },

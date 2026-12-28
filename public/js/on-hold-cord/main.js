@@ -115,7 +115,7 @@ function addCharacter(character, i) {
 function addCode(character) {
   character.element = document.createElement('div');
   character.element.id = 'whole-code';
-  character.element.innerHTML = `${won.map((digit) => `<span>${digit}</span>`).join('')}<b>INVALID</b>`;
+  character.element.innerHTML = `${won.map((digit) => `<span>${digit}</span>`).join('')}`;
   page.cardArea.append(character.element);
 }
 
@@ -128,8 +128,8 @@ async function showOff() {
   if (round.world !== world) return;
   page.stage.classList.add('is-ganging-up');
   showMessage(plan.says);
-  announce(`${plan.says} Go on, smash it.`);
-  await wait(1000);
+  announce(plan.says);
+  await wait(500);
   if (round.world !== world) return;
   round.phase = 'aiming';
   round.hintFrom = performance.now() + 1500;
