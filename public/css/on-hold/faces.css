@@ -82,6 +82,48 @@
   }
 }
 
+/* Once in a while, one of them gets big and dances, then goes back to its perch */
+.character svg {
+  transform-origin: 50% 100%;
+  transition: scale 0.28s cubic-bezier(0.3, 1.5, 0.6, 1);
+}
+.character.is-dancing {
+  z-index: 2;
+}
+.is-dancing svg {
+  scale: 2.7;
+}
+.is-dancing .bobbing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: dance 1.12s ease-in-out infinite;
+}
+@keyframes dance {
+  0%,
+  50%,
+  100% {
+    transform: scale(1.06, 0.9);
+  }
+  12% {
+    transform: translate(-16px, -12px) rotate(-13deg);
+  }
+  25% {
+    transform: translateX(-12px) rotate(-9deg) scale(1.06, 0.9);
+  }
+  37% {
+    transform: translate(16px, -12px) rotate(13deg);
+  }
+  62% {
+    transform: translateY(-20px) scaleX(0.1);
+  }
+  75% {
+    transform: translateY(-20px) scaleX(-1);
+  }
+  88% {
+    transform: translateY(-10px) scaleX(0.1);
+  }
+}
+
 .flying {
   transition: transform 0.32s cubic-bezier(0.2, 2, 0.5, 1);
   transform-box: fill-box;

@@ -37,6 +37,8 @@ const UNTANGLE_TIME = 1300; // milliseconds
 const TEASE_EVERY = [900, 2000]; // milliseconds between one tongue and the next
 const TEASE_TIME = 1300;
 const LAUGH_TIME = 2400;
+const DANCE_EVERY = [5000, 8000];
+const DANCE_TIME = 2800;
 const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does in the big finish
 
 const byId = (id) => document.getElementById(id);
@@ -67,6 +69,8 @@ function startRound() {
     hint: HINT_PULL, // the pull that the demo hand shows
     hintFrom: performance.now() + (roundNumber === 0 ? 1800 : 6000),
     teaseAt: performance.now() + 500, // when somebody next sticks a tongue out
+    danceAt: performance.now() + 4300, // when somebody next gets big and dances
+    dancer: null,
   });
 
   // Let the phone dangle and spin until the cord is straight again, as everybody used to do
@@ -221,6 +225,7 @@ function everybodyLaughs() {
   const now = performance.now();
   for (const character of round.world.left()) character.laughUntil = now + LAUGH_TIME;
   round.teaseAt = now + LAUGH_TIME + 400;
+  round.danceAt = Math.max(round.danceAt, now + LAUGH_TIME + 3000);
 }
 
 /** While you aim, they take turns sticking their tongues out at you. */
@@ -231,6 +236,24 @@ function tease(now) {
   round.lastTease = pickOne(rested.length ? rested : standing);
   round.lastTease.teaseUntil = now + TEASE_TIME;
   round.teaseAt = now + randomBetween(...TEASE_EVERY);
+}
+
+/** Once in a while, somebody gets big, dances at you, and goes back to their perch. Grab the phone and they run home. */
+function dance(now) {
+  if (round.plan.isFinale) return;
+  const isBusy = round.phase !== 'aiming' || round.heldAt;
+  if (round.dancer && (isBusy || now > round.danceEnds)) {
+    round.dancer = null;
+    round.danceAt = now + randomBetween(...DANCE_EVERY);
+  }
+  if (round.dancer || isBusy || now < round.danceAt) return;
+  const standing = round.world.left();
+  const rested = standing.filter((character) => character !== round.lastDancer);
+  round.dancer = pickOne(rested.length ? rested : standing);
+  round.lastDancer = round.dancer;
+  round.danceEnds = now + DANCE_TIME;
+  round.hintFrom = Math.max(round.hintFrom, round.danceEnds + 500); // one show at a time
+  hideHint();
 }
 
 /** A pull that should hit whoever is lowest: enough cord to reach them, from the other side. */
@@ -347,6 +370,7 @@ function draw(now) {
   }
   if (isShowingEnding()) return;
   tease(now);
+  dance(now);
   drawCharacters(now);
   drawThePhone(now);
 }
@@ -393,10 +417,12 @@ function drawCharacters(now) {
     element.classList.toggle('is-worried', isScared);
     const isLaughing = !isScared && now < character.laughUntil;
     const isTheirTurn = round.plan.isFinale ? round.phase !== 'swinging' : now < character.teaseUntil;
-    const isTeasing = !isScared && !isLaughing && isTheirTurn;
+    const isDancing = character === round.dancer;
+    const isTeasing = !isScared && !isLaughing && !isDancing && isTheirTurn;
+    element.classList.toggle('is-dancing', isDancing);
     element.classList.toggle('is-laughing', isLaughing);
     element.classList.toggle('is-teasing', isTeasing);
-    element.classList.toggle('is-waiting', !isScared && !isLaughing && !isTeasing && round.phase !== 'swinging');
+    element.classList.toggle('is-waiting', !isScared && !isLaughing && !isTeasing && !isDancing && round.phase !== 'swinging');
     element.style.setProperty('--look-x', `${((shown.x - x) / far) * 6}px`);
     element.style.setProperty('--look-y', `${((shown.y - y) / far) * 6}px`);
   }
