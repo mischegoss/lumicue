@@ -9,7 +9,7 @@ export async function shareResult() {
   // Phones have a built-in share menu. Use it if we can.
   if (navigator.share) {
     try {
-      await navigator.share({ title: 'On Hold? Shred It!', text, url: GAME_URL });
+      await navigator.share({ title: 'On Hold? Smash It!', text, url: GAME_URL });
       return;
     } catch (error) {
       if (error.name === 'AbortError') return; // they closed the menu, and that is fine

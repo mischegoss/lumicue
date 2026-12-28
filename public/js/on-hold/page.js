@@ -8,9 +8,7 @@ export const page = {
   message: byId('message'),
   timeChange: byId('time-change'),
   cardArea: byId('card-area'),
-  output: byId('output'), // everything below the shredder
-  noodles: byId('noodles'),
-  shredder: byId('shredder'),
+  prizes: byId('prizes'),
   hintHand: byId('hint-hand'),
   effects: byId('effects'),
   ending: byId('ending'),

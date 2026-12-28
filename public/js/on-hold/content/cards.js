@@ -3,7 +3,7 @@
  *
  *   character  who is on it (see art/characters)
  *   says       what the card says. Keep it under about 32 letters so it fits.
- *   yelps      what it shouts as it goes into the shredder. Keep this short.
+ *   yelps      a short shout. Not shown on the home page.
  *
  * To add a card, add a line. Nothing else needs to change.
  * House rule: silly, not mean. We tease the phone tree, never the person who works there.

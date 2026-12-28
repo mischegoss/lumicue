@@ -9,11 +9,11 @@ It is plain HTML, CSS and JavaScript. There is nothing to install and no build s
 ```
 public/
   index.html              The home page
-  on-hold.html            The On Hold? Shred It! game (also shown inside the home page)
+  on-hold.html            The On Hold? Smash It! game (also shown inside the home page)
 
   css/home/               Home page styles: base, frog, sections, sample-cards, form
-  css/on-hold/            Game styles: stage, card, shredder, ending
-  css/on-hold-cord/       Game styles: the shelf, the cord and the buttons
+  css/on-hold/            Game styles: stage, faces, ending
+  css/on-hold-cord/       Game styles: the shelves, the cord, the prizes and the buttons
 
   js/home/
     main.js               Starts everything on the home page
@@ -29,9 +29,11 @@ public/
 
   js/on-hold-cord/        The On Hold game
     main.js               Runs a game, start to finish. Read this one first.
-    levels.js             The calls: who is on the shelf, and what the bill says
-    hold-lines.js         What the phone line says to you
-    rewards.js            What you can win
+    rounds.js             The five rounds: who is on the shelves and what they yell
+    hold-lines.js         Tips after a miss, and the ending
+    prizes.js             What you can win
+    prize-shelf.js        How a prize pops up and lands on the shelf
+    ending.js             The real human
     physics.js, cord.js   How the phone swings
 
   js/on-hold/             Drawings and parts the game uses
@@ -40,7 +42,7 @@ public/
     art/                    The drawings, one file per character
     (everything else)       One job per file, explained at the top
 
-tools/test-calls.cjs      Plays the game hundreds of times to check how hard each call is
+tools/test-rounds.cjs     Plays the game hundreds of times to check how hard each round is
 
 firebase.json             Hosting settings
 firestore.rules           Who can write to the database, and what
@@ -48,13 +50,13 @@ firestore.rules           Who can write to the database, and what
 
 ## Common changes
 
-**Change what the phone line says.** Edit `js/on-hold-cord/hold-lines.js`.
+**Change the words.** Each round's lines are in `js/on-hold-cord/rounds.js`. Tips and the ending are in `js/on-hold-cord/hold-lines.js`.
 
-**Add a reward.** Add a line to `js/on-hold-cord/rewards.js`.
+**Add a prize.** Add one to `js/on-hold-cord/prizes.js`. Keep at least five.
 
 **Change how the hold time works.** Edit `STARTING_MINUTES`, `MINUTES_OFF` and `MINUTES_FOR_A_MISS` at the top of `js/on-hold-cord/main.js`.
 
-**Add or change a call.** Edit `js/on-hold-cord/levels.js`, then run `node tools/test-calls.cjs` to see how hard it is.
+**Add or change a round.** Edit `js/on-hold-cord/rounds.js`, then run `node tools/test-rounds.cjs` to see how hard it is.
 
 **Add a card to the home page.** Add one line to `js/on-hold/content/cards.js`:
 

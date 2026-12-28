@@ -58,11 +58,3 @@ export const HUMANS = [
     glasses: '#7A4AD0',
   },
 ];
-
-/* {name} and {shreds} are filled in by the game. */
-export const ENDINGS = [
-  'It only took {shreds} shreds. We love {name}.',
-  '{shreds} shreds later, it’s {name}! We love {name}.',
-  '{name} picked up after {shreds} shreds. Nobody move.',
-  '{name} says “How can I help?” It took {shreds} shreds.',
-];

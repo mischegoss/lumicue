@@ -12,13 +12,10 @@
 }
 .is-over #ending {
   display: flex;
-  top: 22px !important;
-} /* layout.js sets a lower spot */
+  top: 22px;
+}
 .is-over #clock {
   display: none;
-}
-.is-over #shredder {
-  pointer-events: none;
 }
 
 #ending h1 {
@@ -68,7 +65,8 @@
   background: repeating-conic-gradient(#4b2ceb 0 12deg, transparent 12deg 24deg);
   animation: spin 40s linear infinite;
 }
-.is-over #rays {
+.is-over #rays,
+.is-winning #rays {
   display: block;
 }
 @keyframes spin {
@@ -77,7 +75,7 @@
   }
 }
 
-/* The human, rising up behind the shredder */
+/* The human, rising up behind the prizes */
 #human {
   position: absolute;
   left: 50%;
@@ -99,35 +97,6 @@
   }
 }
 
-/* The shredded characters, peeking out of the noodles */
-.survivor {
-  animation: peek 0.6s cubic-bezier(0.2, 1.8, 0.5, 1) both;
-  transform-box: fill-box;
-}
-@keyframes peek {
-  from {
-    transform: translateY(50px);
-  }
-  to {
-    transform: none;
-  }
-}
-.blinking {
-  animation: blink 3.4s infinite;
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-}
-@keyframes blink {
-  0%,
-  93%,
-  100% {
-    transform: none;
-  }
-  96% {
-    transform: scaleY(0.1);
-  }
-}
-
 @media (max-height: 640px) {
   #ending button {
     min-height: 48px;
@@ -138,8 +107,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  #rays,
-  .blinking {
+  #rays {
     animation: none;
   }
 }

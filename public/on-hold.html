@@ -1,27 +1,26 @@
 <!doctype html>
 <!--
-  On Hold? Shred It! This file is only the empty stage.
-  The game starts in js/on-hold-cord/main.js. The calls are in js/on-hold-cord/levels.js.
+  On Hold? Smash It! This file is only the empty stage.
+  The game starts in js/on-hold-cord/main.js. The rounds are in js/on-hold-cord/rounds.js.
 -->
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#3B1ED4" />
-    <title>On Hold? Shred It! | LumiCue preview</title>
+    <title>On Hold? Smash It! | LumiCue preview</title>
     <meta
       name="description"
-      content="You are caller number one million. Swing the phone, knock the nonsense off the shelf, and shred the bill until a real human picks up. A quick preview from LumiCue." />
-    <meta property="og:title" content="On Hold? Shred It!" />
+      content="You are caller number one million. Swing the phone, smash the nonsense, and win prizes until a real human picks up. A quick preview from LumiCue." />
+    <meta property="og:title" content="On Hold? Smash It!" />
     <meta
       property="og:description"
-      content="You are caller number one million. Swing the phone, knock the nonsense off the shelf, and shred the bill until a real human picks up." />
-    <meta property="og:image" content="https://mylumicue.com/images/share.png" />
+      content="You are caller number one million. Swing the phone, smash the nonsense, and win prizes until a real human picks up." />
+    <meta property="og:image" content="https://mylumicue.com/images/share-smash-it.png" />
     <meta property="og:url" content="https://mylumicue.com/on-hold" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="css/on-hold/stage.css" />
-    <link rel="stylesheet" href="css/on-hold/card.css" />
-    <link rel="stylesheet" href="css/on-hold/shredder.css" />
+    <link rel="stylesheet" href="css/on-hold/faces.css" />
     <link rel="stylesheet" href="css/on-hold/ending.css" />
     <link rel="stylesheet" href="css/on-hold-cord/cord.css" />
     <script src="js/vendor/matter.min.js" defer></script>
@@ -35,25 +34,7 @@
       <div id="time-change" aria-hidden="true"></div>
 
       <div id="card-area"></div>
-      <div id="output"><svg id="noodles" aria-hidden="true"></svg></div>
-      <div id="shredder" aria-hidden="true">
-        <svg viewBox="0 0 430 78" aria-hidden="true">
-          <path d="M8 14Q8 4 18 4H412Q422 4 422 14L412 58Q408 74 390 74H40Q22 74 18 58Z" fill="#FF8A1F" />
-          <rect x="22" y="8" width="386" height="11" rx="5.5" fill="#1D1147" />
-          <g class="eyes-open">
-            <circle cx="180" cy="42" r="15" fill="#fff" />
-            <circle cx="250" cy="42" r="15" fill="#fff" />
-            <circle cx="180" cy="40" r="7.5" fill="#1D1147" />
-            <circle cx="250" cy="40" r="7.5" fill="#1D1147" />
-          </g>
-          <g fill="none" stroke="#1D1147" stroke-width="6" stroke-linecap="round">
-            <path class="eyes-shut" d="M166 46q14-15 28 0M236 46q14-15 28 0" />
-            <path d="M199 57q16 12 32 0" />
-          </g>
-          <circle cx="146" cy="55" r="8" fill="#FF5E5B" />
-          <circle cx="284" cy="55" r="8" fill="#FF5E5B" />
-        </svg>
-      </div>
+      <div id="prizes" aria-hidden="true"></div>
 
       <svg id="cord-layer" aria-hidden="true">
         <g id="wall-phone">
@@ -71,7 +52,7 @@
         </g>
       </svg>
       <button id="grab" aria-label="The phone. Arrow keys pull it back. Space lets go."></button>
-      <div id="info"><span id="call-name"></span><span id="tries"></span></div>
+      <div id="info"><span id="round-name"></span><span id="tries"></span></div>
 
       <svg id="hint-hand" viewBox="0 0 84 84" aria-hidden="true">
         <path
@@ -82,16 +63,14 @@
           stroke-linejoin="round" />
       </svg>
       <div id="effects"></div>
-      <div id="call-stars" role="img"></div>
-      <button id="redial"></button>
-      <button id="skip">Skip this call</button>
+      <button id="big-button"></button>
+      <button id="skip">Skip this one</button>
 
       <div id="ending">
         <h1 id="ending-title"></h1>
-        <div id="stars" role="img"></div>
         <p id="ending-text"></p>
-        <button id="play-again">Next call</button>
-        <button id="share" hidden>Send to a friend</button>
+        <button id="play-again">Play again</button>
+        <button id="share">Send to a friend</button>
         <a id="more-games" href="index.html#signup">More games like this</a>
         <div id="share-note" role="status"></div>
       </div>

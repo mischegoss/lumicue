@@ -1,7 +1,7 @@
 /*
- * Plays every call hundreds of times and prints how often each kind of player wins.
- * Use it to check that a call is not too easy or too hard.
- *   node tools/test-calls.cjs
+ * Plays every round hundreds of times and prints how often each kind of player wins.
+ * Use it to check that a round is not too easy or too hard.
+ *   node tools/test-rounds.cjs
  */
 globalThis.Matter = require('../public/js/vendor/matter.min.js');
 const path = require('path');
@@ -13,7 +13,7 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
 
 (async () => {
   const load = (name) => import(pathToFileURL(path.join(__dirname, '../public/js/on-hold-cord', name)));
-  const { LEVELS, TRIES } = await load('levels.js');
+  const { ROUNDS, TRIES } = await load('rounds.js');
   const { createWorld, HOOK, pullTo, REST } = await load('physics.js');
 
   /** Pulls any old way. */
@@ -30,15 +30,15 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
   };
 
   const players = { guesser, beginner: aimer(60), practiced: aimer(20) };
-  const report = LEVELS.map((level, i) => {
-    const row = { call: i + 1 };
+  const report = ROUNDS.map((plan, i) => {
+    const row = { round: i + 1 };
     for (const [name, choose] of Object.entries(players)) {
       const wins = [0, 0, 0, 0];
       const stuck = {};
       for (let g = 0; g < GAMES; g++) {
-        const world = createWorld(level);
+        const world = createWorld(plan);
         for (let t = 0; t < 60; t++) world.step();
-        if (world.left().length !== level.who.length) throw new Error(`Call ${i + 1} falls over by itself`);
+        if (world.left().length !== plan.who.length) throw new Error(`Round ${i + 1} falls over by itself`);
         let used = 0;
         while (used < TRIES && world.left().length) {
           world.swing(choose(world));
@@ -51,7 +51,6 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
       }
       const percent = (n) => `${Math.round((n / GAMES) * 100)}%`;
       row[`${name}: wins`] = percent(wins[1] + wins[2] + wins[3]);
-      row[`${name}: 3 stars`] = percent(wins.slice(1, level.par + 1).reduce((a, b) => a + b));
       if (name === 'practiced') row['still standing'] = JSON.stringify(stuck);
     }
     return row;

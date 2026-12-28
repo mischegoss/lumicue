@@ -1,4 +1,4 @@
-/* What the swinging cord version adds to the On Hold styles. */
+/* The shelves, the swinging phone, the prizes and the buttons. */
 #card-area,
 #cord-layer {
   position: absolute;
@@ -13,8 +13,7 @@
   overflow: visible;
 }
 .is-over #cord-layer,
-.is-over #redial,
-.is-over #call-stars,
+.is-over #big-button,
 .is-over #grab,
 .is-over #info,
 .is-over #card-area {
@@ -67,6 +66,7 @@
 
 /* A gentler tilt than the cards had, so long lines stay clear of the wall phone */
 #message {
+  z-index: 2; /* above the sun rays */
   line-height: 1.1;
 }
 #message.shouted {
@@ -97,30 +97,33 @@
 #info {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  bottom: 14px;
   z-index: 5;
   transform: translateX(-50%);
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  padding: 9px 16px 5px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 14px 6px;
   border-radius: 12px;
   background: var(--deep-purple);
   font-size: 18px;
   white-space: nowrap;
   pointer-events: none;
 }
+#round-name,
+#tries {
+  line-height: 1;
+}
 #tries svg {
   width: 26px;
-  height: 18px;
-  margin-left: 5px;
-  vertical-align: 1px;
+  height: 14px;
+  margin-left: 4px;
 }
 #tries .is-used {
   opacity: 0.22;
 }
 
-#redial,
+#big-button,
 #skip {
   display: none;
   position: absolute;
@@ -130,21 +133,16 @@
   border-radius: 16px;
   color: var(--ink);
 }
-#redial {
+#big-button {
+  bottom: 12px;
   width: min(84vw, 330px);
-  min-height: 66px;
+  min-height: 54px;
   padding: 8px 18px 4px;
   background: var(--yellow);
-  font-size: 27px;
-}
-/* After a lost call, the buttons sit under the shredder. Skip goes beside Redial. */
-.is-dropped #redial {
-  top: auto !important;
-  bottom: 12px;
-  min-height: 54px;
   font-size: 24px;
 }
-.is-dropped.can-skip #redial {
+/* After two lost tries at a round, Skip goes beside Try again */
+.is-dropped.can-skip #big-button {
   left: calc(50% - min(48vw, 215px));
   width: min(56vw, 250px);
   transform: none;
@@ -161,49 +159,85 @@
   font-size: 18px;
   line-height: 1.05;
 }
-.is-dropped #redial,
-.is-beaten #redial,
-.is-dropped.can-skip #skip,
-.is-beaten #call-stars {
+.is-dropped #big-button,
+.is-beaten #big-button,
+.is-dropped.can-skip #skip {
   display: block;
 }
 .is-dropped #info,
-.is-paying #info {
+.is-beaten #info {
   display: none;
 }
 
-/* The bill takes over the screen while it is shredded */
-.is-paying #cord-layer,
-.is-paying .shelf {
+/* Prizes you have won. Characters fall behind this. */
+#prizes {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  grid-template: minmax(0, 1fr) / repeat(5, minmax(0, 1fr));
+  gap: 2%;
+  padding: 1.6% 2%;
+  border: 4px solid var(--ink);
+  border-radius: 16px;
+  background: #ff8a1f;
+}
+#prizes > div {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 11px;
+  background: #c95f00;
+  color: #ffb870;
+  font-size: 26px;
+}
+#prizes > .has-prize {
+  background: #fff3cf;
+  animation: pop-up 0.35s cubic-bezier(0.2, 1.9, 0.45, 1) both;
+}
+#prizes > .has-prize {
+  position: relative;
+}
+#prizes svg {
+  position: absolute;
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+}
+
+/* A new prize, before it goes on the shelf */
+#effects {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  pointer-events: none;
+}
+#new-prize,
+.confetti {
+  position: absolute;
+}
+#new-prize svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.confetti {
+  left: 0;
+  top: 0;
+  width: 12px;
+  height: 9px;
+  border-radius: 3px;
+}
+.is-winning #cord-layer,
+.is-winning .shelf {
   opacity: 0;
   transition: opacity 0.25s;
 }
 
-#call-stars {
-  display: none;
-  position: absolute;
-  left: 0;
-  right: 0;
-  z-index: 8;
-  text-align: center;
-}
-#call-stars svg,
-#stars svg {
-  width: 58px;
-  height: 56px;
-  margin: 0 3px;
-  animation: pop-up 0.45s cubic-bezier(0.2, 1.9, 0.45, 1) both;
-}
-#share[hidden] {
-  display: none;
-}
-
 /* Small phones, and the frame on the home page */
 @media (max-height: 700px) {
-  #stars svg {
-    width: 38px;
-    height: 37px;
-  }
   #ending {
     gap: 6px;
   }
@@ -218,6 +252,9 @@
   }
   #more-games {
     padding: 4px 6px;
+  }
+  #info {
+    font-size: 16px;
   }
   #clock {
     top: 4px;

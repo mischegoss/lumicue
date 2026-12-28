@@ -7,7 +7,7 @@ const { Bodies, Body, Composite, Constraint, Engine, Query } = globalThis.Matter
 export const STEP = 1000 / 60; // one tick of the clock, in milliseconds
 export const HOOK = { x: 200, y: 198 }; // where the cord is attached
 export const REST = { x: 200, y: 268 }; // where the phone dangles
-export const SLOT_Y = 560; // the top of the shredder. Anyone below this is knocked down.
+const DOWN_Y = 560; // anyone below this is knocked down
 const OFF_SCREEN_Y = 900;
 export const CHARACTER_SIZE = 66;
 export const SMALLEST_PULL = 24; // sideways. Anything less is a tap or a change of mind.
@@ -27,16 +27,16 @@ export function pullTo(pullX, pullY) {
   return { x: HOOK.x + x * fixed, y: HOOK.y + y * fixed };
 }
 
-export function createWorld(level) {
+export function createWorld(plan) {
   const engine = Engine.create();
   engine.gravity.scale = GRAVITY / (STEP * STEP);
 
   const wall = (x) => Bodies.rectangle(x, 0, 60, 3000, { isStatic: true, friction: 0, collisionFilter: { category: 2 } });
-  const shelves = level.shelves.map(({ x, y, width }) =>
+  const shelves = plan.shelves.map(({ x, y, width }) =>
     Bodies.rectangle(x, y + 7, width, 14, { isStatic: true, friction: 0.5, collisionFilter: { category: 2 } }),
   );
-  const characters = level.who.map(({ name, x, on, up = 0 }) => {
-    const y = level.shelves[on].y - CHARACTER_SIZE * (up + 0.5);
+  const characters = plan.who.map(({ name, x, on, up = 0 }) => {
+    const y = plan.shelves[on].y - CHARACTER_SIZE * (up + 0.5);
     const body = Bodies.rectangle(x, y, CHARACTER_SIZE * 0.92, CHARACTER_SIZE, {
       friction: 0.12,
       restitution: 0.12,
@@ -87,7 +87,7 @@ export function createWorld(level) {
     Engine.update(engine, STEP);
     world.ticks += 1;
 
-    const knockedDown = characters.filter((c) => !c.isDown && c.body.position.y > SLOT_Y);
+    const knockedDown = characters.filter((c) => !c.isDown && c.body.position.y > DOWN_Y);
     knockedDown.forEach((c) => (c.isDown = true));
     for (const character of characters) {
       if (character.isGone || character.body.position.y < OFF_SCREEN_Y) continue;
