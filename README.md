@@ -32,7 +32,7 @@ public/
     rounds.js             The five rounds: who is on the shelves and what they yell
     hold-lines.js         Tips after a miss, and the ending
     passcode.js           Winning a number, and the explosion at the end
-    things.js             The nonsense that jumps out: ducks, toast, a sock
+    things.js             The paperwork that jumps out, and the ducks
     ending.js             The real human
     physics.js, cord.js   How the phone swings
 
@@ -52,7 +52,7 @@ firestore.rules           Who can write to the database, and what
 
 **Change the words.** Each round's lines are in `js/on-hold-cord/rounds.js`. Tips and the ending are in `js/on-hold-cord/hold-lines.js`.
 
-**Add more nonsense.** Add a drawing to `js/on-hold-cord/things.js`. Keep at least nine.
+**Add more paperwork.** Add a drawing to `PAPERWORK` in `js/on-hold-cord/things.js`. Keep at least eight.
 
 **Change how often the cord catches on a shelf.** Edit `SNAG_CHANCE` in `js/on-hold-cord/physics.js`. 0 means never.
 

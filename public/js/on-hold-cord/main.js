@@ -6,8 +6,8 @@
  *   1. The phone line gives you an excuse, and characters sit on shelves.  rounds.js
  *   2. The player pulls the phone back on its cord and lets go.            cord.js
  *   3. It swings out and back, and knocks down who it hits.                physics.js
- *   4. Everybody down? You win a number. If it is an 8, then 8 bits of
- *      nonsense jump out.                                                  passcode.js, things.js
+ *   4. Everybody down? You win a number. If it is an 8, then 7 pieces of
+ *      paperwork and 1 duck jump out.                                      passcode.js, things.js
  * You cannot lose. Every miss puts a knot in the cord, and after a few of them
  * a "Start over" button offers to untangle it.
  * Then the whole code appears, you smash it, everything explodes,
@@ -255,7 +255,7 @@ async function win() {
   const news = plan.wins.replace('{n}', number);
   shoutMessage(news);
   announce(news);
-  await countOut(number, roundNumber, { place: toScreen, scale: view.scale });
+  await countOut(number, roundNumber, { oddball: plan.oddball, place: toScreen, scale: view.scale });
   if (!stillHere()) return;
   page.stage.classList.add('is-beaten');
   showBigButton(won.length === ROUNDS.length ? 'Get my code!' : 'Next round');

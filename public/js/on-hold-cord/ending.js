@@ -1,4 +1,4 @@
-/* The happy ending: a real human picks up, behind a heap of nonsense. */
+/* The happy ending: a real human picks up, behind a heap of paperwork. */
 import { drawHuman } from '../on-hold/art/human.js';
 import { HUMANS } from '../on-hold/content/humans.js';
 import { pickOne } from '../on-hold/helpers.js';

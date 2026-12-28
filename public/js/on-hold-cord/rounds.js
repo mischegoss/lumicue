@@ -5,6 +5,7 @@
  *   title    read aloud by screen readers
  *   says     the excuse, at the start
  *   wins     what it says with your number. {n} is the number.
+ *   oddball  what turns up with the paperwork. The drawings are in things.js.
  *   shelves  { x, y, width }     x is the middle of the shelf, y is its top
  *   who      { name, x, on }     name is from on-hold/art/characters
  *            on: which shelf (0 is the first), up: how many characters it is standing on
@@ -20,7 +21,8 @@ export const ROUNDS = [
   {
     title: 'The runaround',
     says: '“To get a code, please enter your code!”',
-    wins: 'It’s a {n}! Plus some stuff we found!',
+    wins: '{n}! Fill these out! And the duck!',
+    oddball: 'duck',
     shelves: [{ x: 200, y: 460, width: 146 }, LEFT],
     who: [
       { name: 'keypad', x: 165, on: 0, yelp: 'Invalid codeee!' },
@@ -31,7 +33,8 @@ export const ROUNDS = [
   {
     title: 'The old phone',
     says: '“We sent your code to your old phone!”',
-    wins: '{n}! And whatever else was in there!',
+    wins: '{n}! We found these! And a sock!',
+    oddball: 'sock',
     shelves: [{ x: 200, y: 460, width: 146 }, RIGHT, LEFT],
     who: [
       { name: 'flipPhone', x: 165, on: 0, yelp: 'It’s 2009 in heeere!' },
@@ -43,7 +46,8 @@ export const ROUNDS = [
   {
     title: 'The expired code',
     says: '“Sorry! Your code has expired!”',
-    wins: '{n}! Best if used by yesterday!',
+    wins: '{n}! All due yesterday! Even the toast!',
+    oddball: 'toast',
     shelves: [{ x: 200, y: 470, width: 84 }, RIGHT, LEFT],
     who: [
       { name: 'calendar', x: 200, on: 0, yelp: 'That was Tuesdaaay!' },
@@ -55,7 +59,8 @@ export const ROUNDS = [
   {
     title: 'The password',
     says: '“Security question! What’s your password?”',
-    wins: '{n}! Write it down! Lose it later!',
+    wins: '{n}! Sign here! Don’t wake the cat!',
+    oddball: 'cat',
     shelves: [{ x: 200, y: 470, width: 212 }, RIGHT, LEFT],
     who: [
       { name: 'stickyNote', x: 130, on: 0, yelp: 'I fell behind the desssk!' },
@@ -68,7 +73,8 @@ export const ROUNDS = [
   {
     title: 'The robot test',
     says: '“Now prove you’re not a robot!”',
-    wins: '{n}! You’re human! Probably!',
+    wins: '{n}! In triplicate! With a banana!',
+    oddball: 'banana',
     shelves: [{ x: 200, y: 470, width: 118 }, RIGHT, LEFT],
     who: [
       { name: 'trafficLight', x: 169, on: 0, yelp: 'Click all of meee!' },

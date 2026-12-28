@@ -315,6 +315,11 @@
   paint-order: stroke;
   -webkit-text-stroke: 12px var(--ink);
 }
+.scrap {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
 .thing {
   position: absolute;
   left: 0;
