@@ -35,12 +35,9 @@ section{padding:56px 0}.play{padding:0}
 #road{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #road:focus-visible{outline:5px solid #fff;outline-offset:-9px;box-shadow:inset 0 0 0 4px #0B4BD8}
 canvas{display:block;width:100%;height:288px;image-rendering:pixelated}
-.how{position:absolute;inset:0;display:grid;place-content:center;pointer-events:none;padding:10px}
-.how div{background:var(--yellow);border:4px solid #000;outline:5px solid var(--yellow);border-radius:12px;padding:15px 22px 11px;text-align:center;line-height:1.25;color:#000}
-.how b{display:block;font-size:clamp(25px,7vw,34px);font-weight:800;line-height:1.1;margin-bottom:5px}
-.how span{display:block}.how .st{font-weight:800;margin-top:7px;text-decoration:underline;text-underline-offset:4px}
 .hud{background:var(--road);color:#fff;padding:11px 0 8px;font-weight:800;line-height:1.3}
-.hud .w{display:flex;justify-content:space-between;gap:18px}.hud p{margin:0}.hud p+p{flex:none;color:var(--yellow)}
+.hud .w{display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:62px}.hud p{margin:0}#count{flex:none;color:var(--yellow)}
+#try{flex:none;font:800 24px/1.2 Overpass,Verdana,sans-serif;color:#000;background:var(--yellow);border:3px solid #000;border-radius:10px;padding:13px 24px 9px;min-height:54px;cursor:pointer}#try:hover{background:#FFE07A}
 
 /* headline sign */
 .hero{background:#DDEFFA;padding:62px 0 0}
@@ -85,9 +82,8 @@ footer{background:var(--road);color:#fff;text-align:center;padding:0 0 30px;font
 <section class="play" aria-label="Frog game">
 <div class="banner">
   <button id="road" type="button" aria-label="Frog game. Press to hop one lane forward. Get across without getting hit." aria-describedby="says"><canvas id="c" height="144"></canvas></button>
-  <div class="how" id="how" aria-hidden="true"><div><b>Get the frog across!</b><span>Tap to hop. Don’t get hit.</span><span class="st">Tap to start</span></div></div>
 </div>
-<div class="hud"><div class="w"><p id="says" role="status">Tap to hop. Don’t get hit.</p><p>Crossed: <span id="n">0</span></p></div></div>
+<div class="hud"><div class="w"><p id="says" role="status">Get the frog across the road.</p><button id="try" type="button">Try it</button><p id="count" hidden>Crossed: <span id="n">0</span></p></div></div>
 </section>
 
 <main id="main">
@@ -103,7 +99,7 @@ footer{background:var(--road);color:#fff;text-align:center;padding:0 0 30px;font
     <h2>What is LumiCue?</h2>
     <p>LumiCue is a new app of short, fun games for caregivers. No advice, no extra stress, no ragebaiting calls for you to “just relax for a while.”</p>
     <p>Instead, each game takes something that drives you up the wall and lets you shred it, squash it, or launch it into space. Then you get back to your day.</p>
-    <p><strong>Coming soon.</strong></p>
+    <p><strong>LumiCue is coming soon. Meanwhile, you can try out a preview below.</strong></p>
   </div></section>
 
   <section class="demo"><div class="w">
@@ -134,7 +130,8 @@ footer{background:var(--road);color:#fff;text-align:center;padding:0 0 30px;font
 
   <section class="tell"><div class="w"><div class="rule">
     <h2>We do not sell your data.</h2>
-    <p>We use your email only to write to you about LumiCue. There are no ads and no ad trackers. The games don’t collect anything about you.</p>
+    <p>We use your email only to write to you about LumiCue. There are no ads and no ad trackers. The games don’t collect anything about you. There is no AI in the background.</p>
+    <p>This is just good, old-fashioned Atari-level stress relief.</p>
   </div></div></section>
 
   <section class="love"><div class="w">
@@ -148,13 +145,14 @@ footer{background:var(--road);color:#fff;text-align:center;padding:0 0 30px;font
 {
 const $=i=>document.getElementById(i);
 /* ---------- frog game: tap to hop, get hit and you are back at the start ----------
-   Cars move only while someone is playing, so the page never keeps moving on its own. */
-const cv=$('c'),x=cv.getContext('2d'),says=$('says'),R=24,ROWS=6,HOME=5,GAP=172,HOP=.11;
+   Until a visitor steps in, the frog plays by himself to show how it works. Their first tap stops everything
+   and hands him over, so there is always a way to stop the motion. People who ask for less motion get a still road. */
+const cv=$('c'),x=cv.getContext('2d'),says=$('says'),R=24,ROWS=6,HOME=5,GAP=205,HOP=.11;
 const F=['..gg....gg..','.gwwg..gwwg.','.gwkg..gwkg.','.gggggggggg.','gggggggggggg','ggdggggggdgg','gggddddddggg','.gggggggggg.','ggglllllllgg','gg.llllll.gg','g..g....g..g','.gg......gg.'];
 const J=['..gg....gg..','.gwwg..gwwg.','ggwkg..gwkgg','g.gggggggg.g','gggggggggggg','.gdggggggdg.','.ggddddddgg.','.gggggggggg.','.gglllllggg.','gg.llllll.gg','g..........g','gg........gg'];
 const C={g:'#93E84F',d:'#2F6B17',w:'#fff',k:'#111',l:'#DDFBC4'};
 const LANES=[[4,26,['BILLS','ON HOLD','FAX']],[3,-32,['FORMS','PORTAL','COPAY']],[2,22,['REFILL','BILLS','FORMS']],[1,-28,['ADVICE','FAX','ON HOLD']]],long=t=>t.length*8+22;
-let W=195,cars=[],f={r:HOME,c:0,x:0,y:HOME*R},from=null,t0=0,next=null,bonk=0,bx=0,by=0,safe=0,crossed=0,playing=false,idle=0,seen=true,going=false,last=0;
+let W=195,cars=[],f={r:HOME,c:0,x:0,y:HOME*R},from=null,t0=0,next=null,bonk=0,bx=0,by=0,safe=0,crossed=0,playing=false,auto=!matchMedia("(prefers-reduced-motion:reduce)").matches,mine=false,wait=.9,run=0,idle=0,seen=true,going=false,last=0;
 const mid=()=>(W>>1)-12;
 function size(){W=Math.max(150,Math.round(cv.clientWidth/2));cv.width=W;const n=Math.ceil((W+90)/GAP)+1;f.c=0;f.x=mid();
   cars=LANES.flatMap(([r,v,t],l)=>Array.from({length:n},(_,k)=>({r,v,t:t[k%3],span:n*GAP,p:k*GAP+l*67+24,w:long(t[k%3])})));draw()}
@@ -163,7 +161,6 @@ function word(t,X,Y,c,big){x.font=(big?16:8)+'px Pixel,monospace';x.textBaseline
 function draw(){
   x.fillStyle='#333';x.fillRect(0,0,W,144);
   for(const y of[0,HOME]){x.fillStyle='#1B7A3E';x.fillRect(0,y*R,W,R);x.fillStyle='#2A9552';for(let k=0;k<W/14;k++)x.fillRect(k*14+(y?6:0),y*R+4+(k*7%15),4,2)}
-  word('SAFE',8,8,'#fff');word('START',8,HOME*R+8,'#fff');
   x.fillStyle='#fff';for(const y of[2,4])for(let k=0;k<W/28;k++)x.fillRect(k*28+6,y*R-1,14,2);x.fillStyle='#FFD02E';x.fillRect(0,3*R-2,W,1);x.fillRect(0,3*R+1,W,1);
   for(const c of cars){const X=Math.round(at(c)),Y=c.r*R+3,r=c.v>0;if(X>W||X+c.w<0)continue;
     x.fillStyle='#000';x.fillRect(X-1,Y-1,c.w+2,20);x.fillStyle='#fff';x.fillRect(X+(r?0:15),Y,c.w-15,18);x.fillStyle='#FFD02E';x.fillRect(r?X+c.w-14:X,Y+1,14,16);x.fillStyle='#111';x.fillRect(r?X+c.w-7:X+3,Y+4,4,10);word(c.t,X+(r?4:18),Y+5,'#111')}
@@ -173,26 +170,40 @@ function draw(){
 }
 function move(r,c){from={x:f.x,y:f.y};t0=0;f.r=r;f.c=c}
 function hop(d){
-  if(!playing){playing=true;$('how').hidden=true;says.textContent='Go! Tap to hop.';idle=0;go();return}
+  if(!mine){take();return}
+  if(!playing){playing=true;says.textContent='Tap the road to hop. Don’t get hit.'}
   idle=0;if(bonk>0||safe>0)return;if(from){next=d;return}
   const c=f.c+(d==='l'?-1:d==='r'?1:0),r=f.r+(d==='u'?-1:d==='d'?1:0),X=mid()+c*R;if(r>HOME||X<0||X>W-R)return;move(r,c);go()}
-function start(){f.c=0;f.r=HOME;f.x=mid();f.y=HOME*R;from=null;next=null}
-function tick(t){const d=Math.min(.045,(t-last)/1000||0);last=t;idle+=d;
+function take(){auto=playing=false;idle=0;mine=true;bonk=safe=0;start();$('try').hidden=true;$('count').hidden=false;says.textContent='Your turn! Tap the road to hop.';draw()}
+const over=(r,t,m)=>cars.some(c=>c.r===r&&[-c.span,0,c.span].some(o=>{const a=at(c)+c.v*t+o;return a<f.x+19+m&&a+c.w>f.x+5-m}));
+/* look ahead: from this lane, at this moment, is there a safe way all the way across? */
+function route(r,t,seen=new Map()){if(r<1)return true;const k=r*1000+Math.round(t*10);if(seen.has(k))return seen.get(k);let ok=false;
+  for(let u=0;u<5;u+=.1){if(over(r,t+u,3))break;if(u>.3&&route(r-1,t+u,seen)){ok=true;break}}seen.set(k,ok);return ok}
+let bored=0;
+function autopilot(d){wait-=d;if(from||bonk>0||safe>0||wait>0)return;
+  /* he looks before he hops, unless he has waited too long. Then he goes for it, and people see what a hit does */
+  if(f.r===HOME)bored+=d;const rash=bored>4;
+  if(rash?!over(f.r-1,HOP,2):route(f.r-1,0)){wait=.27;move(f.r-1,0)}}
+function start(){bored=0;f.c=0;f.r=HOME;f.x=mid();f.y=HOME*R;from=null;next=null}
+function tick(t){if(!playing&&!auto){going=false;return}
+  const d=Math.min(.045,(t-last)/1000||0);last=t;idle+=d;
   for(const c of cars)c.p+=c.v*d;
+  if(auto)autopilot(d);
   if(from){t0+=d;const k=Math.min(1,t0/HOP);f.x=from.x+(mid()+f.c*R-from.x)*k;f.y=from.y+(f.r*R-from.y)*k;
-    if(k===1){from=null;if(f.r===0){crossed++;$('n').textContent=crossed;says.textContent='He made it! One less thing to worry about.';safe=1.6;next=null}else if(next){const n=next;next=null;hop(n)}}}
-  if(safe>0&&(safe-=d)<=0){start();says.textContent='Take him across again? Tap to hop.'}
+    if(k===1){from=null;if(f.r===0){if(auto)run++;else{crossed++;$('n').textContent=crossed;says.textContent='He made it! One less thing to worry about.'}safe=1.6;next=null}else if(next){const n=next;next=null;hop(n)}}}
+  if(safe>0&&(safe-=d)<=0){start();wait=.6;if(!auto)says.textContent='Take him across again? Tap to hop.'}
   if(bonk>0)bonk-=d;
-  else if(f.r>0&&f.r<HOME||from&&from.y<HOME*R){const row=Math.round(f.y/R);for(const c of cars)if(c.r===row){const a=at(c);if(a+3<f.x+19&&a+c.w-3>f.x+5){bx=f.x;by=row*R;bonk=.9;start();says.textContent='Bonk! Back to the start.';break}}}
-  if(idle>14&&bonk<=0&&safe<=0){playing=false;start();$('how').hidden=false;says.textContent='Tap to hop. Don’t get hit.'}
-  draw();if(playing&&seen&&!document.hidden)requestAnimationFrame(tick);else going=false}
-const go=()=>{if(!going&&playing){going=true;last=performance.now();requestAnimationFrame(tick)}};
+  else if(f.r>0&&f.r<HOME||from&&from.y<HOME*R){const row=Math.round(f.y/R);for(const c of cars)if(c.r===row){const a=at(c);if(a+3<f.x+19&&a+c.w-3>f.x+5){bx=f.x;by=row*R;bonk=.9;start();if(auto){run++;wait=1.2}else says.textContent='Bonk! Back to the start.';break}}}
+  if(!auto&&idle>14&&bonk<=0&&safe<=0){playing=false;start();says.textContent='Tap the road to hop. Don’t get hit.'}
+  draw();if((playing||auto)&&seen&&!document.hidden)requestAnimationFrame(tick);else going=false}
+const go=()=>{if(!going&&(playing||auto)&&seen){going=true;last=performance.now();requestAnimationFrame(tick)}};
 $('road').addEventListener('click',()=>hop('u'));
+$('try').addEventListener('click',()=>{take();$('road').focus({preventScroll:true})});
 $('road').addEventListener('keydown',e=>{const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(d){e.preventDefault();if(!e.repeat)hop(d)}});
 new IntersectionObserver(e=>{seen=e[0].isIntersecting;go()}).observe(cv);document.addEventListener('visibilitychange',go);
 let cw=0;addEventListener('resize',()=>{if(cv.clientWidth!==cw){cw=cv.clientWidth;start();size()}});cw=cv.clientWidth;
 start();size();if(document.fonts)Promise.all([document.fonts.load('8px Pixel'),document.fonts.load('16px Pixel')]).then(draw,()=>{});
-window.frog=()=>({r:f.r,x:f.x,air:!!from,bonk,safe,crossed,playing,cars:cars.map(c=>({r:c.r,v:c.v,x:at(c),w:c.w,span:c.span}))});
+window.frog=()=>({auto,run,r:f.r,x:f.x,air:!!from,bonk,safe,crossed,playing,cars:cars.map(c=>({r:c.r,v:c.v,x:at(c),w:c.w,span:c.span}))});
 
 /* ---------- form: saved to the same Firestore waitlist, answers go in "notes" ---------- */
 const form=$('form'),btn=$('go'),err=$('err'),email=$('email'),done=()=>{$('ask').hidden=true;$('thanks').hidden=false;$('thanks').focus()};
