@@ -13,7 +13,7 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
 
 (async () => {
   const load = (name) => import(pathToFileURL(path.join(__dirname, '../public/js/on-hold-cord', name)));
-  const { ROUNDS, TRIES } = await load('rounds.js');
+  const { ROUNDS, LIVES } = await load('rounds.js');
   const { createWorld, HOOK, pullTo, REST } = await load('physics.js');
 
   /** Pulls any old way. */
@@ -33,7 +33,7 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
   const report = ROUNDS.map((plan, i) => {
     const row = { round: i + 1 };
     for (const [name, choose] of Object.entries(players)) {
-      const wins = Array(TRIES + 1).fill(0);
+      const wins = Array(LIVES).fill(0);
       let swings = 0;
       let snags = 0;
       const stuck = {};
@@ -41,20 +41,22 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
         const world = createWorld(plan);
         for (let t = 0; t < 60; t++) world.step();
         if (world.left().length !== plan.who.length) throw new Error(`Round ${i + 1} falls over by itself`);
-        let used = 0;
-        while (used < TRIES && world.left().length) {
+        let lost = 0;
+        while (lost < LIVES && world.left().length) {
+          const before = world.left().length;
           world.swing(choose(world));
-          used += 1;
           do world.step();
           while (!world.isSettled());
           swings += 1;
           if (world.wasStuck) snags += 1;
+          else if (world.left().length === before) lost += 1;
         }
-        if (!world.left().length) wins[used] += 1;
+        if (!world.left().length) wins[lost] += 1;
         else world.left().forEach((c) => (stuck[c.name] = (stuck[c.name] || 0) + 1));
       }
       const percent = (n) => `${Math.round((n / GAMES) * 100)}%`;
       row[`${name}: wins`] = percent(wins.reduce((a, b) => a + b));
+      if (name === 'beginner') row['beginner: swings'] = (swings / GAMES).toFixed(1);
       if (name === 'beginner') row['beginner: stuck'] = `${Math.round((snags / swings) * 100)}%`;
       if (name === 'practiced') row['still standing'] = JSON.stringify(stuck);
     }

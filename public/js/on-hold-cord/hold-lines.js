@@ -13,8 +13,8 @@ export const MISSES = {
   tooWeak: 'Too gentle! Pull way out to the side!',
 };
 
-/** The phone caught on a shelf. */
-export const STUCK = 'It’s stuck! Come ooon!';
+/** The cord wrapped around a shelf. */
+export const STUCK = 'The cord’s all tangled! Come ooon!';
 
 /** Out of tries. */
 export const LOST = 'You got disconnected!';

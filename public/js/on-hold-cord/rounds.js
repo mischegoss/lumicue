@@ -14,7 +14,8 @@
  * The screen is 400 wide, and bigger y is lower. The cord hangs from 200 across, 198 down.
  * After any change, run: node tools/test-rounds.cjs
  */
-export const TRIES = 4;
+/** Only a swing that hits nobody costs a life. */
+export const LIVES = 3;
 
 const LEFT = { x: 92, y: 340, width: 70 };
 const RIGHT = { x: 308, y: 340, width: 70 };
@@ -88,11 +89,32 @@ export const ROUNDS = [
   },
 ];
 
-/** The big finish. You have the code. One hit on it and everything goes off. You cannot lose this one. */
+const CODE = { width: 340, height: 112 };
+const onTheCode = (name, x) => ({ name, x, on: 0, raise: CODE.height });
+
+/**
+ * The big finish. Your code, huge, with everybody you smashed standing around it saying no.
+ * One hit on any of them and it all goes off. You cannot lose this one.
+ */
 export const FINALE = {
   isFinale: true,
   title: 'Your code',
-  says: 'Here’s your code! Smash it!',
-  shelves: [{ x: 200, y: 450, width: 236 }],
-  who: [{ name: 'code', x: 200, on: 0, width: 214, height: 72 }],
+  says: 'Your code! At last!',
+  taunt: '“Invalid code! Please start over!”',
+  dare: 'Oh, SMASH IT!',
+  shelves: [
+    { x: 200, y: 572, width: 356 },
+    { x: 52, y: 322, width: 72 },
+    { x: 348, y: 322, width: 72 },
+  ],
+  who: [
+    { name: 'code', x: 200, on: 0, ...CODE },
+    onTheCode('keypad', 70),
+    onTheCode('trafficLight', 135),
+    onTheCode('robot', 200),
+    onTheCode('flipPhone', 265),
+    onTheCode('padlock', 330),
+    { name: 'laptop', x: 52, on: 1 },
+    { name: 'alarmClock', x: 348, on: 2 },
+  ],
 };

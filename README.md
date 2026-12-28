@@ -54,7 +54,7 @@ firestore.rules           Who can write to the database, and what
 
 **Add more nonsense.** Add a drawing to `js/on-hold-cord/things.js`. Keep at least nine.
 
-**Change how often the phone gets stuck.** Edit `SNAG_CHANCE` in `js/on-hold-cord/physics.js`. 0 means never.
+**Change how often the cord catches on a shelf.** Edit `SNAG_CHANCE` in `js/on-hold-cord/physics.js`. 0 means never.
 
 **Change how fast the hold time drops.** Edit `MINUTES_PER_ROUND` at the top of `js/on-hold-cord/main.js`.
 
