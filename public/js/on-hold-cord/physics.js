@@ -40,8 +40,10 @@ export function createWorld(plan) {
   const shelves = plan.shelves.map(({ x, y, width }) =>
     Bodies.rectangle(x, y + 7, width, 14, { isStatic: true, friction: 0.5, collisionFilter: { category: 2 } }),
   );
-  const characters = plan.who.map(({ name, x, on, up = 0, raise = 0, width = CHARACTER_SIZE, height = CHARACTER_SIZE }) => {
-    const y = plan.shelves[on].y - CHARACTER_SIZE * up - raise - height / 2;
+  const characters = plan.who.map(({ name, x, on, up = 0 }) => {
+    const width = CHARACTER_SIZE;
+    const height = CHARACTER_SIZE;
+    const y = plan.shelves[on].y - CHARACTER_SIZE * up - height / 2;
     const body = Bodies.rectangle(x, y, width * 0.92, height, {
       friction: 0.12,
       restitution: 0.12,

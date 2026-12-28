@@ -115,7 +115,7 @@ function jumpOut(element, start, end, size, i) {
 }
 
 /** Everything goes off at once, then lands in a heap at the bottom, where the human will stand. */
-export async function explode(won, gang, { place, scale }) {
+export async function explode(gang, { place, scale }) {
   const from = place(200, 480);
   const fly = (element, size, end, turn) => {
     const peak = { x: from.x + (end.x - from.x) * 1.25 + randomBetween(-70, 70) * scale, y: from.y - randomBetween(60, 330) * scale };
@@ -149,7 +149,7 @@ export async function explode(won, gang, { place, scale }) {
     fly(addThing(art, size), size, end, randomBetween(-28, 28));
   });
 
-  // The numbers, and everybody who said no, fly off for good. So do some ducks. They're free!
+  // Everybody who said no flies off for good. So do some ducks. They're free!
   const flyAway = (element, i, count, grow) => {
     page.effects.append(element);
     const angle = Math.PI * (1.08 + (i / (count - 1)) * 0.84);
@@ -171,13 +171,6 @@ export async function explode(won, gang, { place, scale }) {
     element.innerHTML = art;
     Object.assign(element.style, { width: `${76 * scale}px`, height: `${76 * scale}px` });
     flyAway(element, i, leaving.length, 1.7);
-  });
-  won.forEach((digit, i) => {
-    const element = document.createElement('div');
-    element.className = 'flying-number';
-    element.textContent = digit;
-    element.style.fontSize = `${110 * scale}px`;
-    flyAway(element, i, won.length, 2.4);
   });
   await wait(2300);
 }

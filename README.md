@@ -32,6 +32,7 @@ public/
     rounds.js             The five rounds: the excuse, and who is on the shelves
     hold-lines.js         The ending, and tips for screen readers
     passcode.js           Winning a number, and the explosion at the end
+    dial.js               The giant rotary phone at the end
     things.js             The paperwork that jumps out, and the ducks
     ending.js             The real human
     physics.js, cord.js   How the phone swings

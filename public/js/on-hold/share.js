@@ -4,7 +4,7 @@ import { page } from './page.js';
 const GAME_URL = 'https://mylumicue.com/on-hold';
 
 export async function shareResult() {
-  const text = 'I needed a code to get a code to talk to A REAL HUMAN. So I smashed it.';
+  const text = 'I needed a code to get a code to talk to A REAL HUMAN. So I smashed everything.';
 
   // Phones have a built-in share menu. Use it if we can.
   if (navigator.share) {

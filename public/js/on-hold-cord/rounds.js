@@ -80,24 +80,20 @@ export const ROUNDS = [
   },
 ];
 
-const CODE = { width: 340, height: 112 };
-const onTheCode = (name, x) => ({ name, x, on: 0, raise: CODE.height });
-
 /**
- * The big finish. Your code, huge, with the bad guys on top of it, crying. The shelf only holds it up. Nobody sees it.
- * One hit on any of them and it all goes off.
+ * The big finish. Your code is in the dial of a giant rotary phone (see dial.js), and the bad guys
+ * are on top of it, crying. The shelf holds them up. Nobody sees it.
  */
 export const FINALE = {
   isFinale: true,
   title: 'Your code',
-  says: 'Smash that code!',
-  shelves: [{ x: 200, y: 572, width: 356 }],
+  says: 'Dial that code!',
+  shelves: [{ x: 200, y: 340, width: 356 }],
   who: [
-    { name: 'code', x: 200, on: 0, ...CODE },
-    onTheCode('keypad', 70),
-    onTheCode('trafficLight', 135),
-    onTheCode('robot', 200),
-    onTheCode('flipPhone', 265),
-    onTheCode('padlock', 330),
+    { name: 'keypad', x: 70, on: 0 },
+    { name: 'trafficLight', x: 135, on: 0 },
+    { name: 'robot', x: 200, on: 0 },
+    { name: 'flipPhone', x: 265, on: 0 },
+    { name: 'padlock', x: 330, on: 0 },
   ],
 };
