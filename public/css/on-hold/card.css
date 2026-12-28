@@ -1,0 +1,121 @@
+/* The cards and the faces on them. */
+#card-area {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--card-width);
+  height: var(--card-height);
+  border-radius: calc(var(--card-width) * 0.05);
+  color: var(--ink);
+  will-change: transform;
+}
+.card.is-blank {
+  filter: brightness(0.93);
+}
+.card.is-top {
+  pointer-events: auto;
+  cursor: grab;
+}
+.card.is-top:active {
+  cursor: grabbing;
+}
+
+.card svg {
+  position: absolute;
+  left: 4%;
+  top: 3%;
+  width: 92%;
+  height: 71%;
+  overflow: visible;
+}
+.card p {
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  top: 77%;
+  bottom: 3%;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  text-wrap: balance;
+  font-size: calc(var(--card-width) * 0.094);
+  line-height: 1.05;
+}
+.card.is-popping-up svg {
+  animation: pop-up 0.5s cubic-bezier(0.2, 1.9, 0.45, 1) both;
+  transform-origin: 50% 90%;
+}
+.card.is-popping-up p {
+  animation: pop-up 0.4s 0.12s cubic-bezier(0.2, 1.6, 0.5, 1) both;
+}
+@keyframes pop-up {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Faces. See art/parts.js for what each of these groups is for. */
+.worried {
+  visibility: hidden;
+}
+.is-worried .worried {
+  visibility: visible;
+}
+.is-worried .calm {
+  visibility: hidden;
+}
+.flying {
+  transition: transform 0.32s cubic-bezier(0.2, 2, 0.5, 1);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+}
+.is-worried .flying {
+  transform: var(--move);
+}
+.pupil {
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+}
+.is-waiting .bobbing {
+  animation: bob 1.7s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+@keyframes bob {
+  50% {
+    transform: rotate(3deg) translateY(-2px);
+  }
+}
+
+/* The hand that shows you what to do */
+#hint-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  width: 84px;
+  height: 84px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+  filter: drop-shadow(0 3px 0 rgb(29 17 71 / 0.45));
+}
+#hint-hand.is-showing {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-waiting .bobbing {
+    animation: none;
+  }
+}
