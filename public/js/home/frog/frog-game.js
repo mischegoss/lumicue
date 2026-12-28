@@ -61,7 +61,9 @@ const middleX = () => Math.floor(canvas.width / 2) - FROG_WIDTH / 2;
 const columnX = (column) => middleX() + column * ROW_HEIGHT;
 
 function fitToScreen() {
-  canvas.width = Math.max(150, Math.round(canvas.clientWidth / 2));
+  // The CSS picks how tall the road is. That decides how big each game pixel is: 2 on phones, 3 on laptops.
+  const pixelSize = canvas.clientHeight / ROAD_HEIGHT;
+  canvas.width = Math.max(150, Math.round(canvas.clientWidth / pixelSize));
   canvas.height = ROAD_HEIGHT;
   trucks = createTraffic(canvas.width);
   putFrogAtStart();
@@ -105,10 +107,11 @@ function listen() {
   }).observe(canvas);
   document.addEventListener('visibilitychange', run);
 
-  let width = canvas.clientWidth;
+  const roadSize = () => `${canvas.clientWidth} by ${canvas.clientHeight}`;
+  let size = roadSize();
   addEventListener('resize', () => {
-    if (canvas.clientWidth === width) return; // only the height changed
-    width = canvas.clientWidth;
+    if (roadSize() === size) return; // a phone's address bar slid away, and the road did not change
+    size = roadSize();
     fitToScreen();
   });
 }

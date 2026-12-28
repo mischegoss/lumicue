@@ -110,3 +110,42 @@ strong {
 [hidden] {
   display: none !important;
 }
+
+/* ---------- Bigger screens ----------
+   Every home page stylesheet ends with a part like this one.
+   1000px and up is a laptop. 1600px and up is a large monitor.
+   Every section lines up on the same left and right edges. */
+@media (min-width: 1000px) {
+  body {
+    font-size: 24px;
+  }
+  .wrap {
+    width: min(100% - 112px, 1240px);
+  }
+  h1 {
+    font-size: clamp(42px, 3.85vw, 56px);
+  }
+  h2 {
+    font-size: clamp(46px, 4vw, 58px);
+  }
+  section {
+    padding: 88px 0;
+  }
+}
+@media (min-width: 1600px) {
+  body {
+    font-size: 27px;
+  }
+  .wrap {
+    width: min(100% - 160px, 1500px);
+  }
+  h1 {
+    font-size: 67px;
+  }
+  h2 {
+    font-size: 70px;
+  }
+  section {
+    padding: 112px 0;
+  }
+}

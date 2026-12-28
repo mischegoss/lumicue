@@ -1,6 +1,6 @@
 /*
  * The numbers and words you are most likely to want to change.
- * Distances are in game pixels. The game is drawn small, then doubled in size for the retro look.
+ * Distances are in game pixels. The game is drawn small, then blown up for the retro look.
  */
 
 export const ROW_HEIGHT = 24;
