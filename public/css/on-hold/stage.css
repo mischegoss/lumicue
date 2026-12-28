@@ -43,7 +43,6 @@ button {
   outline-offset: 4px;
 }
 
-/* layout.js sets --card-width and --card-height here */
 #stage {
   position: fixed;
   inset: 0;
@@ -87,7 +86,7 @@ button {
   }
 }
 
-/* What the cards and surprises say */
+/* What the phone line and the characters say */
 #message {
   position: absolute;
   left: 12px;
@@ -160,14 +159,11 @@ button {
   clip-path: inset(50%);
 }
 
-/* Inside the home page, only the card catches your finger, so the page can still scroll */
+/* Inside the home page, only the phone catches your finger, so the page can still scroll */
 .is-in-page,
 .is-in-page body {
   overscroll-behavior: auto;
 }
 .is-in-page #stage {
   touch-action: pan-y;
-}
-.is-in-page .card.is-top {
-  touch-action: none;
 }

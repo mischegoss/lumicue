@@ -5,7 +5,7 @@
  * Four wrappers control how a drawing behaves (the CSS is in css/on-hold/card.css):
  *   bobbing(...)       sways gently while the card waits
  *   calm(...)          shows only while the character is feeling smug
- *   worried(...)       shows only once the card heads for the shredder
+ *   worried(...)       shows only when the phone swings close
  *   flying(move, ...)  jumps to a new spot when the character gets worried
  */
 
