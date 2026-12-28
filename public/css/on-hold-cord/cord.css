@@ -125,6 +125,10 @@
   background: #c95f00;
   line-height: 1;
 }
+#code .lock {
+  width: calc(46px * var(--scale));
+  margin-top: -0.14em; /* pictures do not need the nudge that letters do */
+}
 #code > .has-number {
   background: #fff3cf;
   animation: pop-up 0.35s cubic-bezier(0.2, 1.9, 0.45, 1) both;
@@ -180,7 +184,8 @@
 .is-finale #grab {
   display: none;
 }
-.is-finale .character svg {
+.is-finale .character svg,
+.is-locking .character svg {
   transform: scale(0);
 }
 .is-ganging-up .character svg {
@@ -233,6 +238,10 @@
   line-height: 1;
   paint-order: stroke;
   -webkit-text-stroke: 10px var(--ink);
+}
+/* The padlocks land in front of the boxes */
+.is-locking #effects {
+  z-index: 4;
 }
 /* The heap lands in front of the human */
 .is-over #effects {

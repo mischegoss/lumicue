@@ -1,4 +1,4 @@
-/* The code boxes, the paperwork that jumps out when you win a number, and the big explosion at the end. */
+/* The code boxes, the bad guys locking them, the paperwork that jumps out when you win a number, and the big explosion at the end. */
 import { randomBetween, randomWhole, shuffled } from '../on-hold/helpers.js';
 import { page } from '../on-hold/page.js';
 import { ODDBALLS, PAPERWORK } from './things.js';
@@ -6,15 +6,62 @@ import { ODDBALLS, PAPERWORK } from './things.js';
 const wait = (time) => new Promise((done) => setTimeout(done, time));
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** At least 2: one piece of paperwork and one oddball. */
-export const pickNumber = () => randomWhole(2, 9);
+/** Five different numbers. Each is at least 2: one piece of paperwork and one oddball. */
+export const newCode = () => shuffled([2, 3, 4, 5, 6, 7, 8, 9]).slice(0, 5);
 
-/** Draws the boxes. "won" is a list of numbers. */
-export function drawCode(won, howMany) {
+const LOCK = `<svg class="lock" viewBox="0 0 60 60" aria-hidden="true">
+  <path d="M18 30V20a12 12 0 0 1 24 0V30" fill="none" stroke="#1D1147" stroke-width="13"/>
+  <path d="M18 30V20a12 12 0 0 1 24 0V30" fill="none" stroke="#C9C3E6" stroke-width="5"/>
+  <rect x="8" y="27" width="44" height="29" rx="7" fill="#FFE14D" stroke="#1D1147" stroke-width="4.5"/>
+  <path d="M30 38v7" stroke="#1D1147" stroke-width="6" stroke-linecap="round"/>
+</svg>`;
+
+/** Draws the boxes. "open" is the numbers that show. The rest are locked. */
+export function drawCode(open, howMany) {
   page.code.className = '';
   page.code.innerHTML = Array.from({ length: howMany }, (_, i) =>
-    won[i] ? `<div class="has-number">${won[i]}</div>` : '<div></div>',
+    open[i] ? `<div class="has-number">${open[i]}</div>` : `<div>${LOCK}</div>`,
   ).join('');
+}
+
+/**
+ * The bad guys throw a padlock on every box, one by one.
+ *   isOver()   says when to stop, because the player skipped this
+ *   place, scale   as in countOut below
+ */
+export async function lockCode(badGuys, { place, scale, isOver }) {
+  for (const [i, box] of [...page.code.children].entries()) {
+    const slam = () => {
+      box.className = '';
+      box.innerHTML = LOCK;
+      box.animate([{ transform: 'scale(1.25,.75)' }, { transform: 'none' }], 200);
+    };
+    if (isCalm()) slam();
+    else {
+      const { element, body } = badGuys[i % badGuys.length];
+      const target = box.getBoundingClientRect();
+      const start = place(body.position.x, body.position.y);
+      const end = { x: target.left + target.width / 2, y: target.top + target.height / 2 };
+      const top = { x: (start.x + end.x) / 2, y: Math.min(start.y, end.y) - 60 * scale };
+      const lock = addThing(LOCK, 58 * scale);
+      const at = ({ x, y }, more) => `translate(${x - 29 * scale}px,${y - 29 * scale}px) ${more}`;
+      element.firstElementChild.animate([{ scale: 1.4 }, { scale: 1 }], 240);
+      lock.animate(
+        [
+          { transform: at(start, 'scale(.4)'), easing: 'ease-out' },
+          { transform: at(top, 'scale(1.6) rotate(-25deg)'), offset: 0.5, easing: 'ease-in' },
+          { transform: at(end, 'scale(1)') },
+        ],
+        { duration: 520, fill: 'both' },
+      ).onfinish = () => {
+        lock.remove();
+        if (!isOver()) slam();
+      };
+    }
+    await wait(210);
+    if (isOver()) return;
+  }
+  await wait(500);
 }
 
 /**

@@ -1,5 +1,5 @@
 /*
- * The big finish: a giant rotary phone with your code in the dial.
+ * The big finish: a giant rotary phone with your code lit up on the dial.
  * One spin, any direction, and the numbers go flying. A tap or the Enter key works too.
  * Everything is drawn in game units: 400 wide, and bigger y is lower.
  */
@@ -10,8 +10,9 @@ const TOP = 330; // where the picture starts
 const HEIGHT = 420;
 const MIDDLE = { x: 200, y: 566 }; // of the dial
 const RING = 104; // from the middle to each finger hole
-const HOLES = [90, 120, 150, 180, 210, 240, 270, 300, 330, 360]; // degrees, clockwise. The gap is for the finger stop.
-const FIRST_NUMBER = 4; // the code sits in the five holes across the top, so it reads left to right
+const NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+/** Where each number is, in degrees. As on a real one: 1 is by the finger stop, then backwards around to 0. */
+const angleFor = (number) => 360 - NUMBERS.indexOf(number) * 30;
 const ENOUGH = 60; // degrees. Turn it this far and it takes off without waiting for you to let go.
 const FIRST_THROW = 520; // milliseconds into the spin
 const THROW_EVERY = 190;
@@ -26,14 +27,14 @@ const spotOn = (degrees, far = RING) => ({
 const isCalm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (time) => new Promise((done) => setTimeout(done, time));
 
-function drawHole(degrees, i, code) {
-  const { x, y } = spotOn(degrees);
-  const number = code[i - FIRST_NUMBER];
-  const hole = `<circle cx="${x}" cy="${y}" r="24" fill="#C95F00" ${outline}/>`;
-  if (number === undefined) return hole;
-  return `${hole}<g class="dial-number" style="--n:${i - FIRST_NUMBER}">
-    <circle cx="${x}" cy="${y}" r="24" fill="#FFF3CF" ${outline}/>
-    <text x="${x}" y="${y + 15}" font-size="40" text-anchor="middle" fill="${INK}">${number}</text></g>`;
+/** Every hole has its number. The ones in your code light up, in order. */
+function drawHole(number, code) {
+  const { x, y } = spotOn(angleFor(number));
+  const draw = (fill, ink, size) => `<circle cx="${x}" cy="${y}" r="24" fill="${fill}" ${outline}/>
+    <text x="${x}" y="${y + size * 0.37}" font-size="${size}" text-anchor="middle" fill="${ink}">${number}</text>`;
+  const place = code.indexOf(number);
+  const plain = draw('#C95F00', '#FFC27A', 27);
+  return place < 0 ? plain : `${plain}<g class="dial-number" data-place="${place}" style="--n:${place}">${draw('#FFF3CF', INK, 40)}</g>`;
 }
 
 const drawPhone = (code) => `<svg viewBox="0 ${TOP} 400 ${HEIGHT}" aria-hidden="true">
@@ -43,7 +44,7 @@ const drawPhone = (code) => `<svg viewBox="0 ${TOP} 400 ${HEIGHT}" aria-hidden="
   <circle cx="${MIDDLE.x}" cy="${MIDDLE.y}" r="146" fill="#FFF3CF" ${outline}/>
   <g id="dial-wheel">
     <circle cx="${MIDDLE.x}" cy="${MIDDLE.y}" r="136" fill="#FFE14D" ${outline}/>
-    ${HOLES.map((degrees, i) => drawHole(degrees, i, code)).join('')}
+    ${NUMBERS.map((number) => drawHole(number, code)).join('')}
     <circle cx="${MIDDLE.x}" cy="${MIDDLE.y}" r="60" fill="#FF8A1F" ${outline}/>
     <circle cx="${MIDDLE.x}" cy="${MIDDLE.y}" r="38" fill="#fff" ${outline}/>
   </g>
@@ -115,8 +116,8 @@ export function createDial(code, { canSpin, toScreen, onSpin }) {
 
   /** Throws one number off the dial, the way it was already going. */
   const throwNumber = (i, scale) => {
-    element.querySelectorAll('.dial-number')[i].style.display = 'none';
-    const degrees = HOLES[FIRST_NUMBER + i] + angle;
+    element.querySelector(`[data-place="${i}"]`).style.display = 'none';
+    const degrees = angleFor(code[i]) + angle;
     const spot = spotOn(degrees);
     const from = toScreen(spot.x, spot.y);
     const heading = radians(degrees + direction * 50);

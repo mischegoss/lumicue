@@ -2,7 +2,8 @@
  * Where's My Code?
  *
  * To reach a human you need a five-number code, and nobody wants to give it to you.
- * There are five rounds, one number each. A round goes like this:
+ * You have one, but these characters just locked it. passcode.js shows how.
+ * There are five rounds, and each one unlocks a number. A round goes like this:
  *   1. The phone line gives you an excuse, and characters sit on shelves.  rounds.js
  *   2. The player pulls the phone back on its cord and lets go.            cord.js
  *   3. It swings out and back, and knocks down who it hits.                physics.js
@@ -22,7 +23,7 @@ import { drawPhone, listenForPulls } from './cord.js';
 import { createDial } from './dial.js';
 import { hideEnding, isShowingEnding, showEnding } from './ending.js';
 import { MISSES, STUCK, TOO_KNOTTED } from './hold-lines.js';
-import { countOut, drawCode, explode, pickNumber } from './passcode.js';
+import { countOut, drawCode, explode, newCode, lockCode } from './passcode.js';
 import { createWorld, HOOK, pullTo, REST, STEP } from './physics.js';
 import { FINALE, ROUNDS } from './rounds.js';
 
@@ -49,7 +50,9 @@ const wait = (time) => new Promise((done) => setTimeout(done, time));
 const view = { scale: 1, left: 0, top: 0 };
 const shown = { ...REST }; // where the phone is drawn right now
 const round = {}; // everything about the round being played. startRound fills it in.
-let { roundNumber, won } = loadPlace(); // which round, and the numbers won so far
+let { code, won } = loadPlace(); // the five numbers, and the ones unlocked so far
+let roundNumber = won.length;
+let isNewCall = !won.length; // the locking scene plays once, at the start of a call
 let knots = 0; // how tangled the cord is. Every miss adds one.
 let untangleAt = 0; // when the phone started spinning the knots out
 
@@ -59,7 +62,7 @@ function startRound() {
   const plan = ROUNDS[roundNumber] ?? FINALE;
   hideEnding();
   hideHint();
-  page.stage.classList.remove('is-knotted', 'is-beaten', 'is-winning', 'is-exploding', 'is-whirling', 'is-ganging-up');
+  page.stage.classList.remove('is-knotted', 'is-beaten', 'is-winning', 'is-exploding', 'is-whirling', 'is-ganging-up', 'is-locking');
   page.stage.classList.toggle('is-finale', Boolean(plan.isFinale));
   page.cardArea.textContent = '';
   page.effects.textContent = '';
@@ -93,9 +96,56 @@ function startRound() {
   }
   round.hint = helpfulPull();
   showMessage(plan.says);
+  if (isNewCall) {
+    isNewCall = false;
+    lockItUp();
+    return;
+  }
   announce(
     `Round ${roundNumber + 1} of ${ROUNDS.length}: ${plan.title}. ${plan.says} ${plan.who.length} to knock down.`,
   );
+}
+
+/** You have your code! No, you don't. A tap skips this. */
+async function lockItUp() {
+  const { world } = round;
+  const isOver = () => round.world !== world || round.phase !== 'watching';
+  round.phase = 'watching';
+  page.stage.classList.add('is-locking');
+  drawCode(code, ROUNDS.length);
+  await untilOnScreen();
+  await wait(1300);
+  if (isOver()) return;
+  page.stage.classList.add('is-ganging-up');
+  await wait(650);
+  if (isOver()) return;
+  await lockCode(world.characters, { place: toScreen, scale: view.scale, isOver });
+  if (!isOver()) finishLocking();
+}
+
+function finishLocking() {
+  page.stage.classList.remove('is-locking', 'is-ganging-up');
+  page.effects.textContent = '';
+  drawCode(won, ROUNDS.length);
+  round.phase = 'aiming';
+  round.hintFrom = performance.now() + 1500;
+  everybodyLaughs();
+  announce(`${round.plan.says} They locked your code. Knock all ${round.plan.who.length} of them down to unlock a number.`);
+}
+
+/** On the home page, the game loads before anybody has scrolled down to it. */
+function untilOnScreen() {
+  return new Promise((done) => {
+    const watcher = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        watcher.disconnect();
+        done();
+      },
+      { threshold: 0.6 },
+    );
+    watcher.observe(page.stage);
+  });
 }
 
 function addShelf({ x, y, width }) {
@@ -313,7 +363,7 @@ async function win() {
   round.heldAt = null;
   hideHint();
 
-  const number = pickNumber();
+  const number = code[roundNumber];
   won[roundNumber] = number;
   savePlace();
 
@@ -336,8 +386,7 @@ async function dialTheCode() {
   const { world, dial } = round;
   round.phase = 'won';
   hideHint();
-  won = [];
-  savePlace(); // the next visit starts a new call
+  forgetCode(); // the next visit starts a new call
 
   // Round and round it goes, and off come the numbers...
   page.stage.classList.add('is-whirling');
@@ -367,9 +416,15 @@ function goToRound(number) {
 }
 
 function startOver() {
-  won = [];
-  savePlace();
+  forgetCode();
   goToRound(0);
+}
+
+function forgetCode() {
+  code = newCode();
+  won = [];
+  isNewCall = true;
+  savePlace();
 }
 
 /* ---------- drawing, about 60 times a second ---------- */
@@ -518,17 +573,17 @@ function hideHint() {
 function loadPlace() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    const isGood = saved.length <= ROUNDS.length && saved.every((number) => number >= 1 && number <= 9);
-    if (isGood) return { roundNumber: saved.length, won: saved };
+    const isGood = new Set(saved.code).size === ROUNDS.length && saved.code.every((number) => number >= 1 && number <= 9);
+    if (isGood && saved.won <= ROUNDS.length) return { code: saved.code, won: saved.code.slice(0, saved.won) };
   } catch {
     // Nothing saved, or saving is blocked. Start fresh.
   }
-  return { roundNumber: 0, won: [] };
+  return { code: newCode(), won: [] };
 }
 
 function savePlace() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(won));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ code, won: won.length }));
   } catch {
     // Private browsing can block saving. The game still works without it.
   }
@@ -561,6 +616,11 @@ byId('big-button').addEventListener('click', () => {
   if (round.phase === 'won') goToRound(roundNumber + 1);
   else startRound();
 });
+const skipLocking = () => {
+  if (round.phase === 'watching' && !round.plan.isFinale) finishLocking();
+};
+addEventListener('pointerdown', skipLocking, true);
+addEventListener('keydown', skipLocking, true);
 page.playAgain.addEventListener('click', startOver);
 page.share.addEventListener('click', shareResult);
 addEventListener('contextmenu', (event) => event.preventDefault());
