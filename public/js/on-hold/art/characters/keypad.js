@@ -1,5 +1,5 @@
 // The desk phone: when it worries, all nine buttons fly off.
-import { bobbing, box, eyes, flying, grin, shape, words } from '../parts.js';
+import { bigMouths, bobbing, box, eyes, flying, shape, words } from '../parts.js';
 
 const COLUMN_PUSH = [-34, 0, 34];
 const ROW_PUSH = [-6, 12, 20];
@@ -32,5 +32,5 @@ export default {
       )}
       ${eyes(78, 122, 82, 19, body)}
       ${buttons()}
-      ${grin(100, 118)}`),
+      ${bigMouths(100, 118)}`),
 };

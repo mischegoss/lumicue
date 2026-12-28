@@ -83,18 +83,14 @@ const CODE = { width: 340, height: 112 };
 const onTheCode = (name, x) => ({ name, x, on: 0, raise: CODE.height });
 
 /**
- * The big finish. Your code, huge, with everybody you smashed standing around it with their tongues out.
+ * The big finish. Your code, huge, with the bad guys on top of it, crying. The shelf only holds it up. Nobody sees it.
  * One hit on any of them and it all goes off.
  */
 export const FINALE = {
   isFinale: true,
   title: 'Your code',
   says: 'Smash that code!',
-  shelves: [
-    { x: 200, y: 572, width: 356 },
-    { x: 52, y: 322, width: 72 },
-    { x: 348, y: 322, width: 72 },
-  ],
+  shelves: [{ x: 200, y: 572, width: 356 }],
   who: [
     { name: 'code', x: 200, on: 0, ...CODE },
     onTheCode('keypad', 70),
@@ -102,7 +98,5 @@ export const FINALE = {
     onTheCode('robot', 200),
     onTheCode('flipPhone', 265),
     onTheCode('padlock', 330),
-    { name: 'laptop', x: 52, on: 1 },
-    { name: 'alarmClock', x: 348, on: 2 },
   ],
 };

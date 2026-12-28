@@ -48,7 +48,7 @@ export function createWorld(plan) {
       density: 0.001,
       chamfer: { radius: 6 },
     });
-    return { name, width, height, body, isDown: false, isGone: false };
+    return { name, width, height, body, perch: { x, y, isStacked: up > 0 }, isDown: false, isGone: false };
   });
   Composite.add(engine.world, [wall(-50), wall(450), ...shelves, ...characters.map((c) => c.body)]);
 
@@ -118,6 +118,39 @@ export function createWorld(plan) {
       if (isOnIt && isClose) Body.setVelocity(body, { x: pull * JOLT, y: -JOLT });
     }
     world.reelIn();
+  };
+
+  /**
+   * Somebody finds a new perch: an empty one, or they trade places with a friend.
+   * Gives back everybody who moved, and where they were.
+   */
+  world.changePerch = (character) => {
+    const isAt = (body, { x, y }) => Math.abs(body.position.x - x) < CHARACTER_SIZE * 1.05 && Math.abs(body.position.y - y) < CHARACTER_SIZE * 0.8;
+    const isSteady = ({ body }) => body.speed < 0.3 && Math.abs(Math.sin(body.angle)) < 0.1;
+    if (!isSteady(character)) return [];
+    const everybodyElse = world.left().filter((other) => other !== character);
+    const friends = everybodyElse.filter(isSteady);
+    const { x, y } = character.body.position;
+    const isHoldingSomebodyUp = everybodyElse.some(({ body }) => isAt(body, { x, y: y - CHARACTER_SIZE }));
+    const emptyPerches = characters
+      .map((other) => other.perch)
+      .filter((perch) => !perch.isStacked && !world.left().some(({ body }) => isAt(body, perch)));
+    const choices = [...friends, ...(isHoldingSomebodyUp ? [] : emptyPerches)];
+    if (!choices.length) return [];
+    const choice = choices[Math.floor(Math.random() * choices.length)];
+
+    const put = (mover, spot, angle) => {
+      const { x: fromX, y: fromY } = mover.body.position;
+      Body.setPosition(mover.body, spot);
+      Body.setAngle(mover.body, angle);
+      Body.setVelocity(mover.body, { x: 0, y: 0 });
+      Body.setAngularVelocity(mover.body, 0);
+      return { character: mover, fromX, fromY };
+    };
+    if (!choice.body) return [put(character, { x: choice.x, y: choice.y }, 0)];
+    const theirs = { spot: { ...choice.body.position }, angle: choice.body.angle };
+    const mine = { spot: { x, y }, angle: character.body.angle };
+    return [put(character, theirs.spot, theirs.angle), put(choice, mine.spot, mine.angle)];
   };
 
   const bodiesLeft = () => world.left().map((c) => c.body);

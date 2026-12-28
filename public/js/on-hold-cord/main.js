@@ -39,6 +39,8 @@ const TEASE_TIME = 1300;
 const LAUGH_TIME = 2400;
 const DANCE_EVERY = [5000, 8000];
 const DANCE_TIME = 2800;
+const MOVE_CHANCE = 0.6; // how often a dancer lands somewhere new
+const HOP_TIME = 480;
 const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does in the big finish
 
 const byId = (id) => document.getElementById(id);
@@ -123,7 +125,7 @@ function addCode(character) {
   page.cardArea.append(character.element);
 }
 
-/** The code lands. Then everybody you smashed comes back to stand around it with their tongues out. */
+/** The code lands. Then everybody you smashed comes back to stand on it and cry. */
 async function showOff() {
   const { world, plan } = round;
   showMessage('');
@@ -238,11 +240,12 @@ function tease(now) {
   round.teaseAt = now + randomBetween(...TEASE_EVERY);
 }
 
-/** Once in a while, somebody gets big, dances at you, and goes back to their perch. Grab the phone and they run home. */
+/** Once in a while, somebody gets big, dances at you, and hops to a perch: theirs, or a new one. Grab the phone and they run home. */
 function dance(now) {
   if (round.plan.isFinale) return;
   const isBusy = round.phase !== 'aiming' || round.heldAt;
   if (round.dancer && (isBusy || now > round.danceEnds)) {
+    if (!isBusy && Math.random() < MOVE_CHANCE) hopSomewhereNew(round.dancer, now);
     round.dancer = null;
     round.danceAt = now + randomBetween(...DANCE_EVERY);
   }
@@ -254,6 +257,19 @@ function dance(now) {
   round.danceEnds = now + DANCE_TIME;
   round.hintFrom = Math.max(round.hintFrom, round.danceEnds + 500); // one show at a time
   hideHint();
+}
+
+function hopSomewhereNew(dancer, now) {
+  for (const { character, fromX, fromY } of round.world.changePerch(dancer)) character.hop = { fromX, fromY, startedAt: now };
+  round.hint = helpfulPull();
+}
+
+/** Where to draw somebody. In the middle of a hop, that is partway between the old perch and the new one. */
+function whereIs({ body, hop }, now) {
+  const { x, y } = body.position;
+  const left = hop ? 1 - (now - hop.startedAt) / HOP_TIME : 0;
+  if (left <= 0) return { x, y };
+  return { x: x + (hop.fromX - x) * left, y: y + (hop.fromY - y) * left - Math.sin(left * Math.PI) * 55 };
 }
 
 /** A pull that should hit whoever is lowest: enough cord to reach them, from the other side. */
@@ -408,21 +424,22 @@ function drawCharacters(now) {
       element.remove();
       continue;
     }
-    const { x, y } = body.position;
+    const { x, y } = whereIs(character, now);
     element.style.width = `${width}px`;
     element.style.height = `${height}px`;
     element.style.transform = `translate(${left + x * scale - width / 2}px,${top + y * scale - height / 2}px) rotate(${body.angle}rad)`;
     const far = Math.hypot(shown.x - x, shown.y - y) || 1;
-    const isScared = body.speed > 1.2 || (round.world.isSwinging && far < 130);
+    const isSad = Boolean(round.plan.isFinale);
+    const isScared = !isSad && (body.speed > 1.2 || (round.world.isSwinging && far < 130));
+    element.classList.toggle('is-sad', isSad);
     element.classList.toggle('is-worried', isScared);
     const isLaughing = !isScared && now < character.laughUntil;
-    const isTheirTurn = round.plan.isFinale ? round.phase !== 'swinging' : now < character.teaseUntil;
     const isDancing = character === round.dancer;
-    const isTeasing = !isScared && !isLaughing && !isDancing && isTheirTurn;
+    const isTeasing = !isScared && !isLaughing && !isDancing && now < character.teaseUntil;
     element.classList.toggle('is-dancing', isDancing);
     element.classList.toggle('is-laughing', isLaughing);
     element.classList.toggle('is-teasing', isTeasing);
-    element.classList.toggle('is-waiting', !isScared && !isLaughing && !isTeasing && !isDancing && round.phase !== 'swinging');
+    element.classList.toggle('is-waiting', !isSad && !isScared && !isLaughing && !isTeasing && !isDancing && round.phase !== 'swinging');
     element.style.setProperty('--look-x', `${((shown.x - x) / far) * 6}px`);
     element.style.setProperty('--look-y', `${((shown.y - y) / far) * 6}px`);
   }

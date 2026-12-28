@@ -82,7 +82,47 @@
   }
 }
 
-/* Once in a while, one of them gets big and dances, then goes back to its perch */
+/* The big finish: you have your code, and they are not taking it well */
+.sad {
+  visibility: hidden;
+}
+.is-sad .sad {
+  visibility: visible;
+}
+.is-sad .calm {
+  visibility: hidden;
+}
+.is-sad .tear {
+  animation: cry 0.9s ease-in infinite;
+}
+.is-sad .tear + .tear,
+.is-sad:nth-child(even) .tear {
+  animation-delay: -0.45s;
+}
+@keyframes cry {
+  from {
+    transform: translateY(-4px);
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(46px);
+    opacity: 0;
+  }
+}
+.is-sad .bobbing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sob 0.55s ease-in-out infinite alternate;
+}
+@keyframes sob {
+  to {
+    transform: scale(1.05, 0.9);
+  }
+}
+
+/* Once in a while, one of them gets big and dances, then goes back to its perch, or a new one */
 .character svg {
   transform-origin: 50% 100%;
   transition: scale 0.28s cubic-bezier(0.3, 1.5, 0.6, 1);
@@ -165,7 +205,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bobbing,
-  .tongue {
+  .tongue,
+  .tear {
     animation: none !important;
   }
 }

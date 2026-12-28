@@ -1,5 +1,5 @@
 // The clock: has all the time in the world. Yours.
-import { bobbing, calm, cheeks, dot, eyes, flying, grin, line, shape, worried } from '../parts.js';
+import { bigMouths, bobbing, calm, cheeks, dot, eyes, flying, line, shape, worried } from '../parts.js';
 
 export default {
   bodyColors: ['#FF7FA8', '#5FD6C4', '#FFB04D', '#9C9BFF'],
@@ -15,5 +15,5 @@ export default {
       ${calm(line('M100 126L74 118M100 126L122 122', 7))}
       ${worried(line('M100 128L88 146M100 128L126 138', 7))}
       ${dot(100, 126, 4, '#E8425A')}
-      ${grin(100, 132)}`),
+      ${bigMouths(100, 132)}`),
 };
