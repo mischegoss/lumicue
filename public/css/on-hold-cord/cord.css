@@ -1,0 +1,199 @@
+/* What the swinging cord version adds to the On Hold styles. */
+#card-area,
+#cord-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+#cord-layer {
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.is-over #cord-layer,
+.is-over #redial,
+.is-over #call-stars,
+.is-over #grab,
+.is-over #info,
+.is-over #card-area {
+  display: none;
+}
+
+.shelf,
+.character {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 50% 50%;
+  will-change: transform;
+}
+.shelf {
+  border: 3px solid var(--ink);
+  border-radius: 7px;
+  background: #ffc27a;
+}
+.character svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* A little happy hop when you miss them */
+.is-gloating .character svg {
+  animation: gloat 0.3s ease-in-out 4 alternate;
+}
+@keyframes gloat {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+#cord-ink,
+#cord {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#cord-ink {
+  stroke: var(--ink);
+  stroke-width: 9;
+}
+#cord {
+  stroke: #ff7fa8;
+  stroke-width: 4;
+}
+
+/* A big, forgiving spot to grab */
+#grab {
+  position: absolute;
+  z-index: 5;
+  border-radius: 50%;
+  background: none;
+  touch-action: none;
+  cursor: grab;
+}
+#grab:active {
+  cursor: grabbing;
+}
+
+#info {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 5;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  padding: 9px 16px 5px;
+  border-radius: 12px;
+  background: var(--deep-purple);
+  font-size: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#tries svg {
+  width: 26px;
+  height: 18px;
+  margin-left: 5px;
+  vertical-align: 1px;
+}
+#tries .is-used {
+  opacity: 0.22;
+}
+
+#redial,
+#skip {
+  display: none;
+  position: absolute;
+  left: 50%;
+  z-index: 8;
+  transform: translateX(-50%);
+  border-radius: 16px;
+  color: var(--ink);
+}
+#redial {
+  width: min(84vw, 330px);
+  min-height: 66px;
+  padding: 8px 18px 4px;
+  background: var(--yellow);
+  font-size: 27px;
+}
+/* After a lost call, it sits under the shredder, out of the way */
+.is-dropped #redial {
+  top: auto !important;
+  bottom: 58px;
+  min-height: 56px;
+}
+#skip {
+  bottom: 6px;
+  min-height: 46px;
+  padding: 6px 20px 2px;
+  background: #fff;
+  font-size: 19px;
+}
+.is-dropped #redial,
+.is-beaten #redial,
+.is-dropped.can-skip #skip,
+.is-beaten #call-stars {
+  display: block;
+}
+.is-dropped #info,
+.is-paying #info {
+  display: none;
+}
+
+/* The bill takes over the screen while it is shredded */
+.is-paying #cord-layer,
+.is-paying .shelf {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
+#call-stars {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 8;
+  text-align: center;
+}
+#call-stars svg,
+#stars svg {
+  width: 58px;
+  height: 56px;
+  margin: 0 3px;
+  animation: pop-up 0.45s cubic-bezier(0.2, 1.9, 0.45, 1) both;
+}
+#share[hidden] {
+  display: none;
+}
+
+/* Small phones */
+@media (max-height: 700px) {
+  #clock {
+    top: 4px;
+    font-size: 21px;
+  }
+  #message {
+    font-size: 21px;
+  }
+  .is-dropped #redial {
+    bottom: 46px;
+    min-height: 46px;
+    font-size: 23px;
+  }
+  #skip {
+    bottom: 2px;
+    min-height: 40px;
+    font-size: 17px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .is-gloating .character svg {
+    animation: none;
+  }
+}

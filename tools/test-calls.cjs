@@ -1,0 +1,60 @@
+/*
+ * Plays every call hundreds of times and prints how often each kind of player wins.
+ * Use it to check that a call is not too easy or too hard.
+ *   node tools/test-calls.cjs
+ */
+globalThis.Matter = require('../public/js/vendor/matter.min.js');
+const path = require('path');
+const { pathToFileURL } = require('url');
+const GAMES = 300;
+
+const between = (low, high) => low + Math.random() * (high - low);
+const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
+
+(async () => {
+  const load = (name) => import(pathToFileURL(path.join(__dirname, '../public/js/on-hold-cord', name)));
+  const { LEVELS, TRIES } = await load('levels.js');
+  const { createWorld, HOOK, pullTo, REST } = await load('physics.js');
+
+  /** Pulls any old way. */
+  const guesser = () => pullTo(eitherSide() * between(30, 170), between(-10, 210));
+
+  /** Picks somebody and matches the cord to them, give or take. */
+  const aimer = (sloppy) => (world) => {
+    const targets = world.left();
+    const { x, y } = targets[Math.floor(Math.random() * targets.length)].body.position;
+    const length = Math.hypot(x - HOOK.x, y - HOOK.y) + between(-sloppy, sloppy);
+    const across = Math.min(between(100, 165), length * 0.95);
+    const down = Math.sqrt(length * length - across * across);
+    return pullTo(eitherSide() * across, HOOK.y + down - REST.y);
+  };
+
+  const players = { guesser, beginner: aimer(60), practiced: aimer(20) };
+  const report = LEVELS.map((level, i) => {
+    const row = { call: i + 1 };
+    for (const [name, choose] of Object.entries(players)) {
+      const wins = [0, 0, 0, 0];
+      const stuck = {};
+      for (let g = 0; g < GAMES; g++) {
+        const world = createWorld(level);
+        for (let t = 0; t < 60; t++) world.step();
+        if (world.left().length !== level.who.length) throw new Error(`Call ${i + 1} falls over by itself`);
+        let used = 0;
+        while (used < TRIES && world.left().length) {
+          world.swing(choose(world));
+          used += 1;
+          do world.step();
+          while (!world.isSettled());
+        }
+        if (!world.left().length) wins[used] += 1;
+        else world.left().forEach((c) => (stuck[c.name] = (stuck[c.name] || 0) + 1));
+      }
+      const percent = (n) => `${Math.round((n / GAMES) * 100)}%`;
+      row[`${name}: wins`] = percent(wins[1] + wins[2] + wins[3]);
+      row[`${name}: 3 stars`] = percent(wins.slice(1, level.par + 1).reduce((a, b) => a + b));
+      if (name === 'practiced') row['still standing'] = JSON.stringify(stuck);
+    }
+    return row;
+  });
+  console.table(report);
+})();

@@ -36,6 +36,11 @@ public/
     art/                  The drawings, one file per character
     (everything else)     One job per file, explained at the top
 
+  on-hold-cord.html       Test version of the game with a swinging phone. Not linked from the site.
+  js/on-hold-cord/          levels.js (calls and bills), hold-lines.js (what the line says), rewards.js (prizes)
+
+tools/test-calls.cjs      Plays the test version hundreds of times to check how hard it is
+
 firebase.json             Hosting settings
 firestore.rules           Who can write to the database, and what
 ```
