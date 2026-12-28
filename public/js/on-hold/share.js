@@ -1,11 +1,10 @@
 /* The "Send to a friend" button. */
-import { game } from './game-state.js';
 import { page } from './page.js';
 
 const GAME_URL = 'https://mylumicue.com/on-hold';
 
 export async function shareResult() {
-  const text = `I got A REAL HUMAN in ${game.plan.cards.length} shreds. How long will you be on hold?`;
+  const text = 'I swung a phone until A REAL HUMAN picked up. How long will you be on hold?';
 
   // Phones have a built-in share menu. Use it if we can.
   if (navigator.share) {

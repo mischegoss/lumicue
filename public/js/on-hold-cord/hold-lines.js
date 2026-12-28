@@ -18,7 +18,7 @@ export const INTERRUPTIONS = [
   '“Now back to the flute!”',
 ];
 
-/** A swing that hits nobody costs you your place in line. */
+/** Advice after a swing that hits nobody. */
 export const MISSES = {
   tooShort: 'Too high! Pull down for more cord!',
   tooLong: 'Too low! Use less cord!',
