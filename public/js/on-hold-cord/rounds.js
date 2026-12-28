@@ -19,7 +19,7 @@ const RIGHT = { x: 308, y: 340, width: 70 };
 export const ROUNDS = [
   {
     title: 'The runaround',
-    says: '“To get a code, please enter your code!”',
+    says: '“Need help? Enter your code!”',
     oddball: 'duck',
     shelves: [{ x: 200, y: 460, width: 146 }, LEFT],
     who: [
