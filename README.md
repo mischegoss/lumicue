@@ -13,6 +13,7 @@ public/
 
   css/home/               Home page styles: base, frog, sections, sample-cards, form
   css/on-hold/            Game styles: stage, card, shredder, ending
+  css/on-hold-cord/       Game styles: the shelf, the cord and the buttons
 
   js/home/
     main.js               Starts everything on the home page
@@ -26,20 +27,20 @@ public/
       autopilot.js          Plays by itself until someone taps
       drawing.js, sprites.js
 
-  js/on-hold/
+  js/on-hold-cord/        The On Hold game
     main.js               Runs a game, start to finish. Read this one first.
-    content/              The words. Edit these freely.
-      cards.js              All the cards
-      surprises.js          What can happen after a shred
-      humans.js             Who answers at the end
-    deck.js, game-plan.js The shuffling
-    art/                  The drawings, one file per character
-    (everything else)     One job per file, explained at the top
+    levels.js             The calls: who is on the shelf, and what the bill says
+    hold-lines.js         What the phone line says to you
+    rewards.js            What you can win
+    physics.js, cord.js   How the phone swings
 
-  on-hold-cord.html       Test version of the game with a swinging phone. Not linked from the site.
-  js/on-hold-cord/          levels.js (calls and bills), hold-lines.js (what the line says), rewards.js (prizes)
+  js/on-hold/             Drawings and parts the game uses
+    content/cards.js        The cards shown on the home page
+    content/humans.js       Who answers at the end
+    art/                    The drawings, one file per character
+    (everything else)       One job per file, explained at the top
 
-tools/test-calls.cjs      Plays the test version hundreds of times to check how hard it is
+tools/test-calls.cjs      Plays the game hundreds of times to check how hard each call is
 
 firebase.json             Hosting settings
 firestore.rules           Who can write to the database, and what
@@ -47,15 +48,21 @@ firestore.rules           Who can write to the database, and what
 
 ## Common changes
 
-**Add a card.** Add one line to `js/on-hold/content/cards.js`:
+**Change what the phone line says.** Edit `js/on-hold-cord/hold-lines.js`.
+
+**Add a reward.** Add a line to `js/on-hold-cord/rewards.js`.
+
+**Change how the hold time works.** Edit `STARTING_MINUTES`, `MINUTES_OFF` and `MINUTES_FOR_A_MISS` at the top of `js/on-hold-cord/main.js`.
+
+**Add or change a call.** Edit `js/on-hold-cord/levels.js`, then run `node tools/test-calls.cjs` to see how hard it is.
+
+**Add a card to the home page.** Add one line to `js/on-hold/content/cards.js`:
 
 ```js
 card('phone', 'What the card says!', 'What it yells!'),
 ```
 
 Keep the first line under about 32 letters. The house rule is silly, not mean.
-
-**Add a surprise message.** Add a line to `js/on-hold/content/surprises.js`.
 
 **Add a character.** Copy a file in `js/on-hold/art/characters/`, change the drawing, and list it in `index.js` in the same folder.
 
@@ -74,7 +81,3 @@ firebase serve --only hosting
 ```
 firebase deploy --only hosting
 ```
-
-## How the shuffling works
-
-Each game deals 4 to 7 cards. No character shows up twice in one game, and a card does not come back until the player has been through almost the whole deck. The place in the deck is saved on the player's own device and is never sent anywhere.

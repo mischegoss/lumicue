@@ -171,8 +171,27 @@
   display: none;
 }
 
-/* Small phones */
+/* Small phones, and the frame on the home page */
 @media (max-height: 700px) {
+  #stars svg {
+    width: 38px;
+    height: 37px;
+  }
+  #ending {
+    gap: 6px;
+  }
+  #ending h1 {
+    font-size: 32px;
+  }
+  #ending p {
+    font-size: 17px;
+  }
+  #ending button {
+    min-height: 44px;
+  }
+  #more-games {
+    padding: 4px 6px;
+  }
   #clock {
     top: 4px;
     font-size: 21px;

@@ -1,6 +1,6 @@
 /*
  * Things that can pop out of the shredder. Each one is a complete SVG picture.
- * What they do is in surprise-animations.js. What they say is in content/surprises.js.
+ * What they do is in surprise-animations.js. What they say is in on-hold-cord/rewards.js.
  */
 export const SURPRISE_ART = {
   // Lunch.

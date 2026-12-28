@@ -1,5 +1,5 @@
 /*
- * On Hold? Shred It! The swinging phone version.
+ * On Hold? Shred It!
  *
  * One call goes like this:
  *   1. Characters sit on a shelf, being unhelpful.                levels.js
@@ -9,14 +9,14 @@
  *      reward pops out.                                           rewards.js
  *      Out of tries? You've been disconnected. Redial right away.
  *
- * The drawings, shredder and noodles come from the first version, in js/on-hold.
+ * The drawings, shredder and noodles are in js/on-hold.
  */
 import { CHARACTERS } from '../on-hold/art/characters/index.js';
 import { HUMANS } from '../on-hold/content/humans.js';
 import { hideEnding, isShowingEnding, showEnding } from '../on-hold/ending.js';
 import { game } from '../on-hold/game-state.js';
 import { pickOne, replayClass } from '../on-hold/helpers.js';
-import { announce, flashTimeChange, rollMinutes, shoutMessage, showMessage, showMinutes } from '../on-hold/hold-time.js';
+import { announce, flashTimeChange, formatMinutes, rollMinutes, shoutMessage, showMessage, showMinutes } from '../on-hold/hold-time.js';
 import { layout } from '../on-hold/layout.js';
 import { addNoodles } from '../on-hold/noodles.js';
 import { page } from '../on-hold/page.js';
@@ -30,8 +30,9 @@ import { CHARACTER_SIZE, createWorld, HOOK, pullTo, REST, SLOT_Y, STEP } from '.
 import { REWARDS } from './rewards.js';
 
 const SAVE_KEY = 'lumicue.on-hold-cord';
-const MINUTES_EACH = 47; // hold time for each character on the shelf
-const MINUTES_FOR_A_MISS = 15;
+const STARTING_MINUTES = 60; // one clock for the whole game, not one per call
+const MINUTES_OFF = [0, 5, 12, 20, 30]; // for knocking down 1, 2, 3 or 4 in one swing
+const MINUTES_FOR_A_MISS = 10;
 const INTERRUPT_EVERY = 6500; // milliseconds
 const CLOSE_ENOUGH = 34; // a cord within this much of the right length was not the problem
 const GAME_WIDTH = 400;
@@ -44,7 +45,7 @@ const wait = (time) => new Promise((done) => setTimeout(done, time));
 const view = { scale: 1, left: 0, top: 0 };
 const shown = { ...REST }; // where the phone is drawn right now
 const call = {}; // everything about the call being played. startCall fills it in.
-let levelNumber = loadLevel();
+let { levelNumber, minutes } = loadPlace(); // which call, and the hold time so far
 let fails = 0;
 let lastReward = null;
 
@@ -68,9 +69,10 @@ function startCall() {
     world: createWorld(level),
     phase: 'aiming', // aiming, swinging, dropped or won
     tries: TRIES,
-    minutes: level.who.length * MINUTES_EACH,
-    penalty: 0, // extra minutes from missing
-    interruptAt: performance.now() + INTERRUPT_EVERY * 1.4,
+    counted: 0, // how many knocked-down characters have already come off the clock
+    minutesOff: 0, // what this call has taken off the clock so far
+    // The first call keeps its instructions on screen until the player has had a swing
+    interruptAt: levelNumber === 0 ? Infinity : performance.now() + INTERRUPT_EVERY * 1.4,
     heldAt: null, // where the player is holding the phone
     hintFrom: performance.now() + (levelNumber === 0 ? 500 : 5000),
   });
@@ -80,7 +82,7 @@ function startCall() {
   updateLayout();
   showTries();
   byId('call-name').textContent = `Call ${levelNumber + 1} of ${LEVELS.length}`;
-  showMinutes(call.minutes);
+  showMinutes(minutes);
   showMessage(level.says);
   announce(`Call ${levelNumber + 1} of ${LEVELS.length}: ${level.title}. ${level.who.length} to knock down. ${TRIES} tries.`);
 }
@@ -114,7 +116,7 @@ function updateLayout() {
   const slotY = view.top + SLOT_Y * view.scale;
   const cardWidth = 270 * view.scale;
 
-  // The shredder, noodles, rewards and ending from the first version read these.
+  // The shredder, noodles, rewards and ending read these.
   Object.assign(layout, {
     screenWidth: width,
     screenHeight: height,
@@ -133,6 +135,7 @@ function updateLayout() {
   page.message.style.height = `${Math.min(66, view.top + 126 * view.scale - messageTop)}px`;
   page.output.style.top = `${layout.outputY}px`;
   page.shredder.style.top = `${slotY}px`;
+  page.timeChange.style.top = `${view.top + 330 * view.scale}px`;
   byId('call-stars').style.top = `${messageTop + 74 * view.scale}px`;
   byId('redial').style.top = `${messageTop + 142 * view.scale}px`;
 
@@ -175,18 +178,30 @@ function swing(spot) {
 }
 
 function knockDown(character) {
-  const before = call.minutes;
-  const left = call.world.left().length;
-  call.minutes = left && left * MINUTES_EACH + call.penalty;
-  rollMinutes(before, call.minutes);
   shoutMessage(character.yelp);
   navigator.vibrate?.(20);
+}
+
+/** Settles up after a swing. The better the swing, the more time comes off. A miss adds time. */
+function settleTime() {
+  const down = call.level.who.length - call.world.left().length;
+  const change = down === call.counted ? MINUTES_FOR_A_MISS : -MINUTES_OFF[down - call.counted];
+  call.counted = down;
+  if (change < 0) call.minutesOff -= change;
+  changeMinutes(change);
+}
+
+function changeMinutes(change) {
+  const before = minutes;
+  minutes += change;
+  rollMinutes(before, minutes);
+  flashTimeChange(`${change > 0 ? '+' : '−'}${Math.abs(change)} min`, change > 0);
 }
 
 function afterSwing() {
   const left = call.world.left().length;
   const gotNobody = left === call.standingBefore;
-  if (gotNobody) losePlaceInLine();
+  settleTime();
   if (!call.tries) return dropCall(left);
   call.phase = 'aiming';
   call.hintFrom = performance.now() + (gotNobody ? 2500 : 6000);
@@ -195,15 +210,15 @@ function afterSwing() {
     replayClass(page.stage, 'is-gloating');
     showMessage(whatWentWrong());
   }
-  announce(`${gotNobody ? whatWentWrong() : ''} ${left} still up. ${call.tries} ${call.tries === 1 ? 'try' : 'tries'} left.`);
+  announce(
+    `${gotNobody ? whatWentWrong() : ''} ${left} still up. ${call.tries} ${call.tries === 1 ? 'try' : 'tries'} left. Hold time: ${formatMinutes(minutes)}.`,
+  );
 }
 
-function losePlaceInLine() {
-  const before = call.minutes;
-  call.penalty += MINUTES_FOR_A_MISS;
-  call.minutes += MINUTES_FOR_A_MISS;
-  rollMinutes(before, call.minutes);
-  flashTimeChange(`+${MINUTES_FOR_A_MISS} min`, true);
+/** Everybody climbs back on the shelf, so the time they took off comes back too. Misses still count. */
+function redial() {
+  minutes += call.minutesOff;
+  startCall();
 }
 
 /** Compares the swing with where the closest character is, so the advice is true. */
@@ -249,9 +264,11 @@ async function win() {
   call.heldAt = null;
   hideHint();
   fails = 0;
-  saveLevel((levelNumber + 1) % LEVELS.length);
+  settleTime();
+  const isLastCall = levelNumber === LEVELS.length - 1;
+  savePlace(isLastCall ? 0 : levelNumber + 1, isLastCall ? STARTING_MINUTES : minutes);
 
-  await wait(500);
+  await wait(1100);
   if (!stillHere()) return;
   shoutMessage(level.beaten);
   await wait(900);
@@ -276,7 +293,7 @@ async function win() {
 
   await wait(1500);
   if (!stillHere()) return;
-  if (levelNumber === LEVELS.length - 1) showLastEnding();
+  if (isLastCall) showLastEnding();
   else showCallBeaten();
 }
 
@@ -321,7 +338,7 @@ function showCallBeaten() {
 function showLastEnding() {
   Object.assign(game.plan, {
     human: pickOne(HUMANS).name,
-    ending: '{name} says “Thanks for holding! Can you hold?” No, {name}. No, we cannot.',
+    ending: `After ${formatMinutes(minutes)}, {name} says “Thanks for holding! Can you hold?” No, {name}.`,
   });
   page.playAgain.textContent = 'Play again';
   page.share.hidden = false;
@@ -337,8 +354,9 @@ function showBigButton(text) {
 
 function goToCall(number) {
   levelNumber = number % LEVELS.length;
+  if (levelNumber === 0) minutes = STARTING_MINUTES;
   fails = 0;
-  saveLevel(levelNumber);
+  savePlace(levelNumber, minutes);
   startCall();
   byId('grab').focus({ preventScroll: true, focusVisible: false });
 }
@@ -437,24 +455,36 @@ function hideHint() {
 
 /* ---------- saving your place (on this device only) ---------- */
 
-function loadLevel() {
+function loadPlace() {
   try {
-    const saved = Number(localStorage.getItem(SAVE_KEY));
-    return LEVELS[saved] ? saved : 0;
+    const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
+    if (LEVELS[saved.levelNumber] && saved.minutes > 0) return saved;
   } catch {
-    return 0;
+    // Nothing saved, or saving is blocked. Start fresh.
   }
+  return { levelNumber: 0, minutes: STARTING_MINUTES };
 }
 
-function saveLevel(number) {
+function savePlace(number, time) {
   try {
-    localStorage.setItem(SAVE_KEY, number);
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ levelNumber: number, minutes: time }));
   } catch {
     // Private browsing can block saving. The game still works without it.
   }
 }
 
+/* ---------- inside the home page ---------- */
+
+/** The home page shows this game in a frame named "demo". There, the page around it still needs to scroll. */
+function adjustForHomePage() {
+  if (window.name !== 'demo') return;
+  document.documentElement.classList.add('is-in-page');
+  page.moreGames.target = '_parent';
+}
+
 /* ---------- go ---------- */
+
+adjustForHomePage();
 
 listenForPulls({
   canPull: () => call.phase === 'aiming',
@@ -468,9 +498,12 @@ listenForPulls({
 });
 byId('redial').addEventListener('click', () => {
   if (call.phase === 'won') goToCall(levelNumber + 1);
-  else startCall();
+  else redial();
 });
-byId('skip').addEventListener('click', () => goToCall(levelNumber + 1));
+byId('skip').addEventListener('click', () => {
+  minutes += call.minutesOff;
+  goToCall(levelNumber + 1);
+});
 page.playAgain.addEventListener('click', () => goToCall(0));
 page.share.addEventListener('click', shareResult);
 addEventListener('contextmenu', (event) => event.preventDefault());

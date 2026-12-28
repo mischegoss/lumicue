@@ -1,5 +1,5 @@
 /*
- * How each surprise moves. There is one function per kind in content/surprises.js,
+ * How each surprise moves. There is one function per kind in on-hold-cord/rewards.js,
  * and the names must match. The pictures are in art/surprise-art.js.
  */
 import { SURPRISE_ART } from './art/surprise-art.js';
