@@ -1,6 +1,6 @@
 /*
- * Some of the prizes. Each one is a complete SVG picture.
- * The rest of the prizes, and what they all say, are in on-hold-cord/prizes.js.
+ * Some of the things that jump out when you win. Each one is a complete SVG picture.
+ * The rest, and what they all say, are in on-hold-cord/things.js.
  */
 export const SURPRISE_ART = {
   // Lunch.

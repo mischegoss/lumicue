@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  On Hold? Smash It! This file is only the empty stage.
+  Where’s My Code? This file is only the empty stage.
   The game starts in js/on-hold-cord/main.js. The rounds are in js/on-hold-cord/rounds.js.
 -->
 <html lang="en">
@@ -8,15 +8,15 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#3B1ED4" />
-    <title>On Hold? Smash It! | LumiCue preview</title>
+    <title>Where’s My Code? | LumiCue preview</title>
     <meta
       name="description"
-      content="You are caller number one million. Swing the phone, smash the nonsense, and win prizes until a real human picks up. A quick preview from LumiCue." />
-    <meta property="og:title" content="On Hold? Smash It!" />
+      content="To talk to a person, you need a code. To get a code, you need to talk to a person. So swing the phone and smash something. A quick preview from LumiCue." />
+    <meta property="og:title" content="Where’s My Code?" />
     <meta
       property="og:description"
-      content="You are caller number one million. Swing the phone, smash the nonsense, and win prizes until a real human picks up." />
-    <meta property="og:image" content="https://mylumicue.com/images/share-smash-it.png" />
+      content="To talk to a person, you need a code. To get a code, you need to talk to a person. So swing the phone and smash something." />
+    <meta property="og:image" content="https://mylumicue.com/images/share-wheres-my-code.png" />
     <meta property="og:url" content="https://mylumicue.com/on-hold" />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="stylesheet" href="css/on-hold/stage.css" />
@@ -31,10 +31,10 @@
       <div id="rays"></div>
       <div id="clock">Hold time: <b id="minutes"></b></div>
       <div id="message"></div>
-      <div id="time-change" aria-hidden="true"></div>
 
       <div id="card-area"></div>
-      <div id="prizes" aria-hidden="true"></div>
+      <div id="code-label" aria-hidden="true">Your code</div>
+      <div id="code" aria-hidden="true"></div>
 
       <svg id="cord-layer" aria-hidden="true">
         <g id="wall-phone">
@@ -52,7 +52,7 @@
         </g>
       </svg>
       <button id="grab" aria-label="The phone. Arrow keys pull it back. Space lets go."></button>
-      <div id="info"><span id="round-name"></span><span id="tries"></span></div>
+      <div id="info"><span id="round-name"></span><span id="lives"></span></div>
 
       <svg id="hint-hand" viewBox="0 0 84 84" aria-hidden="true">
         <path
@@ -63,6 +63,7 @@
           stroke-linejoin="round" />
       </svg>
       <div id="effects"></div>
+      <div id="stage-flash"></div>
       <button id="big-button"></button>
       <button id="skip">Skip this one</button>
 

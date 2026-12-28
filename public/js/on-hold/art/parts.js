@@ -2,8 +2,8 @@
  * Drawing parts shared by every character: eyes, mouths, outlines and so on.
  *
  * Each character is drawn inside a box 200 wide and 190 tall.
- * Four wrappers control how a drawing behaves (the CSS is in css/on-hold/card.css):
- *   bobbing(...)       sways gently while the card waits
+ * Four wrappers control how a drawing behaves (the CSS is in css/on-hold/faces.css):
+ *   bobbing(...)       sways gently while it waits
  *   calm(...)          shows only while the character is feeling smug
  *   worried(...)       shows only when the phone swings close
  *   flying(move, ...)  jumps to a new spot when the character gets worried

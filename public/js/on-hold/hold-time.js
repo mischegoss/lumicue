@@ -29,21 +29,6 @@ export function rollMinutes(from, to) {
   step(startedAt);
 }
 
-/** The big "+15 min" that jumps out at you. */
-export function flashTimeChange(text, isBadNews) {
-  page.timeChange.textContent = text;
-  page.timeChange.className = isBadNews ? 'bad-news' : 'good-news';
-  page.timeChange.animate(
-    [
-      { transform: 'translateY(60px) scale(.2)', opacity: 0 },
-      { transform: 'scale(1.15) rotate(-5deg)', opacity: 1, offset: 0.22 },
-      { transform: 'scale(1) rotate(-4deg)', opacity: 1, offset: 0.8 },
-      { transform: 'translateY(-30px) scale(.9)', opacity: 0 },
-    ],
-    1500,
-  );
-}
-
 export function showMessage(text) {
   page.message.classList.remove('shouted');
   page.message.textContent = text;

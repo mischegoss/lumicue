@@ -1,19 +1,21 @@
 /*
- * On Hold? Smash It!
+ * Where's My Code?
  *
- * One call has five rounds. A round goes like this:
- *   1. Characters sit on shelves, being unhelpful.                rounds.js
- *   2. The player pulls the phone back on its cord and lets go.   cord.js
- *   3. It swings out and back, and knocks down who it hits.       physics.js
- *   4. Everybody down? You win a prize for your shelf.            prizes.js, prize-shelf.js
- *      Out of tries? You've been disconnected. Try again right away.
- * After round five, a real human picks up.                        ending.js
+ * You are on hold. To reach a human you need a five-number code, and nobody wants to give it to you.
+ * There are five rounds, one number each. A round goes like this:
+ *   1. The phone line gives you an excuse, and characters sit on shelves.  rounds.js
+ *   2. The player pulls the phone back on its cord and lets go.            cord.js
+ *   3. It swings out and back, and knocks down who it hits.                physics.js
+ *   4. Everybody down? You win a number, and the hold time drops.
+ *      If the number is 8, then 8 bits of nonsense jump out.               passcode.js, things.js
+ *      Three misses? You've been disconnected. Try again right away.
+ * Then the whole code appears, you smash it, everything explodes,
+ * and a real human picks up.                                               ending.js
  */
 import { CHARACTERS } from '../on-hold/art/characters/index.js';
 import { pickOne, replayClass } from '../on-hold/helpers.js';
 import {
   announce,
-  flashTimeChange,
   formatMinutes,
   rollMinutes,
   shoutMessage,
@@ -24,64 +26,71 @@ import { page } from '../on-hold/page.js';
 import { shareResult } from '../on-hold/share.js';
 import { drawPhone, listenForPulls } from './cord.js';
 import { hideEnding, isShowingEnding, showEnding } from './ending.js';
-import { LOST, MISSES, ONE_LEFT } from './hold-lines.js';
-import { CHARACTER_SIZE, createWorld, HOOK, pullTo, REST, STEP } from './physics.js';
-import { drawPrizes, givePrize } from './prize-shelf.js';
-import { PRIZES } from './prizes.js';
-import { ROUNDS, TRIES } from './rounds.js';
+import { LOST, MISSES, ONE_LEFT, STUCK } from './hold-lines.js';
+import { countOut, drawCode, explode, pickNumber } from './passcode.js';
+import { createWorld, HOOK, pullTo, REST, STEP } from './physics.js';
+import { FINALE, LIVES, ROUNDS } from './rounds.js';
 
-const SAVE_KEY = 'lumicue.on-hold.five-rounds';
-const STARTING_MINUTES = 180; // one clock for the whole round. It always stays above zero.
-const MINUTES_OFF = [0, 5, 12, 20, 30, 40]; // for knocking down 1, 2, 3, 4 or 5 in one swing
-const MINUTES_FOR_A_MISS = 10;
+const SAVE_KEY = 'lumicue.wheres-my-code';
+const MINUTES_PER_ROUND = 12; // the hold time drops this much each time you win a number, down to zero
 const CLOSE_ENOUGH = 34; // a cord within this much of the right length was not the problem
 const GAME_WIDTH = 400;
 const GAME_HEIGHT = 750; // from the top of the picture to the bottom of the screen
 const ROOM_FOR_WORDS = 50; // kept clear above that, so messages never touch the wall phone
 const WALL_PHONE_TOP = 124;
-const PRIZE_SHELF = { y: 580, width: 376, height: 76 };
+const CODE_BOXES = { y: 580, width: 376, height: 76 };
 const FAILS_BEFORE_SKIP = 2;
-const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does. 
+const UNTANGLE_TIME = 1300; // milliseconds
+const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does
 
 const byId = (id) => document.getElementById(id);
+const minutesLeft = () => (ROUNDS.length - won.length) * MINUTES_PER_ROUND;
 const wait = (time) => new Promise((done) => setTimeout(done, time));
 const view = { scale: 1, left: 0, top: 0 };
 const shown = { ...REST }; // where the phone is drawn right now
 const round = {}; // everything about the round being played. startRound fills it in.
-let { roundNumber, minutes, won } = loadPlace(); // which round, the hold time, and the prizes so far
+let { roundNumber, won } = loadPlace(); // which round, and the numbers won so far
 let fails = 0;
+let knots = 0; // how tangled the cord is. Every swing adds one.
+let untangleAt = 0; // when the phone started spinning the knots out
 
 /* ---------- starting ---------- */
 
 function startRound() {
-  const plan = ROUNDS[roundNumber];
+  const plan = ROUNDS[roundNumber] ?? FINALE;
   hideEnding();
   hideHint();
-  page.stage.classList.remove('is-dropped', 'is-beaten', 'is-winning', 'can-skip', 'is-gloating');
+  page.stage.classList.remove('is-dropped', 'is-beaten', 'is-winning', 'is-exploding', 'is-cracking', 'is-ganging-up', 'can-skip', 'is-gloating');
+  page.stage.classList.toggle('is-finale', Boolean(plan.isFinale));
   page.cardArea.textContent = '';
   page.effects.textContent = '';
 
   Object.assign(round, {
     plan,
     world: createWorld(plan),
-    phase: 'aiming', // aiming, swinging, dropped or won
-    tries: TRIES,
-    counted: 0, // how many knocked-down characters have already come off the clock
-    minutesOff: 0, // what this round has taken off the clock so far
+    phase: plan.isFinale ? 'watching' : 'aiming', // watching, aiming, swinging, dropped or won
+    lives: LIVES, // only a miss costs one
     heldAt: null, // where the player is holding the phone
-    hintFrom: performance.now() + (roundNumber === 0 ? 500 : 5000),
+    hintFrom: performance.now() + (roundNumber === 0 || plan.isFinale ? 500 : 5000),
   });
+
+  // Let the phone dangle and spin until the cord is straight again, as everybody used to do
+  if (knots) untangleAt = performance.now();
 
   plan.shelves.forEach(addShelf);
   round.world.characters.forEach(addCharacter);
-  drawPrizes(won, ROUNDS.length);
+  drawCode(won, ROUNDS.length);
   updateLayout();
-  showTries();
+  showLives();
   byId('round-name').textContent = `Round ${roundNumber + 1} of ${ROUNDS.length}`;
-  showMinutes(minutes);
+  showMinutes(minutesLeft());
   showMessage(plan.says);
+  if (plan.isFinale) {
+    showOff();
+    return;
+  }
   announce(
-    `Round ${roundNumber + 1} of ${ROUNDS.length}: ${plan.title}. ${plan.says} ${plan.who.length} to knock down. ${TRIES} tries.`,
+    `Round ${roundNumber + 1} of ${ROUNDS.length}: ${plan.title}. ${plan.says} ${plan.who.length} to knock down. ${LIVES} lives. Only a miss costs one.`,
   );
 }
 
@@ -96,13 +105,43 @@ function addShelf({ x, y, width }) {
 }
 
 function addCharacter(character, i) {
+  if (character.name === 'code') {
+    addCode(character);
+    return;
+  }
   const { bodyColors, draw } = CHARACTERS[character.name];
   character.color = pickOne(bodyColors);
   character.yelp = round.plan.who[i].yelp;
   character.element = document.createElement('div');
   character.element.className = 'character is-waiting';
+  character.element.style.setProperty('--turn', i); // when it pops up in the finale
   character.element.innerHTML = `<svg viewBox="14 4 172 180" aria-hidden="true">${draw(character.color)}</svg>`;
   page.cardArea.append(character.element);
+}
+
+/** At the end, the whole code sits on the shelf, as big as it gets. */
+function addCode(character) {
+  character.element = document.createElement('div');
+  character.element.id = 'whole-code';
+  character.element.innerHTML = `${won.map((digit) => `<span>${digit}</span>`).join('')}<b>INVALID</b>`;
+  page.cardArea.append(character.element);
+}
+
+/** The code lands. Then everybody you smashed comes back to stand around it and say no. */
+async function showOff() {
+  const { world, plan } = round;
+  announce(`${plan.says} It is ${won.join(' ')}.`);
+  await wait(1700);
+  if (round.world !== world) return;
+  page.stage.classList.add('is-ganging-up');
+  shoutMessage(plan.taunt);
+  announce(plan.taunt);
+  await wait(2000);
+  if (round.world !== world) return;
+  shoutMessage(plan.dare);
+  announce(plan.dare);
+  round.phase = 'aiming';
+  round.hintFrom = performance.now() + 1500;
 }
 
 function updateLayout() {
@@ -125,13 +164,15 @@ function updateLayout() {
     // Two lines of about 23 letters, with a little extra for the tilt
     fontSize: `${Math.min(36, messageHeight / 2.95, messageWidth / 13.6)}px`,
   });
-  Object.assign(page.prizes.style, {
-    top: `${view.top + PRIZE_SHELF.y * view.scale}px`,
-    left: `${(width - PRIZE_SHELF.width * view.scale) / 2}px`,
-    width: `${PRIZE_SHELF.width * view.scale}px`,
-    height: `${PRIZE_SHELF.height * view.scale}px`,
+  Object.assign(page.code.style, {
+    top: `${view.top + CODE_BOXES.y * view.scale}px`,
+    left: `${(width - CODE_BOXES.width * view.scale) / 2}px`,
+    width: `${CODE_BOXES.width * view.scale}px`,
+    height: `${CODE_BOXES.height * view.scale}px`,
+    fontSize: `${44 * view.scale}px`,
   });
-  page.timeChange.style.top = `${view.top + 330 * view.scale}px`;
+  page.stage.style.setProperty('--scale', view.scale);
+  byId('code-label').style.top = `${view.top + CODE_BOXES.y * view.scale + 3}px`;
   byId('cord-layer').setAttribute(
     'viewBox',
     `${-view.left / view.scale} ${-view.top / view.scale} ${width / view.scale} ${height / view.scale}`,
@@ -146,26 +187,26 @@ function updateLayout() {
   page.cardArea.querySelectorAll('.shelf').forEach((shelf) => shelf.place());
 }
 
-function showTries() {
+function showLives() {
   const icon = (i) => `
-    <svg viewBox="-34 -20 68 36" class="${i < round.tries ? '' : 'is-used'}" aria-hidden="true">
+    <svg viewBox="-34 -20 68 36" class="${i < round.lives ? '' : 'is-used'}" aria-hidden="true">
       <path d="M-27 -10q27 -15 54 0l5 17q-3 7 -11 6l-8 -1l-3 -11q-10 -4 -20 0l-3 11l-8 1q-8 1 -11 -6z" fill="#FF7A85"/>
     </svg>`;
-  byId('tries').innerHTML = `Tries: ${Array.from({ length: TRIES }, (_, i) => icon(i)).join('')}`;
+  byId('lives').innerHTML = `Lives: ${Array.from({ length: LIVES }, (_, i) => icon(i)).join('')}`;
 }
 
 /* ---------- playing ---------- */
 
 function swing(spot) {
   round.phase = 'swinging';
-  round.tries -= 1;
   round.heldAt = null;
+  if (untangleAt) knots = 0;
+  untangleAt = 0;
   round.startedAt = spot.x - HOOK.x; // left of the hook is below zero
   round.cord = Math.hypot(spot.x - HOOK.x, spot.y - HOOK.y);
   round.standingBefore = round.world.left().length;
   round.world.swing(spot);
   page.stage.classList.remove('is-gloating');
-  showTries();
   hideHint();
   navigator.vibrate?.(12);
 }
@@ -175,42 +216,32 @@ function knockDown(character) {
   navigator.vibrate?.(20);
 }
 
-/** Settles up after a swing. The better the swing, the more time comes off. A miss adds time. */
-function settleTime() {
-  const down = round.plan.who.length - round.world.left().length;
-  const change = down === round.counted ? MINUTES_FOR_A_MISS : -MINUTES_OFF[down - round.counted];
-  round.counted = down;
-  if (change < 0) round.minutesOff -= change;
-  changeMinutes(change);
-}
-
-function changeMinutes(change) {
-  const before = minutes;
-  minutes += change;
-  rollMinutes(before, minutes);
-  flashTimeChange(`${change > 0 ? '+' : '−'}${Math.abs(change)} min`, change > 0);
-}
-
 function afterSwing() {
+  // You cannot lose the big finish
+  if (round.plan.isFinale) {
+    round.phase = 'aiming';
+    round.hintFrom = performance.now() + 1500;
+    showMessage(whatWentWrong());
+    return;
+  }
   const left = round.world.left().length;
   const gotNobody = left === round.standingBefore;
-  settleTime();
-  if (!round.tries) return dropRound(left);
+  // If the cord caught on a shelf, that was not your fault
+  if (gotNobody && !round.world.wasStuck) {
+    round.lives -= 1;
+    showLives();
+  }
+  if (!round.lives) return dropRound(left);
   round.phase = 'aiming';
   round.hintFrom = performance.now() + (gotNobody ? 2500 : 6000);
   if (gotNobody) {
     replayClass(page.stage, 'is-gloating');
-    showMessage(whatWentWrong());
+    // If it got stuck, that message is already up
+    if (!round.world.wasStuck) showMessage(whatWentWrong());
   }
   announce(
-    `${gotNobody ? whatWentWrong() : ''} ${left} still up. ${round.tries} ${round.tries === 1 ? 'try' : 'tries'} left. Hold time: ${formatMinutes(minutes)}.`,
+    `${gotNobody ? whatWentWrong() : ''} ${left} still up. ${round.lives} ${round.lives === 1 ? 'life' : 'lives'} left.`,
   );
-}
-
-/** Everybody climbs back on the shelf, so the time they took off comes back too. Misses still count. */
-function tryAgain() {
-  minutes += round.minutesOff;
-  startRound();
 }
 
 /** Compares the swing with where the closest character is, so the advice is true. */
@@ -248,13 +279,11 @@ async function win() {
   round.heldAt = null;
   hideHint();
   fails = 0;
-  settleTime();
 
-  const prize = pickOne(Object.keys(PRIZES).filter((name) => !won.includes(name)));
-  won[roundNumber] = prize;
-  const isLastRound = roundNumber === ROUNDS.length - 1;
-  if (isLastRound) savePlace(0, STARTING_MINUTES, []);
-  else savePlace(roundNumber + 1, minutes, won);
+  const number = pickNumber();
+  const minutesBefore = minutesLeft();
+  won[roundNumber] = number;
+  savePlace();
 
   await wait(1100);
   if (!stillHere()) return;
@@ -262,21 +291,44 @@ async function win() {
   await wait(1200);
   if (!stillHere()) return;
   page.stage.classList.add('is-winning');
-  shoutMessage(PRIZES[prize].text);
-  announce(PRIZES[prize].text);
-  await givePrize(prize, roundNumber, {
-    x: innerWidth / 2,
-    y: view.top + 360 * view.scale,
-    size: 170 * view.scale,
-  });
+  const news = plan.wins.replace('{n}', number);
+  shoutMessage(news);
+  announce(news);
+  await countOut(number, roundNumber, { place: toScreen, scale: view.scale });
   if (!stillHere()) return;
-  if (isLastRound) {
-    await wait(500);
-    if (stillHere()) showEnding(minutes);
-    return;
-  }
+  rollMinutes(minutesBefore, minutesLeft());
+  announce(`Hold time: ${formatMinutes(minutesLeft())}.`);
   page.stage.classList.add('is-beaten');
-  showBigButton('Next round');
+  showBigButton(won.length === ROUNDS.length ? 'Get my code!' : 'Next round');
+}
+
+/** Turns a spot in the game into a spot on the screen. */
+const toScreen = (x, y) => ({ x: view.left + x * view.scale, y: view.top + y * view.scale });
+
+/** The code got hit. That is all it takes. */
+async function smashCode() {
+  const { world } = round;
+  const code = won;
+  round.phase = 'won';
+  hideHint();
+  won = [];
+  savePlace(); // the next visit starts a new call
+
+  // Hold on that first crack for a moment...
+  page.stage.classList.add('is-cracking');
+  shoutMessage('CRRRRACK!');
+  navigator.vibrate?.([60, 40, 60, 40, 60]);
+  await wait(850);
+  if (round.world !== world) return;
+
+  // ...and up it all goes
+  page.stage.classList.remove('is-cracking');
+  page.stage.classList.add('is-exploding');
+  showMessage('');
+  navigator.vibrate?.([250]);
+  const gang = [...page.cardArea.querySelectorAll('.character')].map((element) => element.innerHTML);
+  await explode(code, gang, { place: toScreen, scale: view.scale });
+  if (round.world === world) showEnding();
 }
 
 function showBigButton(text) {
@@ -288,29 +340,21 @@ function showBigButton(text) {
 function goToRound(number) {
   roundNumber = number;
   fails = 0;
-  savePlace(roundNumber, minutes, won);
   startRound();
   byId('grab').focus({ preventScroll: true, focusVisible: false });
 }
 
 function startOver() {
-  minutes = STARTING_MINUTES;
   won = [];
+  savePlace();
   goToRound(0);
 }
 
-/** Skipping costs you the prize, but you still get to the human. */
+/** You still get a number, so nobody is stuck without the whole code. */
 function skipRound() {
-  minutes += round.minutesOff;
-  won[roundNumber] = null;
-  if (roundNumber < ROUNDS.length - 1) {
-    goToRound(roundNumber + 1);
-    return;
-  }
-  round.phase = 'won';
-  page.stage.classList.remove('is-dropped', 'can-skip');
-  savePlace(0, STARTING_MINUTES, []);
-  showEnding(minutes);
+  won[roundNumber] = pickNumber();
+  savePlace();
+  goToRound(roundNumber + 1);
 }
 
 /* ---------- drawing, about 60 times a second ---------- */
@@ -333,8 +377,21 @@ function draw(now) {
 
 function tick() {
   const { world } = round;
+  const wasStuck = world.stuckAt > 0;
+  const wasSwinging = world.isSwinging;
+  if (page.stage.classList.contains('is-cracking')) return; // everything freezes
   world.step().forEach(knockDown);
+  if (wasSwinging && !world.isSwinging) knots = Math.min(4, knots + 1);
+  if (world.stuckAt && !wasStuck) {
+    shoutMessage(STUCK);
+    announce(STUCK);
+    navigator.vibrate?.([20, 60, 20, 60, 20]);
+  }
   if (round.phase === 'won') return;
+  if (round.plan.isFinale && world.isSwinging && world.phone.isSolid && world.characters.some(({ body }) => body.speed > 1.5)) {
+    smashCode();
+    return;
+  }
   // Even a character that wobbles off late counts.
   if (!world.left().length) {
     page.stage.classList.remove('is-dropped', 'can-skip');
@@ -346,17 +403,18 @@ function tick() {
 
 function drawCharacters() {
   const { scale, left, top } = view;
-  const size = CHARACTER_SIZE * scale;
   for (const character of round.world.characters) {
     const { element, body, isGone } = character;
+    const width = character.width * scale;
+    const height = character.height * scale;
     if (isGone) {
       element.remove();
       continue;
     }
     const { x, y } = body.position;
-    element.style.width = `${size}px`;
-    element.style.height = `${size}px`;
-    element.style.transform = `translate(${left + x * scale - size / 2}px,${top + y * scale - size / 2}px) rotate(${body.angle}rad)`;
+    element.style.width = `${width}px`;
+    element.style.height = `${height}px`;
+    element.style.transform = `translate(${left + x * scale - width / 2}px,${top + y * scale - height / 2}px) rotate(${body.angle}rad)`;
     const far = Math.hypot(shown.x - x, shown.y - y) || 1;
     const isScared = body.speed > 1.2 || (round.world.isSwinging && far < 130);
     element.classList.toggle('is-worried', isScared);
@@ -368,7 +426,16 @@ function drawCharacters() {
 
 function drawThePhone(now) {
   const { world, heldAt, phase } = round;
-  if (world.isSwinging) Object.assign(shown, world.phone.position);
+  const { caught } = world;
+  const look = { knots, caught };
+
+  if (world.stuckAt) {
+    // Tug, tug, tug
+    const tug = Math.max(0, Math.sin(now / 55)) * 7;
+    const { x, y } = world.phone.position;
+    const far = Math.hypot(caught.x - x, caught.y - y) || 1;
+    Object.assign(shown, { x: x + ((caught.x - x) / far) * tug, y: y + ((caught.y - y) / far) * tug });
+  } else if (world.isSwinging) Object.assign(shown, world.phone.position);
   else if (heldAt) Object.assign(shown, heldAt);
   else if (phase === 'aiming' && now > round.hintFrom) Object.assign(shown, hintSpot(now));
   else {
@@ -376,7 +443,19 @@ function drawThePhone(now) {
     shown.x += (REST.x - shown.x) * 0.2;
     shown.y += (REST.y + Math.sin(now / 320) * 2 - shown.y) * 0.2;
   }
-  drawPhone(shown.x, shown.y);
+
+  if (untangleAt) {
+    const left = 1 - (now - untangleAt) / UNTANGLE_TIME;
+    if (left > 0) {
+      look.knots = Math.ceil(knots * left);
+      look.spin = left * left * 360 * (knots + 1);
+    } else {
+      untangleAt = 0;
+      knots = 0;
+      look.knots = 0;
+    }
+  }
+  drawPhone(shown.x, shown.y, look);
 }
 
 /* ---------- the hint: a hand shows you how to pull back ---------- */
@@ -409,17 +488,17 @@ function hideHint() {
 function loadPlace() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    const isGood = ROUNDS[saved.roundNumber] && saved.minutes > 0 && saved.won.every((name) => !name || PRIZES[name]);
-    if (isGood) return saved;
+    const isGood = saved.length <= ROUNDS.length && saved.every((number) => number >= 1 && number <= 9);
+    if (isGood) return { roundNumber: saved.length, won: saved };
   } catch {
     // Nothing saved, or saving is blocked. Start fresh.
   }
-  return { roundNumber: 0, minutes: STARTING_MINUTES, won: [] };
+  return { roundNumber: 0, won: [] };
 }
 
-function savePlace(number, time, prizes) {
+function savePlace() {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ roundNumber: number, minutes: time, won: prizes }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify(won));
   } catch {
     // Private browsing can block saving. The game still works without it.
   }
@@ -450,7 +529,7 @@ listenForPulls({
 });
 byId('big-button').addEventListener('click', () => {
   if (round.phase === 'won') goToRound(roundNumber + 1);
-  else tryAgain();
+  else startRound();
 });
 byId('skip').addEventListener('click', skipRound);
 page.playAgain.addEventListener('click', startOver);

@@ -1,4 +1,4 @@
-/* The shelves, the swinging phone, the prizes and the buttons. */
+/* The shelves, the swinging phone, the passcode and the buttons. */
 #card-area,
 #cord-layer {
   position: absolute;
@@ -90,6 +90,16 @@
   touch-action: none;
   cursor: grab;
 }
+/* Playing by keyboard? The phone turns yellow when it is yours to move. cord.js keeps track. */
+#grab:focus-visible {
+  outline: none;
+}
+#handset path {
+  transition: fill 0.15s;
+}
+.is-using-keys:has(#grab:focus) #handset path {
+  fill: var(--yellow);
+}
 #grab:active {
   cursor: grabbing;
 }
@@ -111,15 +121,15 @@
   pointer-events: none;
 }
 #round-name,
-#tries {
+#lives {
   line-height: 1;
 }
-#tries svg {
+#lives svg {
   width: 26px;
   height: 14px;
   margin-left: 4px;
 }
-#tries .is-used {
+#lives .is-used {
   opacity: 0.22;
 }
 
@@ -141,7 +151,7 @@
   background: var(--yellow);
   font-size: 24px;
 }
-/* After two lost tries at a round, Skip goes beside Try again */
+/* After losing a round twice, Skip goes beside Try again */
 .is-dropped.can-skip #big-button {
   left: calc(50% - min(48vw, 215px));
   width: min(56vw, 250px);
@@ -169,8 +179,8 @@
   display: none;
 }
 
-/* Prizes you have won. Characters fall behind this. */
-#prizes {
+/* The passcode. Characters fall behind it. */
+#code {
   position: absolute;
   z-index: 3;
   display: grid;
@@ -180,62 +190,201 @@
   border: 4px solid var(--ink);
   border-radius: 16px;
   background: #ff8a1f;
+  color: var(--ink);
+  transition: background 0.2s;
 }
-#prizes > div {
+#code > div {
   display: grid;
   place-items: center;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
+  padding-top: 0.14em; /* these letters sit a little high */
   border-radius: 11px;
   background: #c95f00;
-  color: #ffb870;
-  font-size: 26px;
+  line-height: 1;
 }
-#prizes > .has-prize {
+#code > .has-number {
   background: #fff3cf;
   animation: pop-up 0.35s cubic-bezier(0.2, 1.9, 0.45, 1) both;
 }
-#prizes > .has-prize {
-  position: relative;
-}
-#prizes svg {
+#code-label {
   position: absolute;
-  inset: 8%;
-  width: 84%;
-  height: 84%;
+  z-index: 3;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  padding: 5px 14px 3px;
+  border-radius: 10px 10px 0 0;
+  background: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* At the end the code leaves its boxes and sits on the shelf */
+.is-finale #code,
+.is-finale #code-label,
+.is-finale #info {
+  display: none;
+}
+#whole-code {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 2%;
+  padding: calc(9px * var(--scale));
+  border: 5px solid var(--ink);
+  border-radius: calc(20px * var(--scale));
+  background: #ff8a1f;
+  color: var(--ink);
+  font-size: calc(86px * var(--scale));
+  line-height: 1;
+  animation: throb 0.7s 3.7s ease-in-out infinite alternate;
+}
+#whole-code span {
+  display: grid;
+  place-items: center;
+  padding-top: 0.14em;
+  border-radius: calc(13px * var(--scale));
+  background: #fff3cf;
+  animation: slam 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both;
+}
+#whole-code span:nth-child(1) { animation-delay: 0.1s; }
+#whole-code span:nth-child(2) { animation-delay: 0.35s; }
+#whole-code span:nth-child(3) { animation-delay: 0.6s; }
+#whole-code span:nth-child(4) { animation-delay: 0.85s; }
+#whole-code span:nth-child(5) { animation-delay: 1.1s; }
+/* The insult */
+#whole-code b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  padding: 0.22em 0.4em 0.08em;
+  border: 5px solid #fff;
+  border-radius: 10px;
+  background: #d3203a;
+  color: #fff;
+  font-size: calc(48px * var(--scale));
+  opacity: 0;
+  transform: translate(-50%, -50%) rotate(-8deg);
+}
+.is-ganging-up #whole-code b {
+  opacity: 1;
+  animation: stamp 0.35s 0.55s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+}
+@keyframes slam {
+  from {
+    transform: scale(3.5);
+    opacity: 0;
+  }
+}
+@keyframes stamp {
+  from {
+    transform: translate(-50%, -50%) scale(4) rotate(20deg);
+    opacity: 0;
+  }
+}
+@keyframes throb {
+  to {
+    box-shadow: 0 0 0 calc(9px * var(--scale)) #d3203a;
+  }
+}
+/* The bad guys pop up one at a time, then hop around being pleased with themselves */
+.is-finale .character svg {
+  transform: scale(0);
+}
+.is-ganging-up .character svg {
+  transform: none;
+  animation:
+    pop-up 0.35s calc(var(--turn) * 0.07s) cubic-bezier(0.2, 1.8, 0.45, 1) both,
+    gloat 0.28s calc(0.5s + var(--turn) * 0.05s) ease-in-out infinite alternate;
+}
+/* Hit it, and the whole screen shakes before it blows */
+.is-cracking #card-area,
+.is-cracking #cord-layer {
+  animation: shake 0.09s linear infinite alternate;
+}
+.is-cracking #whole-code {
+  background: #fff;
+}
+.is-cracking #rays {
+  display: block;
+}
+@keyframes shake {
+  from {
+    transform: translate(-6px, 4px) rotate(-0.8deg);
+  }
+  to {
+    transform: translate(6px, -4px) rotate(0.8deg);
+  }
+}
+.is-exploding #stage-flash {
+  animation: flash 0.7s ease-out both;
+}
+#stage-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+}
+@keyframes flash {
+  from {
+    opacity: 1;
+  }
+}
+.is-exploding #card-area,
+.is-exploding #cord-layer {
+  display: none;
+}
+.is-exploding #rays {
+  display: block;
+}
+.flying-number {
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--yellow);
+  line-height: 1;
+  paint-order: stroke;
+  -webkit-text-stroke: 10px var(--ink);
+}
+/* The heap lands in front of the human */
+.is-over #effects {
+  z-index: 3;
 }
 
-/* A new prize, before it goes on the shelf */
+/* What jumps out, and the number counting them */
 #effects {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
 }
-#new-prize,
-.confetti {
+#big-number {
   position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  color: var(--yellow);
+  line-height: 1;
+  paint-order: stroke;
+  -webkit-text-stroke: 12px var(--ink);
 }
-#new-prize svg {
+.thing {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.thing svg {
   display: block;
   width: 100%;
   height: 100%;
-}
-.confetti {
-  left: 0;
-  top: 0;
-  width: 12px;
-  height: 9px;
-  border-radius: 3px;
 }
 .is-winning #cord-layer,
 .is-winning .shelf {
   opacity: 0;
   transition: opacity 0.25s;
 }
-
 /* Small phones, and the frame on the home page */
 @media (max-height: 700px) {
   #ending {
@@ -263,7 +412,13 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-gloating .character svg {
-    animation: none;
+  .is-gloating .character svg,
+  .is-ganging-up .character svg,
+  .is-cracking #card-area,
+  .is-cracking #cord-layer,
+  .is-exploding #stage-flash,
+  #whole-code,
+  #code > div {
+    animation: none !important;
   }
 }

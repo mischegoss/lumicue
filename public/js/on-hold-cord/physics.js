@@ -16,6 +16,11 @@ const LONGEST_CORD = 300;
 const SHORTEST_CORD = 60;
 const SWING_POWER = 0.085; // speed for each step you pull sideways
 const GRAVITY = 0.277;
+const STUCK_FOR = 60; // ticks
+const SNAG_CHANCE = 0.6; // rolled once a round. 0 means the cord never catches on a shelf.
+const WHIP_SPEED = 8; // how fast the phone whips around once the cord catches
+const SHORTEST_WHIP = 34; // with less loose cord than this, it slips off instead
+const JOLT = 4.5; // how hard the shelf shakes when the phone comes loose
 const LONGEST_WAIT = 300; // ticks before we stop waiting for things to settle
 
 /** Where the phone goes when it is pulled this far. The cord only stretches so much. */
@@ -35,23 +40,85 @@ export function createWorld(plan) {
   const shelves = plan.shelves.map(({ x, y, width }) =>
     Bodies.rectangle(x, y + 7, width, 14, { isStatic: true, friction: 0.5, collisionFilter: { category: 2 } }),
   );
-  const characters = plan.who.map(({ name, x, on, up = 0 }) => {
-    const y = plan.shelves[on].y - CHARACTER_SIZE * (up + 0.5);
-    const body = Bodies.rectangle(x, y, CHARACTER_SIZE * 0.92, CHARACTER_SIZE, {
+  const characters = plan.who.map(({ name, x, on, up = 0, raise = 0, width = CHARACTER_SIZE, height = CHARACTER_SIZE }) => {
+    const y = plan.shelves[on].y - CHARACTER_SIZE * up - raise - height / 2;
+    const body = Bodies.rectangle(x, y, width * 0.92, height, {
       friction: 0.12,
       restitution: 0.12,
       density: 0.001,
       chamfer: { radius: 6 },
     });
-    return { name, body, isDown: false, isGone: false };
+    return { name, width, height, body, isDown: false, isGone: false };
   });
   Composite.add(engine.world, [wall(-50), wall(450), ...shelves, ...characters.map((c) => c.body)]);
 
-  // The phone swings in front of the shelves and walls. It only bumps into characters.
+  // The phone swings in front of the shelves and walls. It only bumps into characters, but its cord can catch.
   const phone = Bodies.circle(REST.x, REST.y, 21, { density: 0.02, frictionAir: 0.002, friction: 0.1, restitution: 0.2 });
   let cord = null;
-  const world = { characters, phone, isSwinging: false, ticks: 0, calmTicks: 0, turns: 0 };
+  const world = { characters, phone, isSwinging: false, ticks: 0, calmTicks: 0, turns: 0, stuckAt: 0, caught: null, canSnag: !plan.isFinale && Math.random() < SNAG_CHANCE };
   let direction = 0;
+  let stuckOn = null;
+  let sides = []; // which side of the cord each shelf end was on, a tick ago
+
+  const shelfEnds = plan.shelves.flatMap((shelf) =>
+    [-1, 1].map((side) => ({ shelf, x: shelf.x + (side * shelf.width) / 2, y: shelf.y + 7 })),
+  );
+  const sideOfCord = ({ x, y }) =>
+    Math.sign((phone.position.x - HOOK.x) * (y - HOOK.y) - (phone.position.y - HOOK.y) * (x - HOOK.x));
+
+  /** Did the cord just sweep into the end of a shelf? Then it catches there, and the phone whips around it. */
+  const catchOnShelf = () => {
+    const before = sides;
+    sides = shelfEnds.map(sideOfCord);
+    if (!world.canSnag || !phone.isSolid || !before.length) return;
+    const cordLength = Math.hypot(phone.position.x - HOOK.x, phone.position.y - HOOK.y);
+    const hit = shelfEnds.findIndex((end, i) => {
+      const loose = cordLength - Math.hypot(end.x - HOOK.x, end.y - HOOK.y);
+      return before[i] && sides[i] && before[i] !== sides[i] && loose > SHORTEST_WHIP;
+    });
+    if (hit < 0) return;
+    const { shelf, x, y } = shelfEnds[hit];
+    world.canSnag = false;
+    stuckOn = shelf;
+    world.caught = { x, y, inward: Math.sign(shelf.x - x), turned: 0, spin: -before[hit], loose: Math.hypot(phone.position.x - x, phone.position.y - y) };
+    world.caught.angle = Math.atan2(phone.position.y - y, phone.position.x - x);
+    Composite.remove(engine.world, cord);
+    cord = Constraint.create({ pointA: { x, y }, bodyB: phone, length: world.caught.loose, stiffness: 1 });
+    Composite.add(engine.world, cord);
+  };
+
+  /** Winds the phone around the shelf once or so. When it hangs down again, it is properly stuck. */
+  const whipAround = () => {
+    const { caught } = world;
+    const angle = Math.atan2(phone.position.y - caught.y, phone.position.x - caught.x);
+    let step = angle - caught.angle;
+    if (step > Math.PI) step -= Math.PI * 2;
+    if (step < -Math.PI) step += Math.PI * 2;
+    caught.angle = angle;
+    caught.turned += step * caught.spin;
+    cord.length = caught.loose * (1 - Math.min(0.3, Math.max(0, caught.turned) * 0.045));
+    Body.setVelocity(phone, {
+      x: -Math.sin(angle) * caught.spin * WHIP_SPEED,
+      y: Math.cos(angle) * caught.spin * WHIP_SPEED,
+    });
+    const isHanging = caught.turned > 5 && Math.sin(angle) > 0.9;
+    if (isHanging || world.ticks > LONGEST_WAIT - 110) {
+      world.stuckAt = world.ticks;
+      Composite.remove(engine.world, phone);
+      Composite.remove(engine.world, cord);
+    }
+  };
+
+  /** The cord pulls free, and gives whoever is on that shelf a good jolt. */
+  const yankLoose = () => {
+    const pull = Math.sign(HOOK.x - phone.position.x) || 1;
+    for (const { body } of world.left()) {
+      const isOnIt = Math.abs(body.position.x - stuckOn.x) < stuckOn.width / 2 + 20 && body.position.y < stuckOn.y;
+      const isClose = stuckOn.y - body.position.y < CHARACTER_SIZE * 2;
+      if (isOnIt && isClose) Body.setVelocity(body, { x: pull * JOLT, y: -JOLT });
+    }
+    world.reelIn();
+  };
 
   const bodiesLeft = () => world.left().map((c) => c.body);
   const setSolid = (isSolid) => {
@@ -68,22 +135,30 @@ export function createWorld(plan) {
     direction = -Math.sign(across);
     Body.setPosition(phone, from);
     Body.setVelocity(phone, { x: (direction * speed * down) / length, y: (speed * Math.abs(across)) / length });
+    world.wasStuck = false;
     cord = Constraint.create({ pointA: HOOK, bodyB: phone, length, stiffness: 1 });
     setSolid(false);
     Composite.add(engine.world, [phone, cord]);
-    Object.assign(world, { isSwinging: true, ticks: 0, calmTicks: 0, turns: 0 });
+    Object.assign(world, { isSwinging: true, ticks: 0, calmTicks: 0, turns: 0, stuckAt: 0 });
+    sides = [];
+    world.caught = null;
   };
 
   world.reelIn = () => {
-    Composite.remove(engine.world, phone);
-    Composite.remove(engine.world, cord);
+    if (!world.stuckAt) {
+      Composite.remove(engine.world, phone);
+      Composite.remove(engine.world, cord);
+    }
     world.isSwinging = false;
+    world.wasStuck = world.stuckAt > 0;
+    world.caught = null;
+    world.stuckAt = 0;
   };
 
   /** Moves everything one tick. Returns the characters that were just knocked down. */
   world.step = () => {
     // Letting go on top of somebody should not blast them away, so wait for a gap.
-    if (world.isSwinging && !phone.isSolid && !Query.collides(phone, bodiesLeft()).length) setSolid(true);
+    if (world.isSwinging && !world.stuckAt && !phone.isSolid && !Query.collides(phone, bodiesLeft()).length) setSolid(true);
     Engine.update(engine, STEP);
     world.ticks += 1;
 
@@ -96,12 +171,16 @@ export function createWorld(plan) {
     }
 
     // Out and back is one swing. Then the cord springs home.
-    if (world.isSwinging) {
-      if (phone.velocity.x * direction < -0.4) {
+    if (world.stuckAt) {
+      if (world.ticks - world.stuckAt > STUCK_FOR) yankLoose();
+    } else if (world.isSwinging) {
+      if (world.caught) whipAround();
+      else catchOnShelf();
+      if (!world.caught && phone.velocity.x * direction < -0.4) {
         direction = -direction;
         world.turns += 1;
       }
-      if (world.turns >= 2 || world.ticks > LONGEST_WAIT - 60) world.reelIn();
+      if (!world.caught && (world.turns >= 2 || world.ticks > LONGEST_WAIT - 60)) world.reelIn();
     }
     const isMoving = (body) => body.speed > 0.35 || body.angularSpeed > 0.02;
     const isBusy = world.isSwinging || bodiesLeft().some(isMoving);
