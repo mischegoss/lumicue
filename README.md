@@ -13,7 +13,7 @@ public/
 
   css/home/               Home page styles: base, frog, sections, sample-cards, form
   css/on-hold/            Game styles: stage, faces, ending
-  css/on-hold-cord/       Game styles: the shelves, the cord, the prizes and the buttons
+  css/on-hold-cord/       Game styles: the shelves, the cord, the passcode and the buttons
 
   js/home/
     main.js               Starts everything on the home page
@@ -31,8 +31,8 @@ public/
     main.js               Runs a game, start to finish. Read this one first.
     rounds.js             The five rounds: who is on the shelves and what they yell
     hold-lines.js         Tips after a miss, and the ending
-    prizes.js             What you can win
-    prize-shelf.js        How a prize pops up and lands on the shelf
+    passcode.js           Winning a number, and the last gag
+    things.js             What jumps out when you win: ducks, cats, toast
     ending.js             The real human
     physics.js, cord.js   How the phone swings
 
@@ -52,7 +52,9 @@ firestore.rules           Who can write to the database, and what
 
 **Change the words.** Each round's lines are in `js/on-hold-cord/rounds.js`. Tips and the ending are in `js/on-hold-cord/hold-lines.js`.
 
-**Add a prize.** Add one to `js/on-hold-cord/prizes.js`. Keep at least five.
+**Add something that jumps out.** Add one to `js/on-hold-cord/things.js`. Keep at least five.
+
+**Change how often the phone gets stuck.** Edit `SNAG_CHANCE` in `js/on-hold-cord/physics.js`. 0 means never.
 
 **Change how the hold time works.** Edit `STARTING_MINUTES`, `MINUTES_OFF` and `MINUTES_FOR_A_MISS` at the top of `js/on-hold-cord/main.js`.
 

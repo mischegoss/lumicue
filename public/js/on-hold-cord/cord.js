@@ -41,6 +41,16 @@ export function listenForPulls({ canPull, getScale, onPull, onLetGo }) {
   let drag = null;
   let keys = null; // the pull, when it is set by arrow keys
 
+  const setUsingKeys = (isUsing) => byId('stage').classList.toggle('is-using-keys', isUsing);
+  addEventListener('keydown', (event) => {
+    if (event.key === 'Tab' || event.key.startsWith('Arrow')) setUsingKeys(true);
+  });
+  // Tab can move into the game from the page around it, where we never hear the key itself
+  addEventListener('keyup', (event) => {
+    if (event.key === 'Tab') setUsingKeys(true);
+  });
+  addEventListener('pointerdown', () => setUsingKeys(false), true);
+
   grab.addEventListener('pointerdown', (event) => {
     if (!canPull() || drag) return;
     event.preventDefault();

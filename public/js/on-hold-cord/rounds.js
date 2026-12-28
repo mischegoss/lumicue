@@ -1,5 +1,5 @@
 /*
- * The five rounds of a call. Clear the shelves to win a prize and move up.
+ * The five rounds of a call. Clear the shelves to win a number for your passcode.
  *
  *   title    read aloud by screen readers
  *   says     the first words on the screen

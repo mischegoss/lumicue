@@ -5,9 +5,10 @@
  *   1. Characters sit on shelves, being unhelpful.                rounds.js
  *   2. The player pulls the phone back on its cord and lets go.   cord.js
  *   3. It swings out and back, and knocks down who it hits.       physics.js
- *   4. Everybody down? You win a prize for your shelf.            prizes.js, prize-shelf.js
+ *   4. Everybody down? You win a number for your passcode.        passcode.js
+ *      If it is an 8, then 8 ducks jump out, or 8 of something.   things.js
  *      Out of tries? You've been disconnected. Try again right away.
- * After round five, a real human picks up.                        ending.js
+ * With all five numbers, a real human picks up.                   ending.js
  */
 import { CHARACTERS } from '../on-hold/art/characters/index.js';
 import { pickOne, replayClass } from '../on-hold/helpers.js';
@@ -24,13 +25,13 @@ import { page } from '../on-hold/page.js';
 import { shareResult } from '../on-hold/share.js';
 import { drawPhone, listenForPulls } from './cord.js';
 import { hideEnding, isShowingEnding, showEnding } from './ending.js';
-import { LOST, MISSES, ONE_LEFT } from './hold-lines.js';
+import { LOST, MISSES, ONE_LEFT, STUCK } from './hold-lines.js';
+import { checkCode, countOut, describe, drawCode, pickNumber } from './passcode.js';
 import { CHARACTER_SIZE, createWorld, HOOK, pullTo, REST, STEP } from './physics.js';
-import { drawPrizes, givePrize } from './prize-shelf.js';
-import { PRIZES } from './prizes.js';
 import { ROUNDS, TRIES } from './rounds.js';
+import { THINGS } from './things.js';
 
-const SAVE_KEY = 'lumicue.on-hold.five-rounds';
+const SAVE_KEY = 'lumicue.on-hold.passcode';
 const STARTING_MINUTES = 180; // one clock for the whole round. It always stays above zero.
 const MINUTES_OFF = [0, 5, 12, 20, 30, 40]; // for knocking down 1, 2, 3, 4 or 5 in one swing
 const MINUTES_FOR_A_MISS = 10;
@@ -39,7 +40,7 @@ const GAME_WIDTH = 400;
 const GAME_HEIGHT = 750; // from the top of the picture to the bottom of the screen
 const ROOM_FOR_WORDS = 50; // kept clear above that, so messages never touch the wall phone
 const WALL_PHONE_TOP = 124;
-const PRIZE_SHELF = { y: 580, width: 376, height: 76 };
+const CODE_BOXES = { y: 580, width: 376, height: 76 };
 const FAILS_BEFORE_SKIP = 2;
 const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does. 
 
@@ -48,7 +49,7 @@ const wait = (time) => new Promise((done) => setTimeout(done, time));
 const view = { scale: 1, left: 0, top: 0 };
 const shown = { ...REST }; // where the phone is drawn right now
 const round = {}; // everything about the round being played. startRound fills it in.
-let { roundNumber, minutes, won } = loadPlace(); // which round, the hold time, and the prizes so far
+let { roundNumber, minutes, won } = loadPlace(); // which round, the hold time, and the passcode so far
 let fails = 0;
 
 /* ---------- starting ---------- */
@@ -57,7 +58,7 @@ function startRound() {
   const plan = ROUNDS[roundNumber];
   hideEnding();
   hideHint();
-  page.stage.classList.remove('is-dropped', 'is-beaten', 'is-winning', 'can-skip', 'is-gloating');
+  page.stage.classList.remove('is-dropped', 'is-beaten', 'is-winning', 'is-finishing', 'can-skip', 'is-gloating');
   page.cardArea.textContent = '';
   page.effects.textContent = '';
 
@@ -74,7 +75,7 @@ function startRound() {
 
   plan.shelves.forEach(addShelf);
   round.world.characters.forEach(addCharacter);
-  drawPrizes(won, ROUNDS.length);
+  drawCode(won, ROUNDS.length);
   updateLayout();
   showTries();
   byId('round-name').textContent = `Round ${roundNumber + 1} of ${ROUNDS.length}`;
@@ -125,12 +126,14 @@ function updateLayout() {
     // Two lines of about 23 letters, with a little extra for the tilt
     fontSize: `${Math.min(36, messageHeight / 2.95, messageWidth / 13.6)}px`,
   });
-  Object.assign(page.prizes.style, {
-    top: `${view.top + PRIZE_SHELF.y * view.scale}px`,
-    left: `${(width - PRIZE_SHELF.width * view.scale) / 2}px`,
-    width: `${PRIZE_SHELF.width * view.scale}px`,
-    height: `${PRIZE_SHELF.height * view.scale}px`,
+  Object.assign(page.code.style, {
+    top: `${view.top + CODE_BOXES.y * view.scale}px`,
+    left: `${(width - CODE_BOXES.width * view.scale) / 2}px`,
+    width: `${CODE_BOXES.width * view.scale}px`,
+    height: `${CODE_BOXES.height * view.scale}px`,
+    fontSize: `${44 * view.scale}px`,
   });
+  byId('code-label').style.top = `${view.top + CODE_BOXES.y * view.scale + 3}px`;
   page.timeChange.style.top = `${view.top + 330 * view.scale}px`;
   byId('cord-layer').setAttribute(
     'viewBox',
@@ -200,7 +203,8 @@ function afterSwing() {
   round.hintFrom = performance.now() + (gotNobody ? 2500 : 6000);
   if (gotNobody) {
     replayClass(page.stage, 'is-gloating');
-    showMessage(whatWentWrong());
+    // If it got stuck, that message is already up
+    if (!round.world.wasStuck) showMessage(whatWentWrong());
   }
   announce(
     `${gotNobody ? whatWentWrong() : ''} ${left} still up. ${round.tries} ${round.tries === 1 ? 'try' : 'tries'} left. Hold time: ${formatMinutes(minutes)}.`,
@@ -250,8 +254,8 @@ async function win() {
   fails = 0;
   settleTime();
 
-  const prize = pickOne(Object.keys(PRIZES).filter((name) => !won.includes(name)));
-  won[roundNumber] = prize;
+  const number = pickNumber(won);
+  won[roundNumber] = number;
   const isLastRound = roundNumber === ROUNDS.length - 1;
   if (isLastRound) savePlace(0, STARTING_MINUTES, []);
   else savePlace(roundNumber + 1, minutes, won);
@@ -259,24 +263,35 @@ async function win() {
   await wait(1100);
   if (!stillHere()) return;
   shoutMessage(plan.beaten);
-  await wait(1200);
+  await wait(1000);
   if (!stillHere()) return;
   page.stage.classList.add('is-winning');
-  shoutMessage(PRIZES[prize].text);
-  announce(PRIZES[prize].text);
-  await givePrize(prize, roundNumber, {
-    x: innerWidth / 2,
-    y: view.top + 360 * view.scale,
-    size: 170 * view.scale,
+  shoutMessage(describe(number));
+  announce(`${describe(number)} Your next number is ${number.digit}.`);
+  await countOut(number, roundNumber, {
+    place: (x, y) => ({ x: view.left + x * view.scale, y: view.top + y * view.scale }),
+    scale: view.scale,
   });
   if (!stillHere()) return;
   if (isLastRound) {
-    await wait(500);
-    if (stillHere()) showEnding(minutes);
+    finishCall();
     return;
   }
   page.stage.classList.add('is-beaten');
   showBigButton('Next round');
+}
+
+async function finishCall() {
+  const { world } = round;
+  page.stage.classList.remove('is-dropped', 'can-skip', 'is-winning');
+  page.stage.classList.add('is-finishing');
+  drawCode(won, ROUNDS.length);
+  await checkCode((text) => {
+    if (round.world !== world) return;
+    shoutMessage(text);
+    announce(text);
+  });
+  if (round.world === world) showEnding(minutes);
 }
 
 function showBigButton(text) {
@@ -299,18 +314,17 @@ function startOver() {
   goToRound(0);
 }
 
-/** Skipping costs you the prize, but you still get to the human. */
+/** You still get a number, so nobody is stuck without the whole code. */
 function skipRound() {
   minutes += round.minutesOff;
-  won[roundNumber] = null;
+  won[roundNumber] = pickNumber(won);
   if (roundNumber < ROUNDS.length - 1) {
     goToRound(roundNumber + 1);
     return;
   }
   round.phase = 'won';
-  page.stage.classList.remove('is-dropped', 'can-skip');
   savePlace(0, STARTING_MINUTES, []);
-  showEnding(minutes);
+  finishCall();
 }
 
 /* ---------- drawing, about 60 times a second ---------- */
@@ -333,7 +347,13 @@ function draw(now) {
 
 function tick() {
   const { world } = round;
+  const wasStuck = world.stuckAt > 0;
   world.step().forEach(knockDown);
+  if (world.stuckAt && !wasStuck) {
+    shoutMessage(STUCK);
+    announce(STUCK);
+    navigator.vibrate?.([20, 60, 20, 60, 20]);
+  }
   if (round.phase === 'won') return;
   // Even a character that wobbles off late counts.
   if (!world.left().length) {
@@ -368,7 +388,13 @@ function drawCharacters() {
 
 function drawThePhone(now) {
   const { world, heldAt, phase } = round;
-  if (world.isSwinging) Object.assign(shown, world.phone.position);
+  if (world.stuckAt) {
+    // Tug, tug, tug
+    const tug = Math.max(0, Math.sin(now / 55)) * 7;
+    const { x, y } = world.phone.position;
+    const far = Math.hypot(HOOK.x - x, HOOK.y - y);
+    Object.assign(shown, { x: x + ((HOOK.x - x) / far) * tug, y: y + ((HOOK.y - y) / far) * tug });
+  } else if (world.isSwinging) Object.assign(shown, world.phone.position);
   else if (heldAt) Object.assign(shown, heldAt);
   else if (phase === 'aiming' && now > round.hintFrom) Object.assign(shown, hintSpot(now));
   else {
@@ -409,7 +435,7 @@ function hideHint() {
 function loadPlace() {
   try {
     const saved = JSON.parse(localStorage.getItem(SAVE_KEY));
-    const isGood = ROUNDS[saved.roundNumber] && saved.minutes > 0 && saved.won.every((name) => !name || PRIZES[name]);
+    const isGood = ROUNDS[saved.roundNumber] && saved.minutes > 0 && saved.won.length === saved.roundNumber && saved.won.every(({ digit, thing }) => digit && THINGS[thing]);
     if (isGood) return saved;
   } catch {
     // Nothing saved, or saving is blocked. Start fresh.
@@ -417,9 +443,9 @@ function loadPlace() {
   return { roundNumber: 0, minutes: STARTING_MINUTES, won: [] };
 }
 
-function savePlace(number, time, prizes) {
+function savePlace(number, time, code) {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ roundNumber: number, minutes: time, won: prizes }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ roundNumber: number, minutes: time, won: code }));
   } catch {
     // Private browsing can block saving. The game still works without it.
   }

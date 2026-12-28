@@ -8,7 +8,7 @@ export const page = {
   message: byId('message'),
   timeChange: byId('time-change'),
   cardArea: byId('card-area'),
-  prizes: byId('prizes'),
+  code: byId('code'), // the five passcode boxes
   hintHand: byId('hint-hand'),
   effects: byId('effects'),
   ending: byId('ending'),

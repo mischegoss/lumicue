@@ -34,6 +34,8 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
     const row = { round: i + 1 };
     for (const [name, choose] of Object.entries(players)) {
       const wins = [0, 0, 0, 0];
+      let swings = 0;
+      let snags = 0;
       const stuck = {};
       for (let g = 0; g < GAMES; g++) {
         const world = createWorld(plan);
@@ -45,12 +47,15 @@ const eitherSide = () => (Math.random() < 0.5 ? -1 : 1);
           used += 1;
           do world.step();
           while (!world.isSettled());
+          swings += 1;
+          if (world.wasStuck) snags += 1;
         }
         if (!world.left().length) wins[used] += 1;
         else world.left().forEach((c) => (stuck[c.name] = (stuck[c.name] || 0) + 1));
       }
       const percent = (n) => `${Math.round((n / GAMES) * 100)}%`;
       row[`${name}: wins`] = percent(wins[1] + wins[2] + wins[3]);
+      if (name === 'beginner') row['beginner: stuck'] = `${Math.round((snags / swings) * 100)}%`;
       if (name === 'practiced') row['still standing'] = JSON.stringify(stuck);
     }
     return row;

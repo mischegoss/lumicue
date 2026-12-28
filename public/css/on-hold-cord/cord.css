@@ -1,4 +1,4 @@
-/* The shelves, the swinging phone, the prizes and the buttons. */
+/* The shelves, the swinging phone, the passcode and the buttons. */
 #card-area,
 #cord-layer {
   position: absolute;
@@ -90,6 +90,16 @@
   touch-action: none;
   cursor: grab;
 }
+/* Playing by keyboard? The phone turns yellow when it is yours to move. cord.js keeps track. */
+#grab:focus-visible {
+  outline: none;
+}
+#handset path {
+  transition: fill 0.15s;
+}
+.is-using-keys:has(#grab:focus) #handset path {
+  fill: var(--yellow);
+}
 #grab:active {
   cursor: grabbing;
 }
@@ -169,8 +179,8 @@
   display: none;
 }
 
-/* Prizes you have won. Characters fall behind this. */
-#prizes {
+/* The passcode. Characters fall behind it. */
+#code {
   position: absolute;
   z-index: 3;
   display: grid;
@@ -180,60 +190,100 @@
   border: 4px solid var(--ink);
   border-radius: 16px;
   background: #ff8a1f;
+  color: var(--ink);
+  transition: background 0.2s;
 }
-#prizes > div {
+#code > div {
   display: grid;
   place-items: center;
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
+  padding-top: 0.14em; /* these letters sit a little high */
   border-radius: 11px;
   background: #c95f00;
-  color: #ffb870;
-  font-size: 26px;
+  line-height: 1;
 }
-#prizes > .has-prize {
+#code > .has-number {
   background: #fff3cf;
   animation: pop-up 0.35s cubic-bezier(0.2, 1.9, 0.45, 1) both;
 }
-#prizes > .has-prize {
-  position: relative;
+#code.is-wrong {
+  background: #d3203a;
+  animation: no-no 0.4s;
 }
-#prizes svg {
+#code.is-right {
+  background: #2fc56f;
+}
+#code.is-checking > div {
+  animation: think 0.6s ease-in-out infinite alternate;
+}
+#code.is-checking > div:nth-child(even) {
+  animation-delay: 0.3s;
+}
+@keyframes no-no {
+  25%,
+  75% {
+    transform: translateX(-9px);
+  }
+  50% {
+    transform: translateX(9px);
+  }
+}
+@keyframes think {
+  to {
+    transform: translateY(-5px);
+  }
+}
+#code-label {
   position: absolute;
-  inset: 8%;
-  width: 84%;
-  height: 84%;
+  z-index: 3;
+  left: 50%;
+  transform: translate(-50%, -100%);
+  padding: 5px 14px 3px;
+  border-radius: 10px 10px 0 0;
+  background: var(--ink);
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.is-over #code-label {
+  display: none;
 }
 
-/* A new prize, before it goes on the shelf */
+/* What jumps out, and the number counting them */
 #effects {
   position: absolute;
   inset: 0;
-  z-index: 6;
+  z-index: 2;
   overflow: hidden;
   pointer-events: none;
 }
-#new-prize,
-.confetti {
+#big-number {
   position: absolute;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+  color: var(--yellow);
+  line-height: 1;
+  paint-order: stroke;
+  -webkit-text-stroke: 12px var(--ink);
 }
-#new-prize svg {
+.thing {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.thing svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-.confetti {
-  left: 0;
-  top: 0;
-  width: 12px;
-  height: 9px;
-  border-radius: 3px;
-}
 .is-winning #cord-layer,
-.is-winning .shelf {
+.is-winning .shelf,
+.is-finishing #cord-layer,
+.is-finishing #card-area {
   opacity: 0;
   transition: opacity 0.25s;
+}
+.is-finishing #info {
+  display: none;
 }
 
 /* Small phones, and the frame on the home page */
@@ -263,7 +313,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-gloating .character svg {
-    animation: none;
+  .is-gloating .character svg,
+  #code,
+  #code > div {
+    animation: none !important;
   }
 }

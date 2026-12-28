@@ -1,4 +1,4 @@
-/* The happy ending: a real human picks up, right behind your prizes. */
+/* The happy ending: a real human picks up, right behind your passcode. */
 import { drawHuman } from '../on-hold/art/human.js';
 import { HUMANS } from '../on-hold/content/humans.js';
 import { pickOne } from '../on-hold/helpers.js';
@@ -24,10 +24,10 @@ export function hideEnding() {
   page.shareNote.textContent = '';
 }
 
-/** Stands the human behind the prize shelf, as big as the space under the buttons allows. */
+/** Stands the human behind the passcode, as big as the space under the buttons allows. */
 function addHuman(human) {
-  const shelfTop = page.prizes.offsetTop;
-  const room = shelfTop - page.moreGames.getBoundingClientRect().bottom - 4;
+  const codeTop = page.code.offsetTop;
+  const room = codeTop - page.moreGames.getBoundingClientRect().bottom - 4;
   const size = Math.min(330, innerWidth * 0.8, Math.max(100, room));
   const element = document.createElement('div');
   element.id = 'human';
@@ -36,7 +36,7 @@ function addHuman(human) {
     width: `${size}px`,
     height: `${size}px`,
     marginLeft: `${-size / 2}px`,
-    top: `${shelfTop - size + 6}px`,
+    top: `${codeTop - size + 6}px`,
   });
   page.stage.append(element);
 }
