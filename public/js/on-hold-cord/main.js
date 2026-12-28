@@ -36,7 +36,9 @@ const MINUTES_FOR_A_MISS = 10;
 const INTERRUPT_EVERY = 6500; // milliseconds
 const CLOSE_ENOUGH = 34; // a cord within this much of the right length was not the problem
 const GAME_WIDTH = 400;
-const GAME_HEIGHT = 760;
+const GAME_HEIGHT = 760; // from the top of the picture to the bottom of the screen
+const ROOM_FOR_WORDS = 50; // kept clear above that, so messages never touch the wall phone
+const WALL_PHONE_TOP = 124;
 const FAILS_BEFORE_SKIP = 2;
 const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does. On the first call, copying it works.
 
@@ -110,7 +112,7 @@ function addCharacter(character, i) {
 function updateLayout() {
   const width = innerWidth;
   const height = innerHeight;
-  view.scale = Math.min(width / GAME_WIDTH, height / GAME_HEIGHT);
+  view.scale = Math.min(width / GAME_WIDTH, height / (GAME_HEIGHT + ROOM_FOR_WORDS));
   view.left = (width - GAME_WIDTH * view.scale) / 2;
   view.top = height - GAME_HEIGHT * view.scale;
   const slotY = view.top + SLOT_Y * view.scale;
@@ -128,16 +130,27 @@ function updateLayout() {
     outputY: slotY + 66,
     outputHeight: height - slotY - 66,
   });
-  const messageTop = Math.min(66, height * 0.085);
+  // The message gets the space between the clock and the wall phone, and its letters are sized to fit.
+  const clock = byId('clock');
+  const messageTop = clock.offsetTop + clock.offsetHeight + 6;
+  const wallPhoneTop = view.top + WALL_PHONE_TOP * view.scale;
+  const messageHeight = Math.min(110, wallPhoneTop - messageTop - 6);
+  const messageWidth = Math.min(width - 24, 520);
   page.stage.style.setProperty('--card-width', `${cardWidth}px`);
   page.stage.style.setProperty('--card-height', `${cardWidth * 1.2}px`);
-  page.message.style.top = `${messageTop}px`;
-  page.message.style.height = `${Math.min(66, view.top + 126 * view.scale - messageTop)}px`;
+  Object.assign(page.message.style, {
+    top: `${messageTop}px`,
+    height: `${messageHeight}px`,
+    left: `${(width - messageWidth) / 2}px`,
+    right: `${(width - messageWidth) / 2}px`,
+    // Two lines of about 23 letters, with a little extra for the tilt
+    fontSize: `${Math.min(36, messageHeight / 2.95, messageWidth / 13.6)}px`,
+  });
   page.output.style.top = `${layout.outputY}px`;
   page.shredder.style.top = `${slotY}px`;
   page.timeChange.style.top = `${view.top + 330 * view.scale}px`;
-  byId('call-stars').style.top = `${messageTop + 74 * view.scale}px`;
-  byId('redial').style.top = `${messageTop + 142 * view.scale}px`;
+  byId('call-stars').style.top = `${messageTop + messageHeight + 4}px`;
+  byId('redial').style.top = `${messageTop + messageHeight + 68}px`;
 
   byId('cord-layer').setAttribute(
     'viewBox',

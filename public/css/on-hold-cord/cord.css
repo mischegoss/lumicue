@@ -65,6 +65,22 @@
   stroke-width: 4;
 }
 
+/* A gentler tilt than the cards had, so long lines stay clear of the wall phone */
+#message {
+  line-height: 1.1;
+}
+#message.shouted {
+  animation-name: shout-gently;
+}
+@keyframes shout-gently {
+  from {
+    transform: scale(0.2) rotate(6deg);
+  }
+  to {
+    transform: rotate(-2.5deg);
+  }
+}
+
 /* A big, forgiving spot to grab */
 #grab {
   position: absolute;
@@ -121,18 +137,29 @@
   background: var(--yellow);
   font-size: 27px;
 }
-/* After a lost call, it sits under the shredder, out of the way */
+/* After a lost call, the buttons sit under the shredder. Skip goes beside Redial. */
 .is-dropped #redial {
   top: auto !important;
-  bottom: 58px;
-  min-height: 56px;
+  bottom: 12px;
+  min-height: 54px;
+  font-size: 24px;
+}
+.is-dropped.can-skip #redial {
+  left: calc(50% - min(48vw, 215px));
+  width: min(56vw, 250px);
+  transform: none;
 }
 #skip {
-  bottom: 6px;
-  min-height: 46px;
-  padding: 6px 20px 2px;
+  left: auto;
+  right: calc(50% - min(48vw, 215px));
+  bottom: 12px;
+  transform: none;
+  width: min(37vw, 168px);
+  min-height: 54px;
+  padding: 6px 8px 2px;
   background: #fff;
-  font-size: 19px;
+  font-size: 18px;
+  line-height: 1.05;
 }
 .is-dropped #redial,
 .is-beaten #redial,
@@ -195,19 +222,6 @@
   #clock {
     top: 4px;
     font-size: 21px;
-  }
-  #message {
-    font-size: 21px;
-  }
-  .is-dropped #redial {
-    bottom: 46px;
-    min-height: 46px;
-    font-size: 23px;
-  }
-  #skip {
-    bottom: 2px;
-    min-height: 40px;
-    font-size: 17px;
   }
 }
 
