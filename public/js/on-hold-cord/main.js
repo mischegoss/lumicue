@@ -41,6 +41,7 @@ const DANCE_EVERY = [5000, 8000];
 const DANCE_TIME = 2800;
 const MOVE_CHANCE = 0.6; // how often a dancer lands somewhere new
 const HOP_TIME = 480;
+const CRY_TIME = 3000; // in the big finish, how long each one gets to be the big crier
 const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does in the big finish
 
 const byId = (id) => document.getElementById(id);
@@ -73,6 +74,8 @@ function startRound() {
     teaseAt: performance.now() + 500, // when somebody next sticks a tongue out
     danceAt: performance.now() + 4300, // when somebody next gets big and dances
     dancer: null,
+    crier: null,
+    cryAt: Infinity, // when the next big cry starts. The finish sets it.
   });
 
   // Let the phone dangle and spin until the cord is straight again, as everybody used to do
@@ -133,12 +136,13 @@ async function showOff() {
   await wait(1500);
   if (round.world !== world) return;
   page.stage.classList.add('is-ganging-up');
+  round.cryAt = performance.now() + 700;
   showMessage(plan.says);
   announce(plan.says);
   await wait(500);
   if (round.world !== world) return;
   round.phase = 'aiming';
-  round.hintFrom = performance.now() + 1500;
+  round.hintFrom = performance.now() + 8000; // they know how by now
 }
 
 function updateLayout() {
@@ -259,6 +263,14 @@ function dance(now) {
   hideHint();
 }
 
+/** The big finish: they take turns getting big and bawling on top of your code. Only the middle ones, so they fit. */
+function cry(now) {
+  if (round.phase === 'won' || now < round.cryAt) return;
+  const middle = round.world.characters.filter(({ name, perch }) => name !== 'code' && Math.abs(perch.x - HOOK.x) < 100);
+  round.crier = pickOne(middle.filter((character) => character !== round.crier));
+  round.cryAt = now + CRY_TIME;
+}
+
 function hopSomewhereNew(dancer, now) {
   for (const { character, fromX, fromY } of round.world.changePerch(dancer)) character.hop = { fromX, fromY, startedAt: now };
   round.hint = helpfulPull();
@@ -322,7 +334,7 @@ async function win() {
   await countOut(number, roundNumber, { oddball: plan.oddball, place: toScreen, scale: view.scale });
   if (!stillHere()) return;
   page.stage.classList.add('is-beaten');
-  showBigButton(won.length === ROUNDS.length ? 'Get my code!' : 'Next round');
+  showBigButton(won.length === ROUNDS.length ? 'Unlock code' : 'Next round');
 }
 
 /** Turns a spot in the game into a spot on the screen. */
@@ -387,6 +399,7 @@ function draw(now) {
   if (isShowingEnding()) return;
   tease(now);
   dance(now);
+  cry(now);
   drawCharacters(now);
   drawThePhone(now);
 }
@@ -432,6 +445,7 @@ function drawCharacters(now) {
     const isSad = Boolean(round.plan.isFinale);
     const isScared = !isSad && (body.speed > 1.2 || (round.world.isSwinging && far < 130));
     element.classList.toggle('is-sad', isSad);
+    element.classList.toggle('is-bawling', character === round.crier);
     element.classList.toggle('is-worried', isScared);
     const isLaughing = !isScared && now < character.laughUntil;
     const isDancing = character === round.dancer;

@@ -122,6 +122,20 @@
   }
 }
 
+/* They take turns having a really big cry */
+.character.is-bawling {
+  z-index: 2;
+}
+.is-bawling svg {
+  scale: 2.3;
+}
+.is-bawling .bobbing {
+  animation-duration: 0.28s;
+}
+.is-bawling .tear {
+  animation-duration: 0.6s;
+}
+
 /* Once in a while, one of them gets big and dances, then goes back to its perch, or a new one */
 .character svg {
   transform-origin: 50% 100%;
