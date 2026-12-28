@@ -11,13 +11,14 @@ public/
   index.html              The home page
   on-hold.html            The On Hold? Shred It! game (also shown inside the home page)
 
-  css/home/               Home page styles: base, frog, sections, form
+  css/home/               Home page styles: base, frog, sections, sample-cards, form
   css/on-hold/            Game styles: stage, card, shredder, ending
 
   js/home/
     main.js               Starts everything on the home page
     signup-form.js        The "Let us know" form
     save-signup.js        Sends the form to Firestore
+    sample-cards.js       The three cards beside "What is LumiCue?" on big screens
     frog/                 The frog game
       settings.js           Speeds, truck names, messages
       frog-game.js          The rules

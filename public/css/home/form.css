@@ -71,3 +71,22 @@ textarea {
   position: absolute;
   left: -9999px;
 }
+
+/* Bigger screens: the heading on the left, the form on the right */
+@media (min-width: 1000px) {
+  .signup .wrap {
+    max-width: none;
+  }
+  #signup-questions {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 72px;
+  }
+  #signup-questions form {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  #signup-questions p {
+    font-size: 1.1em;
+  }
+}
