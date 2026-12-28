@@ -54,7 +54,7 @@ export const ROUNDS = [
   },
   {
     title: 'The security question',
-    says: '“Security ???: Name an obscure fact you’ll never remember”',
+    says: '“Name an obscure fact you’ll never remember to unlock code!”',
     oddball: 'cat',
     shelves: [{ x: 200, y: 470, width: 212 }, RIGHT, LEFT],
     who: [
