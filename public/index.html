@@ -3,235 +3,315 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>LumiCue: dumb little games for people who take care of everyone</title>
-<meta name="description" content="Remember when you only worried about getting a frog across the highway? Now you take care of everyone. Take a minute. Play something dumb and relax.">
-<meta property="og:title" content="LumiCue: play something dumb and relax">
-<meta property="og:description" content="Dumb little games for people who take care of everyone. One minute. One finger. No ads.">
-<meta property="og:image" content="https://mylumicue.com/images/share.png">
+<title>LumiCue: the caregiving app that lets you goof off</title>
+<meta name="description" content="Remember when you only worried about getting a frog across the highway? Now you take care of everyone. LumiCue is an app full of dumb little games about caregiving. Coming soon.">
+<meta property="og:title" content="LumiCue: the caregiving app that lets you goof off">
+<meta property="og:description" content="Remember when you only worried about getting a frog across the highway? Now you take care of everyone. Take a minute.">
+<meta property="og:image" content="https://mylumicue.com/images/share-frog.png">
 <meta property="og:url" content="https://mylumicue.com/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#3B1ED4">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%233B1ED4'/%3E%3Cpath d='M32 8C29 16 25 20 23 26 21 24 19 25 19 28 16 31 14 37 14 43 14 52 21 57 32 57 43 57 50 52 50 43 50 37 48 31 45 28 44 24 41 21 38 19 37 15 35 12 33 10 32.5 12 32.5 14 32 8Z' fill='%23fff'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#7869C4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23352879'/%3E%3Cpath d='M32 8C29 16 25 20 23 26 21 24 19 25 19 28 16 31 14 37 14 43 14 52 21 57 32 57 43 57 50 52 50 43 50 37 48 31 45 28 44 24 41 21 38 19 37 15 35 12 33 10 32.5 12 32.5 14 32 8Z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
-@font-face{font-family:Goof;font-weight:800;font-display:swap;src:url(fonts/grandstander-800.woff2) format("woff2")}
 @font-face{font-family:Pixel;font-display:swap;src:url(fonts/press-start-2p.woff2) format("woff2")}
-/* The homemade web of about 1999, with modern manners: big type, nothing flashes, everything works with one finger. */
-:root{--purple:#3B1ED4;--ink:#1D1147;--yellow:#FFE14D;--pink:#FF7FB6;--green:#7BE3A0;--gray:#D6D2E6;--link:#2A12C9}
+@font-face{font-family:Term;font-display:swap;src:url(fonts/vt323.woff2) format("woff2")}
+/* One home-computer screen: indigo, lilac, white. Green belongs to the frog and nothing else. */
+:root{--in:#352879;--deep:#251B5C;--li:#7869C4;--pale:#C3BBFF;--wh:#F4F2FF;--fr:#A8E85A}
 *{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;color:var(--ink);font:18px/1.55 Verdana,Geneva,"DejaVu Sans",sans-serif;background:var(--purple) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' shape-rendering='crispEdges'%3E%3Cg fill='%23fff'%3E%3Cpath d='M20 30h3v3h-3zM140 18h2v2h-2zM96 74h3v3h-3zM160 120h3v3h-3zM54 150h2v2h-2z'/%3E%3C/g%3E%3Cpath d='M58 52h3v9h-3zM55 55h9v3h-9z' fill='%23FFE14D'/%3E%3Cpath d='M122 146h3v9h-3zM119 149h9v3h-9z' fill='%23FF7FB6'/%3E%3C/svg%3E")}
-h1,h2,h3{font-family:Goof,"Comic Sans MS",cursive;font-weight:800;line-height:1.1;margin:0;text-wrap:balance}
-p{margin:0 0 .9em;text-wrap:pretty}
-a{color:var(--link);text-underline-offset:3px}
-img{max-width:100%;height:auto;display:block}
-:focus-visible{outline:4px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 4px #fff}
-.wrap{width:min(100% - 24px,900px);margin:0 auto}
-.btn{display:inline-block;font:800 24px/1.1 Goof,"Comic Sans MS",cursive;color:var(--ink);background:var(--yellow);border:5px outset #FFF2A6;padding:15px 24px 10px;text-decoration:none;text-align:center;cursor:pointer}
-.btn:hover{background:#FFEB85}.btn:active{border-style:inset}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--li)}
+body{margin:0;padding:clamp(10px,3vw,36px);background:var(--li);color:var(--wh);font:25px/1.3 Term,"Courier New",monospace}
+.screen{background:var(--in);max-width:1180px;margin:0 auto;padding:0 clamp(16px,4.5vw,60px)}
+h1,h2,h3{font-family:Pixel,monospace;font-weight:400;margin:0;text-wrap:balance}
+h1{font-size:clamp(19px,5.3vw,29px);line-height:1.55}
+h2{font-size:clamp(18px,4.8vw,27px);line-height:1.5}
+h3{font-size:16px;line-height:1.5}
+h2+p{margin-top:16px}
+p{margin:0 0 .8em;text-wrap:pretty;max-width:36em}
+a{color:var(--wh);text-underline-offset:4px}
+:focus-visible{outline:4px solid #fff;outline-offset:4px}
+section{padding:clamp(44px,7vw,76px) 0;border-top:4px solid var(--li)}
+.btn{display:inline-block;font:17px/1.4 Pixel,monospace;background:var(--wh);color:var(--in);border:0;padding:17px 20px 14px;text-decoration:none;cursor:pointer;border-radius:0}
+.btn:hover{background:var(--pale)}
+.pale{color:var(--pale)}
 
-header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding:16px 0 12px}
-.logo{display:flex;align-items:center;gap:8px;color:#fff;text-decoration:none;font:800 32px/1 Goof,"Comic Sans MS",cursive}
-.logo svg{width:36px;height:44px}.logo span{padding-top:8px}
-nav a{color:#fff;display:inline-block;padding:10px 0;margin-right:18px}nav a:last-child{margin-right:0}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 24px;padding:18px 0 14px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:19px/1 Pixel,monospace}.logo svg{width:24px;height:32px}
+nav a{display:inline-block;padding:9px 0;margin-right:20px}nav a:last-child{margin:0}
+.boot{color:var(--pale);padding:16px 0 0;margin:0;border-top:4px solid var(--li);max-width:none}
+.cur{display:inline-block;width:.55em;height:.85em;background:var(--pale);vertical-align:-.08em;animation:cur 1s steps(1) 6}
+@keyframes cur{50%{opacity:0}}
 
-.box{background:#fff;border:6px ridge #B9B1E3;margin:0 0 22px}
-.box>h2{background:var(--bar,var(--yellow));padding:13px 18px 7px;font-size:clamp(25px,6vw,32px);border-bottom:3px solid var(--ink)}
-.in{padding:20px 18px}
-@media(min-width:700px){.in{padding:26px 28px}.box>h2{padding-inline:28px}}
+.hero{border:0;padding:22px 0 54px;display:grid;gap:30px}
+.hero .now{font:clamp(17px,4.6vw,23px)/1.55 Pixel,monospace;margin:1.1em 0 .9em}
+.hero .so{font-size:29px;line-height:1.2}
+.hero .what{color:var(--pale)}
+@media(min-width:960px){.hero{grid-template-columns:1fr 442px;gap:48px;align-items:start;padding-top:30px}}
 
-.hero .in{display:grid;gap:22px}
-.hero h1{font-size:clamp(29px,7.6vw,40px)}
-.hero .now{font:800 clamp(23px,6vw,29px)/1.15 Goof,"Comic Sans MS",cursive;color:#C4146A;margin:.65em 0 .5em}
-.hero .so{font-size:20px;margin-bottom:1.1em}
-@media(min-width:800px){.hero .in{grid-template-columns:1.06fr 1fr;align-items:center;gap:30px}}
-.frog{margin:0}
-.road{display:block;width:100%;padding:0;border:5px inset #B9B1E3;background:#3B3A4A;cursor:pointer;touch-action:manipulation}
-canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
-.frog figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:16px;line-height:1.35;padding-top:8px;min-height:58px}
-#stop{flex:none;font:14px/1.2 Verdana,Geneva,sans-serif;color:var(--ink);background:var(--gray);border:3px outset #fff;padding:9px 10px;min-height:44px;cursor:pointer}
+/* the frog game */
+.cab{background:var(--deep);padding:12px;width:100%;max-width:442px;justify-self:center}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;font-size:24px;line-height:1.05;padding:0 2px 8px}
+.hud b{font-weight:400;color:var(--pale)}
+#pause{font:22px/1 Term,monospace;background:none;color:var(--wh);border:3px solid var(--li);padding:8px 11px;min-width:88px;cursor:pointer;flex:none}
+.view{position:relative}
+#c{display:block;width:100%;height:auto;image-rendering:pixelated;cursor:pointer;touch-action:manipulation;background:#000}
+#cover{position:absolute;inset:0;display:grid;place-content:center;padding:14px}
+#cover div{background:var(--in);border:4px solid var(--wh);padding:18px 16px;display:grid;justify-items:center;text-align:center;gap:13px}
+#cover p{margin:0;font-size:25px;line-height:1.15}#cover h3{font-size:clamp(18px,5.4vw,23px)}
+#cover[hidden]{display:none}
+#says{margin:10px 2px 8px;min-height:2.3em;line-height:1.15;font-size:25px}
+.pad{display:grid;grid-template-columns:1fr 1.5fr 1fr;grid-template-areas:"l u r" "l d r";gap:7px}
+.pad button{background:var(--li);color:#fff;border:0;min-height:52px;font:20px/1 Pixel,monospace;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pad button:active{background:var(--wh);color:var(--in)}
+.pad svg{width:22px;height:22px;display:block;margin:auto;fill:currentColor}
+.list{list-style:none;padding:0;margin:12px 2px 0;display:grid;gap:1px;line-height:1.15}
+.list li{display:flex;gap:.5em;color:var(--pale)}
+.list li.on{color:var(--wh)}.list li.off span{text-decoration:line-through}
+.list li:before{content:"[ ]"}.list li.on:before{content:"[>]"}.list li.off:before{content:"[X]"}
 
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--ink);border:6px ridge #B9B1E3;margin:0 0 22px;padding:0;list-style:none;text-align:center;font:800 21px/1.1 Goof,"Comic Sans MS",cursive}
-.facts li{padding:17px 8px 11px;background:var(--green)}.facts li:nth-child(2){background:var(--pink)}.facts li:nth-child(3){background:var(--yellow)}.facts li:nth-child(4){background:#8FD8FF}
-@media(min-width:700px){.facts{grid-template-columns:repeat(4,1fr)}}
+.two{display:grid;gap:26px}
+@media(min-width:860px){.two{grid-template-columns:1fr 1fr;gap:56px}}
+.lead{font-size:29px;line-height:1.22}
+.know{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:18px 48px}
+@media(min-width:860px){.know{grid-template-columns:1fr 1fr}}
+.know li{display:grid;grid-template-columns:30px 1fr;gap:14px;line-height:1.22}
+.know li:before{content:"";width:28px;height:20px;margin-top:5px;background:var(--fr);clip-path:polygon(12% 0,34% 0,34% 22%,66% 22%,66% 0,88% 0,88% 22%,100% 22%,100% 78%,88% 78%,88% 100%,70% 100%,70% 84%,30% 84%,30% 100%,12% 100%,12% 78%,0 78%,0 22%,12% 22%)}
 
-.game{display:grid;gap:20px}
-.game h3{font-size:30px;margin-bottom:.35em}
-.tag{display:inline-block;background:#C4146A;color:#fff;font-size:15px;line-height:1;padding:7px 10px;margin-bottom:12px}
-.shot{border:5px outset #B9B1E3;display:block}
-@media(min-width:700px){.game{grid-template-columns:250px 1fr;gap:30px;align-items:center}}
-.aside{background:#FFF7C7;border:3px dashed var(--ink);padding:14px 16px;margin:20px 0 0}
-.dig{margin:26px 0 0;border:14px solid;border-image:repeating-linear-gradient(135deg,var(--ink) 0 12px,var(--yellow) 12px 24px) 14;padding:18px;display:flex;gap:18px;align-items:center;background:#fff}
-.dig svg{flex:none;width:86px;height:86px}.dig p{margin:.3em 0 0}.dig h3{font-size:24px}
-@media(max-width:480px){.dig{flex-direction:column;text-align:center}}
+.menu{list-style:none;padding:0;margin:26px 0 0;border:4px solid var(--li)}
+.menu li{display:grid;gap:4px 24px;padding:18px 18px 14px;border-bottom:2px solid var(--li);line-height:1.22}
+.menu li:last-child{border:0}
+.menu .st{color:var(--pale)}
+.menu .st a{color:var(--in);background:var(--wh);text-decoration:none;padding:9px 14px 8px;display:inline-block;margin-top:4px}
+@media(min-width:760px){.menu li{grid-template-columns:270px 1fr 130px;align-items:baseline}.menu .st{text-align:right}.menu .st a{margin:0}}
 
-form{display:grid;gap:16px;max-width:620px}
-label{display:block;font-weight:700;margin-bottom:5px}
-label small{font-weight:400;font-size:16px}
-input,select,textarea{width:100%;font:18px/1.4 Verdana,Geneva,sans-serif;color:var(--ink);background:#fff;border:3px inset #8E86B5;border-radius:0;padding:11px;min-height:50px}
-[aria-invalid=true]{border-color:#C4146A;background:#FFF0F6}
+form{display:grid;gap:34px;margin-top:26px}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+legend,.q{font:clamp(16px,4.3vw,20px)/1.5 Pixel,monospace;padding:0;margin:0 0 6px;display:block}
+.hint{color:var(--pale);margin:0 0 12px}
+.picks{display:flex;flex-wrap:wrap;gap:9px}
+.picks label{position:relative;cursor:pointer}
+.picks input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.picks span{display:block;border:3px solid var(--li);padding:9px 13px 8px;line-height:1.1}
+.picks span:before{content:"[ ] ";white-space:pre;color:var(--pale)}
+.picks input:checked+span{background:var(--wh);color:var(--in);border-color:var(--wh)}.picks input:checked+span:before{content:"[X] ";color:var(--in)}
+.picks input:focus-visible+span{outline:4px solid #fff;outline-offset:3px}
+.fields{display:grid;gap:18px}@media(min-width:760px){.fields{grid-template-columns:1fr 1fr 1fr}}
+.fields label,.more{display:block;margin-bottom:5px}.more{margin-top:14px}
+.fields input,select,textarea{width:100%;font:25px/1.25 Term,monospace;color:var(--in);background:var(--wh);border:0;border-radius:0;padding:11px 12px;min-height:54px}
+[aria-invalid=true]{outline:4px dashed #fff;outline-offset:3px}
 .hp{position:absolute;left:-9999px}
-.small{font-size:16px;margin:0}
-#err{color:#A80F57;font-weight:700;margin:0}#err:empty{display:none}
-#thanks{outline:0}#thanks h3{font-size:28px;margin-bottom:.4em}
+#err{margin:0 0 14px}#err:not(:empty){border:3px solid #fff;padding:10px 14px}
+#thanks{outline:0}
 [hidden]{display:none!important}
 
-.about{display:grid;gap:18px}
-.about img{border:5px outset #B9B1E3;width:170px;height:170px}
-@media(min-width:600px){.about{grid-template-columns:170px 1fr;gap:26px}}
-
-footer{color:#fff;text-align:center;padding:6px 0 40px}
-footer a{color:#fff}
-.counter{display:inline-block;margin:4px 0 16px}
-.counter b{display:inline-flex;gap:2px;margin-top:8px;background:#8E86B5;border:4px inset #B9B1E3;padding:3px}
-.counter i{font:20px/1 Pixel,monospace;color:#8CFFB0;background:#0E0A1F;padding:8px 5px 6px}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.about{display:grid;gap:22px;align-items:start}
+.about img{display:block;width:170px;height:170px;filter:grayscale(1) contrast(1.1);mix-blend-mode:luminosity}
+.pic{background:var(--li);width:170px;border:4px solid var(--li);isolation:isolate}
+@media(min-width:640px){.about{grid-template-columns:178px 1fr;gap:34px}}
+footer{border-top:4px solid var(--li);padding:26px 0 30px;color:var(--pale);display:flex;flex-wrap:wrap;gap:4px 34px;justify-content:space-between}
+footer p{margin:0}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cur{animation:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
+<div class="screen">
   <header>
-    <a class="logo" href="#top" aria-label="LumiCue home">
-      <svg viewBox="12 6 40 53" aria-hidden="true"><path d="M32 8C29 16 25 20 23 26C21 24 19 25 19 28C16 31 14 37 14 43C14 52 21 57 32 57C43 57 50 52 50 43C50 37 48 31 45 28C44 24 41 21 38 19C37 15 35 12 33 10C32.5 12 32.5 14 32 8Z" fill="#fff"/><g stroke="#3B1ED4" stroke-width="1.6" stroke-linecap="round" fill="#3B1ED4"><circle cx="32" cy="44" r="3.2"/><path d="M32 35.5V38M32 50v2.5M23.5 44H26M38 44h2.5M26 38l1.8 1.8M36.2 48.2L38 50M26 50l1.8-1.8M36.2 39.8L38 38"/></g></svg>
-      <span>LumiCue</span>
-    </a>
-    <nav aria-label="Page"><a href="#games">Games</a><a href="#guestbook">Guestbook</a><a href="#about">About</a></nav>
+    <a class="logo" href="#top" aria-label="LumiCue home"><svg viewBox="12 6 40 53" aria-hidden="true"><path d="M32 8C29 16 25 20 23 26C21 24 19 25 19 28C16 31 14 37 14 43C14 52 21 57 32 57C43 57 50 52 50 43C50 37 48 31 45 28C44 24 41 21 38 19C37 15 35 12 33 10C32.5 12 32.5 14 32 8Z" fill="#fff"/><g stroke="#352879" stroke-width="1.6" stroke-linecap="round" fill="#352879"><circle cx="32" cy="44" r="3.2"/><path d="M32 35.5V38M32 50v2.5M23.5 44H26M38 44h2.5M26 38l1.8 1.8M36.2 48.2L38 50M26 50l1.8-1.8M36.2 39.8L38 38"/></g></svg>LumiCue</a>
+    <nav aria-label="Page"><a href="#app">The app</a><a href="#games">Games</a><a href="#signup">Get it first</a></nav>
   </header>
 
   <main id="top">
-    <section class="box hero">
-      <div class="in">
-        <div>
-          <h1>Remember when you only worried about getting a frog safely across the busy highway?</h1>
-          <p class="now">Now you take care of everyone.</p>
-          <p class="so">So take a minute. Play something dumb and relax.</p>
-          <a class="btn" href="on-hold.html">Play the preview</a>
+    <p class="boot">64 THINGS ON YOUR LIST. 0 MINUTES FREE.<br>READY. <span class="cur"></span></p>
+    <div class="hero">
+      <div>
+        <h1>Remember when you only worried about getting a frog safely across the busy highway?</h1>
+        <p class="now">Now you take care of everyone.</p>
+        <p class="so">So take a minute. Play something dumb and relax.</p>
+        <p class="what">LumiCue is a new app for caregivers, full of tiny games about the things that make you want to scream into a dish towel. It’s coming soon. <a href="#play">The frog is ready now.</a></p>
+        <a class="btn" href="#signup">Get the app first</a>
+      </div>
+
+      <div class="cab" id="play">
+        <div class="hud"><span><b>CROSS IT OFF</b><br><span id="score">0 of 5 done</span></span><button id="pause" type="button" hidden>Pause</button></div>
+        <div class="view">
+          <canvas id="c" width="216" height="216" tabindex="0" role="application" aria-label="Cross It Off. Get the frog across the road to finish five errands. Use the arrow keys or the buttons below."></canvas>
+          <div id="cover"><div><h3 id="ch">Cross It Off</h3><p id="cp">Five errands. One frog.<br>Get him across.</p><button class="btn" id="start" type="button">Start</button></div></div>
         </div>
-        <figure class="frog">
-          <button class="road" id="road" aria-label="Help the frog hop across the highway"><canvas id="c" width="320" height="224"></canvas></button>
-          <figcaption><span id="says" role="status">He’s still waiting. Tap to hop.</span><button id="stop" type="button">Stop traffic</button></figcaption>
-        </figure>
+        <p id="says" role="status">Tap where he should hop, or use the buttons.</p>
+        <div class="pad">
+          <button type="button" data-d="l" style="grid-area:l" aria-label="Left"><svg viewBox="0 0 11 11"><path d="M7 0h2v11H7V9H5V7H3V4h2V2h2z"/></svg></button>
+          <button type="button" data-d="u" style="grid-area:u" aria-label="Hop forward"><svg viewBox="0 0 11 11"><path d="M0 7h2V5h2V3h3v2h2v2h2v2H0z"/></svg></button>
+          <button type="button" data-d="r" style="grid-area:r" aria-label="Right"><svg viewBox="0 0 11 11"><path d="M4 0H2v11h2V9h2V7h2V4H6V2H4z"/></svg></button>
+          <button type="button" data-d="d" style="grid-area:d" aria-label="Back"><svg viewBox="0 0 11 11"><path d="M0 4h2v2h2v2h3V6h2V4h2V2H0z"/></svg></button>
+        </div>
+        <ul class="list" id="list" aria-label="Today’s errands"></ul>
+      </div>
+    </div>
+
+    <section id="app">
+      <div class="two">
+        <h2>Most caregiving apps give you more to do. This one doesn’t.</h2>
+        <div>
+          <p class="lead">No reminders. No tracking. No tips. LumiCue is for the four minutes you’re stuck on hold, in the clinic parking lot, or hiding in the bathroom.</p>
+          <p class="pale">Every game takes about a minute and one finger. There are no ads, and you can drop it the second somebody yells your name.</p>
+        </div>
       </div>
     </section>
 
-    <ul class="facts"><li>One minute</li><li>One finger</li><li>No ads</li><li>No advice</li></ul>
+    <section id="you">
+      <h2>You may be the frog if…</h2>
+      <ul class="know">
+        <li>You can hum the insurance company’s hold music.</li>
+        <li>The pharmacy knows your voice. The pharmacy does not know where the refill is.</li>
+        <li>You’ve filled out the same form three times for the same office.</li>
+        <li>Someone who hasn’t visited since spring has some ideas.</li>
+        <li>You have nine patient portals and one password you’re sure about.</li>
+        <li>You were told to “make time for yourself,” by someone who then left.</li>
+      </ul>
+    </section>
 
-    <section class="box" id="games" style="--bar:#FF7FB6">
-      <h2>Pick your nonsense</h2>
-      <div class="in">
-        <div class="game">
-          <a href="on-hold.html" aria-hidden="true" tabindex="-1"><img class="shot" src="images/on-hold.png" width="500" height="744" alt=""></a>
+    <section id="games">
+      <h2>What’s in the app</h2>
+      <p>Each game takes on one thing that drives caregivers up the wall. Two are ready to try.</p>
+      <ul class="menu">
+        <li><h3>Cross It Off</h3><span>Everyone needs something, and it’s all across the road.</span><span class="st"><a href="#play">Play it</a></span></li>
+        <li><h3>On Hold? Shred It!</h3><span>Feed the pharmacy, the phone menu and the fax machine to a shredder until a real human picks up.</span><span class="st"><a href="on-hold.html">Play it</a></span></li>
+        <li><h3>Feed the Goat</h3><span>Your relatives have advice. The goat is hungry.</span><span class="st">In the works</span></li>
+        <li><h3>One Login</h3><span>Squash nine portals together until there’s only one.</span><span class="st">In the works</span></li>
+        <li><h3>Fit It In</h3><span>Pack a week of appointments so tightly that a nap falls out.</span><span class="st">In the works</span></li>
+        <li><h3>Too Many Buttons</h3><span>It’s the TV remote. Pop off everything but the three that matter.</span><span class="st">In the works</span></li>
+        <li><h3>3 A.M.</h3><span>You’re up anyway. Turn off a whole town, one window at a time.</span><span class="st">In the works</span></li>
+      </ul>
+    </section>
+
+    <section id="signup">
+      <div id="ask">
+        <h2>What’s driving you up the wall?</h2>
+        <p>Tell us, and we’ll try to turn it into a game. You’ll also be first to hear when the app is ready.</p>
+        <form id="form" novalidate>
+          <fieldset>
+            <legend>Your biggest frustrations</legend>
+            <p class="hint">Pick as many as you like. We won’t judge the number.</p>
+            <div class="picks" id="fr"></div>
+            <label class="more" for="fmore">What else? Go ahead, vent.</label>
+            <textarea id="fmore" rows="3" maxlength="320" placeholder="The clinic faxed me a form to stop faxing me."></textarea>
+          </fieldset>
+          <fieldset>
+            <legend>Games you’d want to play</legend>
+            <div class="picks" id="gm"></div>
+            <label class="more" for="gmore">Got a better idea?</label>
+            <textarea id="gmore" rows="3" maxlength="320" placeholder="A game where I throw the fax machine."></textarea>
+          </fieldset>
           <div>
-            <span class="tag">Preview</span>
-            <h3>On Hold? Shred It!</h3>
-            <p>The pharmacy says 20 minutes. The robot says you’re caller one million. Feed them all to the shredder.</p>
-            <p>You never know what will come out, or what it will do to your hold time. Somewhere in there is a real human named Linda.</p>
-            <a class="btn" href="on-hold.html">Start shredding</a>
-          </div>
-        </div>
-        <p class="aside">If you ever waited 20 minutes for a Commodore 64 game to load, you already trained for hold music.</p>
-        <div class="dig">
-          <svg viewBox="0 0 86 86" aria-hidden="true"><path d="M43 4L82 43L43 82L4 43Z" fill="#FFE14D" stroke="#1D1147" stroke-width="5" stroke-linejoin="round"/><g fill="#2FA85A" stroke="#1D1147" stroke-width="3"><ellipse cx="43" cy="51" rx="17" ry="12"/><circle cx="34" cy="38" r="7"/><circle cx="52" cy="38" r="7"/></g><path d="M25 34q18-17 36 0z" fill="#FF8A1F" stroke="#1D1147" stroke-width="3" stroke-linejoin="round"/><circle cx="34" cy="39" r="2.6" fill="#1D1147"/><circle cx="52" cy="39" r="2.6" fill="#1D1147"/><path d="M35 53q8 6 16 0" fill="none" stroke="#1D1147" stroke-width="3" stroke-linecap="round"/></svg>
-          <div><h3>Under construction</h3><p>More dumb games are on the way. The frog is supervising.</p></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="box" id="guestbook" style="--bar:#7BE3A0">
-      <h2>Sign the guestbook</h2>
-      <div class="in">
-        <div id="ask">
-          <p>Remember these? Sign ours and we’ll email you when there’s something new to play.</p>
-          <form id="form" novalidate>
-            <div><label for="name">Your name</label><input id="name" name="name" autocomplete="name" maxlength="100" required></div>
-            <div><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" maxlength="200" required></div>
-            <div><label for="role">What brings you here?</label>
-              <select id="role" name="role" required>
+            <p class="q">Where should we send the good news?</p>
+            <div class="fields">
+              <div><label for="name">Your name</label><input id="name" autocomplete="name" maxlength="100" required></div>
+              <div><label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="200" required></div>
+              <div><label for="role">Who are you taking care of?</label><select id="role" required>
                 <option value="" disabled selected>Choose one</option>
-                <option value="family">I take care of family</option>
-                <option value="caregiver">Caregiving is my job</option>
-                <option value="community">I work at a care community</option>
+                <option value="family">Someone in my family</option>
+                <option value="caregiver">People, for a living</option>
+                <option value="community">Residents where I work</option>
                 <option value="investor">I might invest or partner</option>
-                <option value="other">I’m just here for the frog</option>
-              </select></div>
-            <div><label for="notes">What’s the most ridiculous thing you’ve been on hold for? <small>(Optional. It might end up in a game, so please leave out names and medical details.)</small></label><textarea id="notes" name="notes" rows="4" maxlength="1000"></textarea></div>
-            <div class="hp" aria-hidden="true"><label for="website">Website (leave blank)</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-            <p id="err" role="alert"></p>
-            <div><button class="btn" id="go" type="submit">Sign it</button></div>
-            <p class="small">Unlike 1999, nobody else can see what you write. We’ll only email you about LumiCue.</p>
-          </form>
-        </div>
-        <div id="thanks" tabindex="-1" hidden><h3>You’re in the book!</h3><p>We’ll email you when there’s something new to play. Your hold time is approximately: a while.</p><a class="btn" href="on-hold.html">Go shred something</a></div>
+                <option value="other">Somebody else</option></select></div>
+            </div>
+          </div>
+          <div class="hp" aria-hidden="true"><label for="website">Website (leave blank)</label><input id="website" tabindex="-1" autocomplete="off"></div>
+          <div><p id="err" role="alert"></p><button class="btn" id="go" type="submit">Sign me up</button>
+          <p class="pale" style="margin:16px 0 0">Only LumiCue sees this, and we’ll only email you about LumiCue. Please leave out names and medical details.</p></div>
+        </form>
       </div>
+      <div id="thanks" tabindex="-1" hidden><h2>Got it. You’re on the list.</h2><p>And unlike the other lists, there’s nothing on this one you have to do. We’ll email you when the app is ready.</p><a class="btn" href="on-hold.html">Go shred something</a></div>
     </section>
 
-    <section class="box" id="about" style="--bar:#8FD8FF">
-      <h2>Who made this?</h2>
-      <div class="in about">
-        <img src="images/headshot.jpg" width="170" height="170" loading="lazy" alt="Tamar Auber">
-        <div>
-          <p>Hi! I’m Tamar Auber. I’m an instructional designer and software developer in New York.</p>
-          <p>LumiCue grew out of caring for my grandmother and other people with memory loss. Now it makes dumb little games for the person doing the caring.</p>
-          <p>Say hello: <a href="mailto:hello@mylumicue.com">hello@mylumicue.com</a></p>
-        </div>
-      </div>
+    <section id="about" class="about">
+      <div class="pic"><img src="images/headshot.jpg" width="170" height="170" loading="lazy" alt="Tamar Auber"></div>
+      <div><h2>Who’s behind this?</h2>
+        <p>I’m Tamar Auber, an instructional designer and software developer in New York. LumiCue grew out of caring for my grandmother and other people with memory loss.</p>
+        <p>There’s plenty out there for the person being cared for. This one is for you.</p>
+        <p><a href="mailto:hello@mylumicue.com">hello@mylumicue.com</a></p></div>
     </section>
   </main>
-
-  <footer>
-    <div class="counter">You are caller number<br><b role="img" aria-label="one million"><i>1</i><i>0</i><i>0</i><i>0</i><i>0</i><i>0</i><i>0</i></b></div>
-    <p>Best viewed with reading glasses.</p>
-    <p class="small">Built with care in NY &amp; WV. © 2026 LumiCue.</p>
-  </footer>
+  <footer><p>Best viewed with reading glasses.</p><p>© 2026 LumiCue. Built with care in NY &amp; WV.</p></footer>
 </div>
 
 <script>
 {
-/* ---------- the frog ---------- */
-const cv=document.getElementById('c'),x=cv.getContext('2d'),says=document.getElementById('says'),stop=document.getElementById('stop'),road=document.getElementById('road');
-const ROW=32,FROG=['..gg....gg..','.gwwg..gwwg.','.gwkg..gwkg.','.gggggggggg.','gggggggggggg','ggdggggggdgg','gggddddddggg','.gggggggggg.','ggglllllllgg','gg.llllll.gg','g..g....g..g','.gg......gg.'];
-const COL={g:'#A6F04B',d:'#4E9A1E',w:'#fff',k:'#1D1147',l:'#E9FFC2'};
-const LANES=[{y:1,v:-34,c:'#FF7FB6',t:['FAX','FORMS']},{y:2,v:46,c:'#FFE14D',t:['BILLS','HOLD']},{y:3,v:-54,c:'#8FD8FF',t:['PORTAL','REFILL']},{y:4,v:38,c:'#FF8A1F',t:['ON HOLD','FAX']},{y:5,v:-44,c:'#D6D2E6',t:['CLAIM','FORMS']}];
-const len=t=>t.length*8+30,SPAN=430;
-const cars=LANES.flatMap(l=>l.t.map((t,k)=>({l,t,p:k*215+l.y*37})));
-const f={row:6,hop:0,x:148,safe:0};let run=!matchMedia('(prefers-reduced-motion:reduce)').matches,seen=true,last=0,timer=0;
-const label=()=>{stop.textContent=run?'Stop traffic':'Start traffic'};
-const carX=c=>((c.p%SPAN)+SPAN)%SPAN-90;
+const $=i=>document.getElementById(i);
+/* ================= CROSS IT OFF ================= */
+const cv=$('c'),x=cv.getContext('2d'),says=$('says'),cover=$('cover'),T=24,W=216,GOAL=0,MID=4,HOME=8;
+const JOBS=[['Pick up the refill','Refill done. It only took three calls.'],['Drop off the form. Again.','Form delivered. They’d like it faxed.'],['Get everyone to the clinic','You made it. They’re two hours behind.'],['Make lunch for everybody','Lunch is served. Yours is cold.'],['Sit down for one minute','']];
+const OUCH={BILL:'Hit by a bill that says it’s not a bill.',FAX:'Flattened by a fax. In this century.','ON HOLD':'Please hold. Your frog is important to us.',PORTAL:'Wrong portal. Try the other portal.',FORM:'You were missing page 3 of 2.',COPAY:'The copay got him. It gets everybody.',ADVICE:'“Have you tried yoga?”'};
+// row, speed in pixels a second, what is driving at you
+const LANES=[[7,19,'BILL','FAX'],[6,-25,'FORM','PORTAL'],[5,30,'ON HOLD','COPAY'],[3,-22,'ADVICE','FAX'],[2,33,'BILL','PORTAL'],[1,-28,'FORM','ON HOLD']];
+const SPAN=312,long=t=>t.length*8+20;
+const cars=LANES.flatMap(([row,v,a,b],k)=>[[a,0],[b,SPAN/2]].map(([t,o])=>({row,v,t,p:o+k*53,w:long(t),tone:k%2})));
+const at=c=>((c.p%SPAN)+SPAN)%SPAN-80;
+const F=['..gg....gg..','.gwwg..gwwg.','.gwkg..gwkg.','.gggggggggg.','gggggggggggg','ggdggggggdgg','gggddddddggg','.gggggggggg.','ggglllllllgg','gg.llllll.gg','g..g....g..g','.gg......gg.'];
+const HOP=['..gg....gg..','.gwwg..gwwg.','ggwkg..gwkgg','g.gggggggg.g','gggggggggggg','.gdggggggdg.','.ggddddddgg.','.gggggggggg.','.gglllllggg.','gg.llllll.gg','g..........g','gg........gg'];
+const C={g:'#A8E85A',d:'#4C8A20',w:'#fff',k:'#1A1240',l:'#E6FFC0'};
+let f={c:4,r:HOME,px:96,py:HOME*T,hop:0,flat:0},done=0,hits=0,on=false,paused=false,seen=true,wait=0,last=0,going=false;
+const fast=()=>.86+done*.07;
+function sprite(s,X,Y,flat){s.forEach((q,j)=>[...q].forEach((ch,k)=>{if(!C[ch])return;x.fillStyle=C[ch];if(flat)x.fillRect(X-2+k*2.2|0,Y+15+(j*.6|0),3,1);else x.fillRect(X+k*2,Y+j*2,2,2)}))}
+function text(t,X,Y,c){x.fillStyle=c;x.font='8px Pixel,monospace';x.textBaseline='top';x.fillText(t,X,Y)}
 function draw(){
-  x.fillStyle='#46434F';x.fillRect(0,0,320,224);
-  for(const y of[0,6]){x.fillStyle='#17693B';x.fillRect(0,y*ROW,320,ROW);x.fillStyle='#238A50';for(let k=0;k<20;k++)x.fillRect(k*17+(y?5:0),y*ROW+6+(k*7%18),4,3)}
-  x.fillStyle='#fff';for(let y=2;y<6;y++)for(let k=0;k<11;k++)x.fillRect(k*32+4,y*ROW-1,14,2);
-  x.fillStyle='#FFE14D';x.fillRect(0,ROW,320,2);x.fillRect(0,6*ROW-2,320,2);
-  x.font='8px Pixel, monospace';x.textBaseline='top';
-  for(const c of cars){const X=Math.round(carX(c)),y=c.l.y*ROW+6,w=len(c.t),r=c.l.v>0;
-    x.fillStyle='#1D1147';x.fillRect(X,y,w,20);x.fillRect(X+5,y-1,8,22);x.fillRect(X+w-15,y-1,8,22);
-    x.fillStyle=c.l.c;x.fillRect(X+(r?2:18),y+2,w-20,16);x.fillStyle='#fff';x.fillRect(r?X+w-16:X+2,y+4,14,12);x.fillStyle='#8FD8FF';x.fillRect(r?X+w-9:X+4,y+5,5,10);
-    x.fillStyle='#1D1147';x.fillText(c.t,X+(r?6:22),y+6)}
-  const s=2,fy=f.row*ROW+4-(f.hop>0?6:0);FROG.forEach((q,j)=>[...q].forEach((ch,k)=>{if(COL[ch]){x.fillStyle='#1D1147';x.fillRect(f.x+k*s-1,fy+j*s-1,s+2,s+2)}}));FROG.forEach((q,j)=>[...q].forEach((ch,k)=>{if(COL[ch]){x.fillStyle=COL[ch];x.fillRect(f.x+k*s,fy+j*s,s,s)}}));
+  x.fillStyle='#1A1240';x.fillRect(0,0,W,W);
+  // far side: five front doors
+  x.fillStyle='#7869C4';x.fillRect(0,0,W,T);
+  for(let k=0;k<5;k++){const X=k*48;x.fillStyle='#251B5C';x.fillRect(X+1,2,22,T-2);if(k<done)sprite(F,X,0)}
+  for(const r of[MID,HOME]){x.fillStyle='#4A3BA0';x.fillRect(0,r*T,W,T);x.fillStyle='#5B4CB2';for(let k=0;k<18;k++)x.fillRect(k*12+(k%2)*4,r*T+3+(k*7%17),3,2)}
+  text('WAITING ROOM',60,MID*T+8,'#C3BBFF');
+  x.fillStyle='#7869C4';for(const r of[2,3,6,7])for(let k=0;k<9;k++)x.fillRect(k*T+6,r*T-1,12,2);
+  for(const c of cars){const X=Math.round(at(c)),Y=c.row*T+3,R=c.v>0,bd=c.tone?'#F4F2FF':'#A79CF0';
+    x.fillStyle='#000';for(const o of[6,c.w-13]){x.fillRect(X+o,Y-1,7,20)}
+    x.fillStyle=bd;x.fillRect(X+(R?0:14),Y,c.w-14,18);x.fillRect(R?X+c.w-13:X,Y+2,13,14);x.fillStyle='#352879';x.fillRect(R?X+c.w-6:X+3,Y+4,3,10);
+    text(c.t,X+(R?3:17),Y+5,'#251B5C')}
+  if(!(done===5))sprite(f.hop>0?HOP:F,Math.round(f.px),Math.round(f.py)-(f.hop>0?2:0),f.flat>0);
 }
-function tick(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;if(f.hop>0)f.hop-=dt;
-  if(run)for(const c of cars)c.p+=c.l.v*dt;
-  if(f.row>0&&f.row<6)for(const c of cars)if(c.l.y===f.row){const X=carX(c);if(X<f.x+20&&X+len(c.t)>f.x+4){f.row=6;says.textContent=['He’s fine. He bounces.','Honk! He’s okay. Try again.','That truck was on hold, too.'][Math.random()*3|0];break}}
-  draw();if(seen&&(run||f.hop>0))requestAnimationFrame(tick);else ticking=false}
-let ticking=false;const go=()=>{if(!ticking){ticking=true;last=performance.now();requestAnimationFrame(tick)}};
-road.addEventListener('click',()=>{if(f.row===0)return;f.row--;f.hop=.12;clearTimeout(timer);
-  if(f.row===0){says.textContent='He made it! One less thing to worry about.';timer=setTimeout(()=>{f.row=6;says.textContent='He wants to go back. Typical.';go()},3200)}
-  else if(f.row===5)says.textContent='Go, go, go!';go()});
-stop.addEventListener('click',()=>{run=!run;label();go()});
-new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)go()}).observe(road);
-label();draw();if(document.fonts)document.fonts.load('8px Pixel').then(draw,()=>{});
+function list(){$('list').innerHTML=JOBS.map((j,k)=>`<li class="${k<done?'off':k===done?'on':''}"><span>${j[0]}</span></li>`).join('');$('score').textContent=done+' of 5 done'}
+function home(row=HOME){Object.assign(f,{c:4,r:row,px:4*T,py:row*T,hop:0,flat:0,from:row})}
+function hop(d){if(!on||paused||f.flat>0||wait>0||f.hop>.035)return;
+  const c=f.c+(d==='r')-(d==='l'),r=f.r+(d==='d')-(d==='u');if(c<0||c>8||r>HOME)return;
+  f.c=c;f.r=r;f.hop=.1;
+  if(r===GOAL){f.c=done*2; // he always finds the next open door
+    wait=.95;const msg=JOBS[done][1];done++;list();if(done<5)says.textContent=msg;else win()}
+  go()}
+function win(){on=false;$('pause').hidden=true;says.textContent='Everybody’s taken care of. Even the frog.';
+  $('ch').textContent='All crossed off!';$('cp').innerHTML=(hits?`He got flattened ${hits} time${hits>1?'s':''}<br>and went right back out.<br>Sound familiar?`:'Not flattened once.<br>Show-off.');$('start').textContent='Play again';setTimeout(()=>{cover.hidden=false},900)}
+function tick(t){const dt=Math.min(.045,(t-last)/1000||0);last=t;
+  if(!paused){for(const c of cars)c.p+=c.v*fast()*dt;
+    if(f.hop>0){f.hop-=dt;const k=Math.max(0,f.hop/.1);f.px+=(f.c*T-f.px)*(1-k*.6);f.py+=(f.r*T-f.py)*(1-k*.6);if(f.hop<=0){f.px=f.c*T;f.py=f.r*T}}
+    if(wait>0&&(wait-=dt)<=0&&done<5)home();
+    if(f.flat>0){if((f.flat-=dt)<=0)home(f.r<MID?MID:HOME)}
+    else if(on&&wait<=0)for(const c of cars)if(c.row===f.r){const X=at(c);if(X+3<f.px+19&&X+c.w-3>f.px+5){hits++;f.flat=.75;f.hop=0;f.px=f.c*T;f.py=f.r*T;says.textContent=OUCH[c.t];break}}}
+  draw();if(seen&&!document.hidden&&!paused&&(on||wait>0||f.hop>0))requestAnimationFrame(tick);else going=false}
+function go(){if(!going){going=true;last=performance.now();requestAnimationFrame(tick)}}
+$('start').onclick=()=>{done=0;hits=0;wait=0;on=true;paused=false;home();cover.hidden=true;$('pause').hidden=false;$('pause').textContent='Pause';says.textContent='Watch out for the bills.';list();cv.focus({preventScroll:true});go()};
+$('pause').onclick=()=>{paused=!paused;$('pause').textContent=paused?'Resume':'Pause';go()};
+document.querySelectorAll('[data-d]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();hop(b.dataset.d)});b.addEventListener('click',e=>{if(e.detail===0)hop(b.dataset.d)})});
+cv.addEventListener('click',e=>{const b=cv.getBoundingClientRect(),k=W/b.width,dx=(e.clientX-b.left)*k-(f.c*T+12),dy=(e.clientY-b.top)*k-(f.r*T+12);
+  hop(Math.abs(dx)>Math.abs(dy)&&Math.abs(dx)>14?(dx>0?'r':'l'):dy>14?'d':'u')});
+addEventListener('keydown',e=>{const d={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.key];if(!d||!on||paused||!seen||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;e.preventDefault();hop(d)});
+new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen)go()}).observe(cv);document.addEventListener('visibilitychange',go);
+list();draw();if(document.fonts)document.fonts.load('8px Pixel').then(draw,()=>{});
+window.crossItOff={state:()=>({f:{...f},done,hits,on,wait,cars:cars.map(c=>({row:c.row,x:at(c),w:c.w,v:c.v*fast()}))}),hop};
 
-/* ---------- guestbook: same Firestore waitlist as before ---------- */
-const $=i=>document.getElementById(i),form=$('form'),btn=$('go'),err=$('err');
-const done=()=>{$('ask').hidden=true;$('thanks').hidden=false;$('thanks').focus()};
+/* ================= SIGN-UP =================
+   Saved to the same Firestore waitlist. Both answers go in its "notes" field, so the database rules don't change. */
+const box=(id,a)=>{$(id).innerHTML=a.map(t=>`<label><input type="checkbox" value="${t}"><span>${t}</span></label>`).join('')};
+box('fr',['Being on hold','Insurance','The pharmacy','Paperwork','Portals and passwords','Scheduling','Family who don’t help','Unwanted advice','No sleep','No time to myself']);
+box('gm',['Feed the Goat','One Login','Fit It In','Too Many Buttons','3 A.M.','More frog']);
+const form=$('form'),btn=$('go'),err=$('err'),picked=id=>[...$(id).querySelectorAll(':checked')].map(b=>b.value).join(', ');
+const finish=()=>{$('ask').hidden=true;$('thanks').hidden=false;$('thanks').focus()};
 form.addEventListener('input',e=>e.target.removeAttribute('aria-invalid'));
 form.addEventListener('submit',async e=>{e.preventDefault();err.textContent='';
-  if($('website').value)return done(); // a bot filled in the hidden field
-  const name=$('name').value.trim(),email=$('email').value.trim(),role=$('role').value,notes=$('notes').value.trim();
-  const bad=[!name&&['name','your name'],!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&['email','a working email'],!role&&['role','what brings you here']].filter(Boolean);
-  if(bad.length){bad.forEach(([i])=>$(i).setAttribute('aria-invalid','true'));err.textContent='Still need: '+bad.map(b=>b[1]).join(', ')+'.';$(bad[0][0]).focus();return}
-  btn.disabled=true;btn.textContent='Signing…';
-  try{if(typeof window.submitWaitlist!=='function')throw new Error('Firebase did not load');await window.submitWaitlist({name,email,role,notes});done()}
-  catch(x){console.error('Guestbook signup failed:',x);btn.disabled=false;btn.textContent='Sign it';err.textContent='That didn’t go through. Try again, or email hello@mylumicue.com and we’ll add you.'}});
+  if($('website').value)return finish(); // a bot filled in the hidden field
+  const name=$('name').value.trim(),email=$('email').value.trim(),role=$('role').value;
+  const notes=[['Frustrations',picked('fr')],['Vent',$('fmore').value.trim()],['Games',picked('gm')],['Game idea',$('gmore').value.trim()]].filter(a=>a[1]).map(a=>a[0]+': '+a[1]).join('\n');
+  const bad=[!name&&['name','your name'],!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)&&['email','a working email'],!role&&['role','who you take care of']].filter(Boolean);
+  if(bad.length){bad.forEach(([i])=>$(i).setAttribute('aria-invalid','true'));err.textContent='One more form that’s missing something: '+bad.map(b=>b[1]).join(', ')+'.';$(bad[0][0]).focus();return}
+  btn.disabled=true;btn.textContent='Sending…';
+  try{if(typeof window.submitWaitlist!=='function')throw new Error('Firebase did not load');await window.submitWaitlist({name,email,role,notes});finish()}
+  catch(x){console.error('Signup failed:',x);btn.disabled=false;btn.textContent='Sign me up';err.textContent='That didn’t go through. Your answers are still here, so try again, or email hello@mylumicue.com.'}});
 }
 </script>
 <script type="module">
