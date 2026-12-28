@@ -26,6 +26,62 @@
 .is-worried .calm {
   visibility: hidden;
 }
+/* Teasing: tongues out while you aim, and a good laugh when you miss */
+.teasing {
+  visibility: hidden;
+}
+.is-teasing .teasing,
+.is-laughing .teasing {
+  visibility: visible;
+}
+.is-teasing .smirk .calm,
+.is-laughing .smirk .calm,
+.is-laughing .teasing .tongue {
+  visibility: hidden;
+}
+.tongue {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+.is-teasing .tongue {
+  animation: wag 0.16s ease-in-out infinite alternate;
+}
+@keyframes wag {
+  from {
+    transform: rotate(-13deg);
+  }
+  to {
+    transform: rotate(13deg) scaleY(1.2);
+  }
+}
+.is-teasing .bobbing,
+.is-laughing .bobbing {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.is-teasing .bobbing {
+  animation: wiggle 0.32s ease-in-out infinite alternate;
+}
+.is-laughing .bobbing {
+  animation: laugh 0.13s ease-in-out infinite alternate;
+}
+@keyframes wiggle {
+  from {
+    transform: rotate(-6deg);
+  }
+  to {
+    transform: rotate(6deg);
+  }
+}
+@keyframes laugh {
+  from {
+    transform: rotate(-3deg);
+  }
+  to {
+    transform: rotate(3deg) translateY(-9px);
+  }
+}
+
 .flying {
   transition: transform 0.32s cubic-bezier(0.2, 2, 0.5, 1);
   transform-box: fill-box;
@@ -66,7 +122,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-waiting .bobbing {
-    animation: none;
+  .bobbing,
+  .tongue {
+    animation: none !important;
   }
 }

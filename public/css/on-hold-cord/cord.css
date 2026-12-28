@@ -38,10 +38,6 @@
   height: 100%;
   overflow: visible;
 }
-/* A little happy hop when you miss them */
-.is-gloating .character svg {
-  animation: gloat 0.3s ease-in-out 4 alternate;
-}
 @keyframes gloat {
   to {
     transform: translateY(-7px);
@@ -63,21 +59,9 @@
   stroke-width: 4;
 }
 
-/* A gentler tilt than the cards had, so long lines stay clear of the wall phone */
 #message {
   z-index: 2; /* above the sun rays */
   line-height: 1.1;
-}
-#message.shouted {
-  animation-name: shout-gently;
-}
-@keyframes shout-gently {
-  from {
-    transform: scale(0.2) rotate(6deg);
-  }
-  to {
-    transform: rotate(-2.5deg);
-  }
 }
 
 /* A big, forgiving spot to grab */
@@ -355,7 +339,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .is-gloating .character svg,
   .is-ganging-up .character svg,
   .is-cracking #card-area,
   .is-cracking #cord-layer,

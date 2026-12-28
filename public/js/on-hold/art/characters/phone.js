@@ -1,5 +1,5 @@
 // The phone: toothy grin, receiver on one side, light on top.
-import { bobbing, box, calm, cheeks, dot, eyes, flying, line, shape, worried, darker } from '../parts.js';
+import { bobbing, box, calm, cheeks, darker, dot, eyes, flying, grin, line, shape, worried } from '../parts.js';
 
 export default {
   bodyColors: ['#A9BCEB', '#FFC27A', '#7BE3C8', '#E3A9F0'],
@@ -16,5 +16,6 @@ export default {
       ${cheeks(54, 152, 122)}
       ${box(66, 128, 74, 28, 9, '#fff')}
       ${calm(line('M74 138q29 20 58 0M88 129v27M103 129v27M118 129v27', 4))}
-      ${worried(line('M72 144l9-8 9 13 9-13 9 13 9-13 9 11 7-6', 5, '#E8425A'))}`),
+      ${worried(line('M72 144l9-8 9 13 9-13 9 13 9-13 9 11 7-6', 5, '#E8425A'))}
+      ${grin(103, 142)}`),
 };

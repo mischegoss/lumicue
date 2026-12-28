@@ -13,6 +13,6 @@ export default {
       ${dot(160, 84, 6, '#7BE3A0')}
       ${eyes(74, 126, 100, 21, darker(body))}
       <rect x="48" y="134" width="104" height="13" rx="6.5" fill="${INK}"/>
-      ${calm(shape('M80 141H120V156Q120 168 100 168T80 156Z', '#FF7FA8'))}
+      <g class="tongue">${calm(shape('M80 141H120V156Q120 168 100 168T80 156Z', '#FF7FA8'))}</g>
       ${worried(shape('M70 141H130L138 172L122 178L128 206L104 198L88 210L82 184L62 180Z', '#FF7FA8'))}`),
 };
