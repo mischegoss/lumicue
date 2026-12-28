@@ -1,0 +1,23 @@
+# Firebase
+.firebase/
+firebase-debug.log
+firestore-debug.log
+*.log
+ 
+# Node (only if you ever add dependencies)
+node_modules/
+npm-debug.log
+yarn-error.log
+ 
+# Editor / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.swo
+Thumbs.db
+ 
+# Environment / secrets (none right now, but good defaults)
+.env
+.env.local
+.env.*.local
