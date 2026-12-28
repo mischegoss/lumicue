@@ -1,4 +1,4 @@
-/* The game screen: colors, the clock and the words at the top. */
+/* The game screen: colors and the words at the top. */
 @font-face {
   font-family: Goof;
   font-weight: 800;
@@ -48,42 +48,6 @@ button {
   inset: 0;
   overflow: hidden;
   touch-action: none;
-}
-
-/* Hold time */
-#clock {
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  z-index: 5;
-  transform: translateX(-50%);
-  background: var(--deep-purple);
-  border-radius: 14px;
-  padding: 9px 18px 3px;
-  font-size: clamp(23px, 7.2vw, 34px);
-  white-space: nowrap;
-}
-#clock b {
-  color: var(--yellow);
-  display: inline-block;
-}
-#clock.went-up {
-  animation: clock-up 0.5s;
-}
-#clock.went-down {
-  animation: clock-down 0.5s;
-}
-@keyframes clock-up {
-  30% {
-    transform: translateX(-50%) scale(1.16) rotate(-3deg);
-    background: #d3203a;
-  }
-}
-@keyframes clock-down {
-  30% {
-    transform: translateX(-50%) scale(1.16) rotate(3deg);
-    background: #0e8a4f;
-  }
 }
 
 /* What the phone line and the characters say */

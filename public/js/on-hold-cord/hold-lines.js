@@ -16,9 +16,8 @@ export const MISSES = {
 /** The cord wrapped around a shelf. */
 export const STUCK = 'The cord’s all tangled! Come ooon!';
 
-/** Out of tries. */
-export const LOST = 'You got disconnected!';
-export const ONE_LEFT = 'Disconnected! Just one left!';
+/** Four misses in one round. */
+export const TOO_KNOTTED = 'What a mess! Want to untangle it?';
 
 /** The very end. {name} is the human. */
 export const ENDING = '{name} says “Thanks for holding! What’s your code?”';

@@ -1,57 +1,48 @@
 /*
  * Where's My Code?
  *
- * You are on hold. To reach a human you need a five-number code, and nobody wants to give it to you.
+ * To reach a human you need a five-number code, and nobody wants to give it to you.
  * There are five rounds, one number each. A round goes like this:
  *   1. The phone line gives you an excuse, and characters sit on shelves.  rounds.js
  *   2. The player pulls the phone back on its cord and lets go.            cord.js
  *   3. It swings out and back, and knocks down who it hits.                physics.js
- *   4. Everybody down? You win a number, and the hold time drops.
- *      If the number is 8, then 8 bits of nonsense jump out.               passcode.js, things.js
- *      Three misses? You've been disconnected. Try again right away.
+ *   4. Everybody down? You win a number. If it is an 8, then 8 bits of
+ *      nonsense jump out.                                                  passcode.js, things.js
+ * You cannot lose. Every miss puts a knot in the cord, and after a few of them
+ * a "Start over" button offers to untangle it.
  * Then the whole code appears, you smash it, everything explodes,
  * and a real human picks up.                                               ending.js
  */
 import { CHARACTERS } from '../on-hold/art/characters/index.js';
 import { pickOne, replayClass } from '../on-hold/helpers.js';
-import {
-  announce,
-  formatMinutes,
-  rollMinutes,
-  shoutMessage,
-  showMessage,
-  showMinutes,
-} from '../on-hold/hold-time.js';
+import { announce, shoutMessage, showMessage } from '../on-hold/messages.js';
 import { page } from '../on-hold/page.js';
 import { shareResult } from '../on-hold/share.js';
 import { drawPhone, listenForPulls } from './cord.js';
 import { hideEnding, isShowingEnding, showEnding } from './ending.js';
-import { LOST, MISSES, ONE_LEFT, STUCK } from './hold-lines.js';
+import { MISSES, STUCK, TOO_KNOTTED } from './hold-lines.js';
 import { countOut, drawCode, explode, pickNumber } from './passcode.js';
 import { createWorld, HOOK, pullTo, REST, STEP } from './physics.js';
-import { FINALE, LIVES, ROUNDS } from './rounds.js';
+import { FINALE, ROUNDS } from './rounds.js';
 
 const SAVE_KEY = 'lumicue.wheres-my-code';
-const MINUTES_PER_ROUND = 12; // the hold time drops this much each time you win a number, down to zero
 const CLOSE_ENOUGH = 34; // a cord within this much of the right length was not the problem
 const GAME_WIDTH = 400;
 const GAME_HEIGHT = 750; // from the top of the picture to the bottom of the screen
-const ROOM_FOR_WORDS = 50; // kept clear above that, so messages never touch the wall phone
+const ROOM_FOR_WORDS = 10; // kept clear above that, so messages never touch the wall phone
 const WALL_PHONE_TOP = 124;
 const CODE_BOXES = { y: 580, width: 376, height: 76 };
-const FAILS_BEFORE_SKIP = 2;
+const TOO_MANY_KNOTS = 4; // misses in one round before "Start over" pops up
 const UNTANGLE_TIME = 1300; // milliseconds
 const HINT_PULL = { x: -130, y: 80 }; // what the demo hand does
 
 const byId = (id) => document.getElementById(id);
-const minutesLeft = () => (ROUNDS.length - won.length) * MINUTES_PER_ROUND;
 const wait = (time) => new Promise((done) => setTimeout(done, time));
 const view = { scale: 1, left: 0, top: 0 };
 const shown = { ...REST }; // where the phone is drawn right now
 const round = {}; // everything about the round being played. startRound fills it in.
 let { roundNumber, won } = loadPlace(); // which round, and the numbers won so far
-let fails = 0;
-let knots = 0; // how tangled the cord is. Every swing adds one.
+let knots = 0; // how tangled the cord is. Every miss adds one.
 let untangleAt = 0; // when the phone started spinning the knots out
 
 /* ---------- starting ---------- */
@@ -60,7 +51,7 @@ function startRound() {
   const plan = ROUNDS[roundNumber] ?? FINALE;
   hideEnding();
   hideHint();
-  page.stage.classList.remove('is-dropped', 'is-beaten', 'is-winning', 'is-exploding', 'is-cracking', 'is-ganging-up', 'can-skip', 'is-gloating');
+  page.stage.classList.remove('is-knotted', 'is-beaten', 'is-winning', 'is-exploding', 'is-cracking', 'is-ganging-up', 'is-gloating');
   page.stage.classList.toggle('is-finale', Boolean(plan.isFinale));
   page.cardArea.textContent = '';
   page.effects.textContent = '';
@@ -68,8 +59,7 @@ function startRound() {
   Object.assign(round, {
     plan,
     world: createWorld(plan),
-    phase: plan.isFinale ? 'watching' : 'aiming', // watching, aiming, swinging, dropped or won
-    lives: LIVES, // only a miss costs one
+    phase: plan.isFinale ? 'watching' : 'aiming', // watching, aiming, swinging or won
     heldAt: null, // where the player is holding the phone
     hintFrom: performance.now() + (roundNumber === 0 || plan.isFinale ? 500 : 5000),
   });
@@ -81,16 +71,13 @@ function startRound() {
   round.world.characters.forEach(addCharacter);
   drawCode(won, ROUNDS.length);
   updateLayout();
-  showLives();
-  byId('round-name').textContent = `Round ${roundNumber + 1} of ${ROUNDS.length}`;
-  showMinutes(minutesLeft());
   showMessage(plan.says);
   if (plan.isFinale) {
     showOff();
     return;
   }
   announce(
-    `Round ${roundNumber + 1} of ${ROUNDS.length}: ${plan.title}. ${plan.says} ${plan.who.length} to knock down. ${LIVES} lives. Only a miss costs one.`,
+    `Round ${roundNumber + 1} of ${ROUNDS.length}: ${plan.title}. ${plan.says} ${plan.who.length} to knock down.`,
   );
 }
 
@@ -150,9 +137,8 @@ function updateLayout() {
   view.scale = Math.min(width / GAME_WIDTH, height / (GAME_HEIGHT + ROOM_FOR_WORDS));
   view.left = (width - GAME_WIDTH * view.scale) / 2;
   view.top = height - GAME_HEIGHT * view.scale;
-  // The message gets the space between the clock and the wall phone, and its letters are sized to fit.
-  const clock = byId('clock');
-  const messageTop = clock.offsetTop + clock.offsetHeight + 6;
+  // The message gets the space above the wall phone, and its letters are sized to fit.
+  const messageTop = 10;
   const wallPhoneTop = view.top + WALL_PHONE_TOP * view.scale;
   const messageHeight = Math.min(110, wallPhoneTop - messageTop - 6);
   const messageWidth = Math.min(width - 24, 520);
@@ -187,14 +173,6 @@ function updateLayout() {
   page.cardArea.querySelectorAll('.shelf').forEach((shelf) => shelf.place());
 }
 
-function showLives() {
-  const icon = (i) => `
-    <svg viewBox="-34 -20 68 36" class="${i < round.lives ? '' : 'is-used'}" aria-hidden="true">
-      <path d="M-27 -10q27 -15 54 0l5 17q-3 7 -11 6l-8 -1l-3 -11q-10 -4 -20 0l-3 11l-8 1q-8 1 -11 -6z" fill="#FF7A85"/>
-    </svg>`;
-  byId('lives').innerHTML = `Lives: ${Array.from({ length: LIVES }, (_, i) => icon(i)).join('')}`;
-}
-
 /* ---------- playing ---------- */
 
 function swing(spot) {
@@ -225,23 +203,23 @@ function afterSwing() {
     return;
   }
   const left = round.world.left().length;
-  const gotNobody = left === round.standingBefore;
-  // If the cord caught on a shelf, that was not your fault
-  if (gotNobody && !round.world.wasStuck) {
-    round.lives -= 1;
-    showLives();
-  }
-  if (!round.lives) return dropRound(left);
+  const isMiss = left === round.standingBefore && !round.world.wasStuck; // the cord catching is not your fault
   round.phase = 'aiming';
-  round.hintFrom = performance.now() + (gotNobody ? 2500 : 6000);
-  if (gotNobody) {
+  round.hintFrom = performance.now() + (isMiss ? 2500 : 6000);
+  if (isMiss) {
+    knots = Math.min(TOO_MANY_KNOTS, knots + 1);
     replayClass(page.stage, 'is-gloating');
-    // If it got stuck, that message is already up
-    if (!round.world.wasStuck) showMessage(whatWentWrong());
+    if (knots === TOO_MANY_KNOTS) offerToStartOver();
+    else showMessage(whatWentWrong());
   }
-  announce(
-    `${gotNobody ? whatWentWrong() : ''} ${left} still up. ${round.lives} ${round.lives === 1 ? 'life' : 'lives'} left.`,
-  );
+  announce(`${isMiss ? whatWentWrong() : ''} ${left} still up.`);
+}
+
+/** The cord is a mess. You can untangle it and try the round again, or ignore this and keep swinging. */
+function offerToStartOver() {
+  shoutMessage(TOO_KNOTTED);
+  page.stage.classList.add('is-knotted');
+  showBigButton('Start over');
 }
 
 /** Compares the swing with where the closest character is, so the advice is true. */
@@ -258,18 +236,6 @@ function whatWentWrong() {
   return closest.isBehind ? MISSES.wrongSide : MISSES.tooWeak;
 }
 
-function dropRound(left) {
-  round.phase = 'dropped';
-  hideHint();
-  fails += 1;
-  page.stage.classList.toggle('can-skip', fails >= FAILS_BEFORE_SKIP);
-  page.stage.classList.add('is-dropped');
-  replayClass(page.stage, 'is-gloating');
-  shoutMessage(left === 1 ? ONE_LEFT : LOST);
-  showBigButton('Try again');
-  announce(`You’ve been disconnected. ${left} still up.`);
-}
-
 /* ---------- winning ---------- */
 
 async function win() {
@@ -278,17 +244,12 @@ async function win() {
   round.phase = 'won';
   round.heldAt = null;
   hideHint();
-  fails = 0;
 
   const number = pickNumber();
-  const minutesBefore = minutesLeft();
   won[roundNumber] = number;
   savePlace();
 
-  await wait(1100);
-  if (!stillHere()) return;
-  shoutMessage(plan.beaten);
-  await wait(1200);
+  await wait(1300);
   if (!stillHere()) return;
   page.stage.classList.add('is-winning');
   const news = plan.wins.replace('{n}', number);
@@ -296,8 +257,6 @@ async function win() {
   announce(news);
   await countOut(number, roundNumber, { place: toScreen, scale: view.scale });
   if (!stillHere()) return;
-  rollMinutes(minutesBefore, minutesLeft());
-  announce(`Hold time: ${formatMinutes(minutesLeft())}.`);
   page.stage.classList.add('is-beaten');
   showBigButton(won.length === ROUNDS.length ? 'Get my code!' : 'Next round');
 }
@@ -339,7 +298,6 @@ function showBigButton(text) {
 
 function goToRound(number) {
   roundNumber = number;
-  fails = 0;
   startRound();
   byId('grab').focus({ preventScroll: true, focusVisible: false });
 }
@@ -348,13 +306,6 @@ function startOver() {
   won = [];
   savePlace();
   goToRound(0);
-}
-
-/** You still get a number, so nobody is stuck without the whole code. */
-function skipRound() {
-  won[roundNumber] = pickNumber();
-  savePlace();
-  goToRound(roundNumber + 1);
 }
 
 /* ---------- drawing, about 60 times a second ---------- */
@@ -378,10 +329,8 @@ function draw(now) {
 function tick() {
   const { world } = round;
   const wasStuck = world.stuckAt > 0;
-  const wasSwinging = world.isSwinging;
   if (page.stage.classList.contains('is-cracking')) return; // everything freezes
   world.step().forEach(knockDown);
-  if (wasSwinging && !world.isSwinging) knots = Math.min(4, knots + 1);
   if (world.stuckAt && !wasStuck) {
     shoutMessage(STUCK);
     announce(STUCK);
@@ -394,7 +343,7 @@ function tick() {
   }
   // Even a character that wobbles off late counts.
   if (!world.left().length) {
-    page.stage.classList.remove('is-dropped', 'can-skip');
+    page.stage.classList.remove('is-knotted');
     win();
   } else if (round.phase === 'swinging' && world.isSettled()) {
     afterSwing();
@@ -531,7 +480,6 @@ byId('big-button').addEventListener('click', () => {
   if (round.phase === 'won') goToRound(roundNumber + 1);
   else startRound();
 });
-byId('skip').addEventListener('click', skipRound);
 page.playAgain.addEventListener('click', startOver);
 page.share.addEventListener('click', shareResult);
 addEventListener('contextmenu', (event) => event.preventDefault());

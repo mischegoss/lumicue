@@ -4,7 +4,6 @@
  *
  *   title    read aloud by screen readers
  *   says     the excuse, at the start
- *   beaten   what it says when everybody is down
  *   wins     what it says with your number. {n} is the number.
  *   shelves  { x, y, width }     x is the middle of the shelf, y is its top
  *   who      { name, x, on }     name is from on-hold/art/characters
@@ -14,9 +13,6 @@
  * The screen is 400 wide, and bigger y is lower. The cord hangs from 200 across, 198 down.
  * After any change, run: node tools/test-rounds.cjs
  */
-/** Only a swing that hits nobody costs a life. */
-export const LIVES = 3;
-
 const LEFT = { x: 92, y: 340, width: 70 };
 const RIGHT = { x: 308, y: 340, width: 70 };
 
@@ -24,7 +20,6 @@ export const ROUNDS = [
   {
     title: 'The runaround',
     says: '“To get a code, please enter your code!”',
-    beaten: 'Okay, okay! One number!',
     wins: 'It’s a {n}! Plus some stuff we found!',
     shelves: [{ x: 200, y: 460, width: 146 }, LEFT],
     who: [
@@ -36,7 +31,6 @@ export const ROUNDS = [
   {
     title: 'The old phone',
     says: '“We sent your code to your old phone!”',
-    beaten: 'Found it! In the junk drawer!',
     wins: '{n}! And whatever else was in there!',
     shelves: [{ x: 200, y: 460, width: 146 }, RIGHT, LEFT],
     who: [
@@ -49,7 +43,6 @@ export const ROUNDS = [
   {
     title: 'The expired code',
     says: '“Sorry! Your code has expired!”',
-    beaten: 'Fine! Here’s a fresh one!',
     wins: '{n}! Best if used by yesterday!',
     shelves: [{ x: 200, y: 470, width: 84 }, RIGHT, LEFT],
     who: [
@@ -62,7 +55,6 @@ export const ROUNDS = [
   {
     title: 'The password',
     says: '“Security question! What’s your password?”',
-    beaten: 'Close enough!',
     wins: '{n}! Write it down! Lose it later!',
     shelves: [{ x: 200, y: 470, width: 212 }, RIGHT, LEFT],
     who: [
@@ -76,7 +68,6 @@ export const ROUNDS = [
   {
     title: 'The robot test',
     says: '“Now prove you’re not a robot!”',
-    beaten: 'A robot wouldn’t be this mad!',
     wins: '{n}! You’re human! Probably!',
     shelves: [{ x: 200, y: 470, width: 118 }, RIGHT, LEFT],
     who: [
@@ -94,7 +85,7 @@ const onTheCode = (name, x) => ({ name, x, on: 0, raise: CODE.height });
 
 /**
  * The big finish. Your code, huge, with everybody you smashed standing around it saying no.
- * One hit on any of them and it all goes off. You cannot lose this one.
+ * One hit on any of them and it all goes off.
  */
 export const FINALE = {
   isFinale: true,

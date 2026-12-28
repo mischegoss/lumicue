@@ -15,7 +15,6 @@
 .is-over #cord-layer,
 .is-over #big-button,
 .is-over #grab,
-.is-over #info,
 .is-over #card-area {
   display: none;
 }
@@ -104,37 +103,7 @@
   cursor: grabbing;
 }
 
-#info {
-  position: absolute;
-  left: 50%;
-  bottom: 14px;
-  z-index: 5;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 10px 14px 6px;
-  border-radius: 12px;
-  background: var(--deep-purple);
-  font-size: 18px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-#round-name,
-#lives {
-  line-height: 1;
-}
-#lives svg {
-  width: 26px;
-  height: 14px;
-  margin-left: 4px;
-}
-#lives .is-used {
-  opacity: 0.22;
-}
-
-#big-button,
-#skip {
+#big-button {
   display: none;
   position: absolute;
   left: 50%;
@@ -151,32 +120,9 @@
   background: var(--yellow);
   font-size: 24px;
 }
-/* After losing a round twice, Skip goes beside Try again */
-.is-dropped.can-skip #big-button {
-  left: calc(50% - min(48vw, 215px));
-  width: min(56vw, 250px);
-  transform: none;
-}
-#skip {
-  left: auto;
-  right: calc(50% - min(48vw, 215px));
-  bottom: 12px;
-  transform: none;
-  width: min(37vw, 168px);
-  min-height: 54px;
-  padding: 6px 8px 2px;
-  background: #fff;
-  font-size: 18px;
-  line-height: 1.05;
-}
-.is-dropped #big-button,
-.is-beaten #big-button,
-.is-dropped.can-skip #skip {
+.is-knotted #big-button,
+.is-beaten #big-button {
   display: block;
-}
-.is-dropped #info,
-.is-beaten #info {
-  display: none;
 }
 
 /* The passcode. Characters fall behind it. */
@@ -219,8 +165,7 @@
 }
 /* At the end the code leaves its boxes and sits on the shelf */
 .is-finale #code,
-.is-finale #code-label,
-.is-finale #info {
+.is-finale #code-label {
   display: none;
 }
 #whole-code {
@@ -401,13 +346,6 @@
   }
   #more-games {
     padding: 4px 6px;
-  }
-  #info {
-    font-size: 16px;
-  }
-  #clock {
-    top: 4px;
-    font-size: 21px;
   }
 }
 

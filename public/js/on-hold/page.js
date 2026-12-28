@@ -3,8 +3,6 @@ const byId = (id) => document.getElementById(id);
 
 export const page = {
   stage: byId('stage'),
-  clock: byId('clock'),
-  minutes: byId('minutes'),
   message: byId('message'),
   cardArea: byId('card-area'),
   code: byId('code'), // the five passcode boxes

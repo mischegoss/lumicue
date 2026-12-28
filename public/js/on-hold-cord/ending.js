@@ -2,7 +2,7 @@
 import { drawHuman } from '../on-hold/art/human.js';
 import { HUMANS } from '../on-hold/content/humans.js';
 import { pickOne } from '../on-hold/helpers.js';
-import { announce, showMessage } from '../on-hold/hold-time.js';
+import { announce, showMessage } from '../on-hold/messages.js';
 import { page } from '../on-hold/page.js';
 import { ENDING } from './hold-lines.js';
 

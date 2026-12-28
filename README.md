@@ -56,8 +56,6 @@ firestore.rules           Who can write to the database, and what
 
 **Change how often the cord catches on a shelf.** Edit `SNAG_CHANCE` in `js/on-hold-cord/physics.js`. 0 means never.
 
-**Change how fast the hold time drops.** Edit `MINUTES_PER_ROUND` at the top of `js/on-hold-cord/main.js`.
-
 **Add or change a round.** Edit `js/on-hold-cord/rounds.js`, then run `node tools/test-rounds.cjs` to see how hard it is.
 
 **Add a card to the home page.** Add one line to `js/on-hold/content/cards.js`:
