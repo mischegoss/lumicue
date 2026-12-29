@@ -102,7 +102,7 @@ export function listenForPulls({ canPull, getScale, getKnots, onPull, onLetGo })
   });
 
   addEventListener('pointermove', (event) => {
-    if (event.pointerId !== drag?.id) return;
+    if (event.pointerId !== drag?.id || !canPull()) return;
     drag.x = (event.clientX - drag.startX) / getScale();
     drag.y = (event.clientY - drag.startY) / getScale();
     onPull(pullTo(drag.x, drag.y, getKnots()));
@@ -112,6 +112,7 @@ export function listenForPulls({ canPull, getScale, getKnots, onPull, onLetGo })
     if (event.pointerId !== drag?.id) return;
     const { x, y } = drag;
     drag = null;
+    if (!canPull()) return; // the round was won, or started over, while they held on
     if (event.type === 'pointercancel' || Math.abs(x) < SMALLEST_PULL) onPull(null);
     else onLetGo(pullTo(x, y, getKnots()));
   };

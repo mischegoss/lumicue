@@ -13,8 +13,8 @@ export const CHARACTER_SIZE = 66;
 export const SMALLEST_PULL = 24; // sideways. Anything less is a tap or a change of mind.
 
 const LONGEST_CORD = 300;
-const KNOT_COST = 32; // how much cord each knot uses up. Three knots, and the bottom shelf is out of reach.
-const PHONE_REACH = 35; // the phone can still clip somebody this far past the end of the cord
+const KNOT_COST = 40; // how much cord each knot uses up. After two or three, the bottom shelf is out of reach.
+const PHONE_REACH = 52; // the phone can still knock down somebody this far past the end of the cord. Measured, not guessed.
 const SHORTEST_CORD = 60;
 const SWING_POWER = 0.085; // speed for each step you pull sideways
 const GRAVITY = 0.277;
@@ -25,7 +25,10 @@ const SNAG_CHANCE = 0.6; // rolled once a round. 0 means the cord never catches 
 const WHIP_SPEED = 8; // how fast the phone whips around once the cord catches
 const SHORTEST_WHIP = 34; // with less loose cord than this, it slips off instead
 const JOLT = 4.5; // how hard the shelf shakes when the phone comes loose
-const LONGEST_WAIT = 300; // ticks before we stop waiting for things to settle
+const LONGEST_WAIT = 300; // ticks before a small wobble stops holding up the next swing
+const STILL_FOR = 45; // ticks
+const LONGEST_JIGGLE = 720; // ticks after a swing
+const GIVE_UP_WAITING = 600; // ticks before nothing does
 
 /** How far the cord stretches with this many knots in it. */
 export const longestCord = (knots) => LONGEST_CORD - KNOT_COST * knots;
@@ -55,9 +58,9 @@ export function createWorld(plan) {
     const height = CHARACTER_SIZE;
     const y = plan.shelves[on].y - CHARACTER_SIZE * up - height / 2;
     const body = Bodies.rectangle(x, y, width * 0.92, height, {
-      friction: 0.12,
+      friction: 0.5,
       restitution: 0.12,
-      density: 0.001,
+      density: 0.006, // heavy enough that a light tap will not do it
       chamfer: { radius: 6 },
     });
     return { name, width, height, body, perch: { x, y, isStacked: up > 0 }, isDown: false, isGone: false };
@@ -69,12 +72,13 @@ export function createWorld(plan) {
       .filter((_, i) => !plan.who.some(({ on }) => on === i))
       .map(({ x, y }) => ({ x, y: y - CHARACTER_SIZE / 2, isStacked: false })),
   ];
-  Composite.add(engine.world, [wall(-50), wall(450), ...shelves, ...characters.map((c) => c.body)]);
+  // Far enough out that nobody gets wedged between a wall and a shelf
+  Composite.add(engine.world, [wall(-85), wall(485), ...shelves, ...characters.map((c) => c.body)]);
 
   // The phone swings in front of the shelves and walls. It only bumps into characters, but its cord can catch.
   const phone = Bodies.circle(REST.x, REST.y, 21, { density: 0.02, frictionAir: 0.002, friction: 0.1, restitution: 0.2 });
   let cord = null;
-  const world = { characters, phone, isSwinging: false, ticks: 0, calmTicks: 0, turns: 0, stuckAt: 0, caught: null, flung: [], canSnag: !plan.isFinale && Math.random() < SNAG_CHANCE };
+  const world = { characters, phone, isSwinging: false, ticks: 0, stillTicks: 0, calmTicks: 0, turns: 0, stuckAt: 0, caught: null, flung: [], canSnag: !plan.isFinale && Math.random() < SNAG_CHANCE };
   let direction = 0;
   let stuckOn = null;
   let sides = []; // which side of the cord each shelf end was on, a tick ago
@@ -298,10 +302,24 @@ export function createWorld(plan) {
     const isMoving = (body) => body.speed > 0.35 || body.angularSpeed > 0.02;
     const isBusy = world.isSwinging || bodiesLeft().some(isMoving) || characters.some((c) => c.landsAt);
     world.calmTicks = isBusy ? 0 : world.calmTicks + 1;
+
+    // Much fussier than "calm": it notices somebody very slowly tipping over.
+    let isAnybodyMoving = world.isSwinging;
+    for (const character of world.left()) {
+      const { position, angle } = character.body;
+      const last = character.last;
+      if (character.landsAt || !last || Math.hypot(position.x - last.x, position.y - last.y) > 0.05 || Math.abs(angle - last.angle) > 0.0008) isAnybodyMoving = true;
+      character.last = { x: position.x, y: position.y, angle };
+    }
+    world.stillTicks = isAnybodyMoving ? 0 : world.stillTicks + 1;
     return knockedDown;
   };
 
   world.left = () => characters.filter((c) => !c.isDown);
-  world.isSettled = () => world.calmTicks > 8 || (world.ticks > LONGEST_WAIT && !characters.some((c) => c.landsAt));
+  /** Nobody has moved at all for a while, so nobody is about to fall. A villain can jiggle forever, so there is a limit. */
+  world.isStill = () => world.stillTicks > STILL_FOR || (world.ticks > LONGEST_JIGGLE && !isAnybodyFalling());
+  const isAnybodyFalling = () => world.left().some((c) => c.landsAt || c.body.speed > 1);
+  world.isSettled = () =>
+    world.calmTicks > 8 || (world.ticks > LONGEST_WAIT && !world.isSwinging && !isAnybodyFalling()) || world.ticks > GIVE_UP_WAITING;
   return world;
 }

@@ -18,7 +18,7 @@ export const SHORTER = 'That put a knot in the cord, so it is shorter now.';
 /** Read aloud when the cord wraps around a shelf. */
 export const STUCK = 'The cord is all tangled.';
 
-/** Read aloud after four misses in one round, or when the phone cannot reach anybody. */
+/** Read aloud when "Start over" pops up. */
 export const TOO_KNOTTED = 'The cord is too knotted. You can start this round over.';
 
 /** The very end. {name} is the human. */
