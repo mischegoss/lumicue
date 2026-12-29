@@ -1,10 +1,14 @@
 /* Paints one frame of the game. Nothing in here changes the game itself. */
 import { ROAD_HEIGHT, ROW_HEIGHT, SAFE_ROW, START_ROW } from './settings.js';
-import { FROG_COLORS, FROG_JUMPING, FROG_SITTING } from './sprites.js';
+import { BUNDLE, BUNDLE_COLORS, FROG_COLORS, FROG_JUMPING, FROG_SITTING } from './sprites.js';
 import { truckX } from './traffic.js';
 
 const ASPHALT = '#333';
 const YELLOW = '#FFD02E';
+const DOT = 2; // each letter in sprites.js is this many game pixels wide
+const FROG_WIDTH = FROG_SITTING[0].length * DOT;
+const BUNDLE_WIDTH = BUNDLE[0].length * DOT;
+const BUNDLE_HEIGHT = BUNDLE.length * DOT;
 
 /**
  *   frog  { x, y, isJumping }
@@ -17,7 +21,7 @@ export function drawGame(canvas, { trucks, frog, bonk }) {
   trucks.forEach((truck) => drawTruck(pen, width, truck));
 
   const isBlinkedOff = bonk && Math.floor(bonk.timeLeft * 12) % 2 === 1;
-  if (!isBlinkedOff) drawFrog(pen, frog);
+  if (!isBlinkedOff) drawFrog(pen, width, frog);
   if (bonk) drawBonk(pen, width, bonk);
 }
 
@@ -67,19 +71,40 @@ function drawTruck(pen, roadWidth, truck) {
   write(pen, label, facesRight ? x + 4 : x + 18, y + 5, 8, '#111');
 }
 
-function drawFrog(pen, frog) {
-  const picture = frog.isJumping ? FROG_JUMPING : FROG_SITTING;
+function drawFrog(pen, roadWidth, frog) {
   const left = Math.round(frog.x);
   const top = Math.round(frog.y) - (frog.isJumping ? 3 : 0);
+  drawBundle(pen, roadWidth, frog, left, top);
+  drawPicture(pen, frog.isJumping ? FROG_JUMPING : FROG_SITTING, FROG_COLORS, left, top);
+}
 
+/**
+ * The bundle rides on his head. On the last hop it swings down beside him, because there is
+ * no room above the far side. It is only for show: trucks hit the frog, never the bundle.
+ */
+function drawBundle(pen, roadWidth, frog, frogLeft, frogTop) {
+  const setDown = Math.max(0, 1 - (frog.y - SAFE_ROW * ROW_HEIGHT) / ROW_HEIGHT); // 0 carried, 1 on the grass
+  const carriedLeft = frogLeft + (FROG_WIDTH - BUNDLE_WIDTH) / 2;
+  const carriedTop = frogTop + DOT - BUNDLE_HEIGHT;
+  const hasRoomOnRight = frogLeft + FROG_WIDTH + 2 + BUNDLE_WIDTH < roadWidth;
+  const groundLeft = hasRoomOnRight ? frogLeft + FROG_WIDTH + 2 : frogLeft - 2 - BUNDLE_WIDTH;
+  const groundTop = SAFE_ROW * ROW_HEIGHT;
+
+  const left = Math.round(carriedLeft + (groundLeft - carriedLeft) * setDown);
+  const top = Math.round(carriedTop + (groundTop - carriedTop) * setDown);
+  drawPicture(pen, BUNDLE, BUNDLE_COLORS, left, top);
+}
+
+/** Draws a picture from sprites.js with a black outline. */
+function drawPicture(pen, picture, colors, left, top) {
   // Once slightly bigger in black for the outline, then again in color
   for (const outline of [1, 0]) {
     picture.forEach((row, rowNumber) => {
       [...row].forEach((letter, column) => {
         if (letter === '.') return;
-        const size = 2 + outline * 2;
-        const color = outline ? '#111' : FROG_COLORS[letter];
-        fill(pen, color, left + column * 2 - outline, top + rowNumber * 2 - outline, size, size);
+        const size = DOT + outline * 2;
+        const color = outline ? '#111' : colors[letter];
+        fill(pen, color, left + column * DOT - outline, top + rowNumber * DOT - outline, size, size);
       });
     });
   }
