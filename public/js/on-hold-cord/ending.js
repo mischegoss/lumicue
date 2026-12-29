@@ -7,7 +7,7 @@ import { page } from '../on-hold/page.js';
 import { ENDING } from './hold-lines.js';
 
 const HIDE_HELP_KEY = 'lumicue.hide-help';
-let isHelpHidden = wasHelpHidden();
+let isHelpHidden = false;
 
 export const isShowingEnding = () => page.stage.classList.contains('is-over');
 
@@ -16,6 +16,7 @@ export function showEnding() {
   showMessage('');
   page.endingTitle.textContent = 'A REAL HUMAN!';
   page.endingText.textContent = ENDING.replaceAll('{name}', human.name);
+  isHelpHidden ||= wasHelpHidden(); // the home page can hide it too
   page.helpRow.hidden = isHelpHidden;
   page.stage.classList.add('is-over');
   announce(`${page.endingTitle.textContent} ${page.endingText.textContent}`);

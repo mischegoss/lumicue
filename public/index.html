@@ -101,8 +101,9 @@
               >
             </p>
             <p>
-              Some days need more than a game. For those, we’ll <a href="#real-help">show you where to find a real
-              person</a> who can help.
+              But let’s get real: Some days need more than a game. For those, we’ll
+              <a href="#real-help">show you where to find a real person</a> who can help. No nagging, and you can hide
+              the resources at any time.
             </p>
           </div>
           <!-- Three random cards from the game. Only on bigger screens. js/home/sample-cards.js -->
@@ -119,7 +120,7 @@
             <p>Fling the rotary phone to unlock the code, but watch out for tangling cords and piles of paperwork.</p>
             <p>P.S. There is no sound. If you know what a rotary phone is, you’ve heard enough hold music in your lifetime anyhow.</p>
           </div>
-          <iframe name="demo" src="on-hold?v=25" title="Where’s My Code? Playable preview" loading="lazy"></iframe>
+          <iframe name="demo" src="on-hold?v=26" title="Where’s My Code? Playable preview" loading="lazy"></iframe>
         </div>
       </section>
 
@@ -144,6 +145,8 @@
             This isn’t an ad. Nobody pays us to list it, we get nothing if you call, and we’re not part of the Eldercare
             Locator. We just think you should know it exists.
           </p>
+          <!-- js/home/real-help.js -->
+          <button id="hide-real-help" type="button">Hide this for now</button>
         </div>
       </section>
 
@@ -151,7 +154,7 @@
       <section class="signup" id="signup">
         <div class="wrap">
           <div id="signup-questions">
-            <h2>Help us make the next game</h2>
+            <h2 id="signup-title" tabindex="-1">Help us make the next game</h2>
             <p>We’ll also email you when there’s a new game.</p>
             <form id="signup-form" novalidate>
               <div>
