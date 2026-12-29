@@ -39,7 +39,8 @@
 #ending #play-again {
   background: var(--yellow);
 }
-#more-games {
+#more-games,
+#real-help {
   padding: 10px 6px;
   color: #fff;
   font-size: 18px;

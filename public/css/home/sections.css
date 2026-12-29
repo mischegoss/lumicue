@@ -88,6 +88,25 @@
   }
 }
 
+/* Need help in real life? Plain on purpose, so nobody takes it for an ad. */
+.real-help .wrap {
+  max-width: 760px;
+}
+.about a,
+.real-help a {
+  color: var(--green);
+  font-weight: 800;
+  text-underline-offset: 4px;
+}
+.real-help .phone-number {
+  white-space: nowrap;
+}
+.real-help .not-an-ad {
+  margin: 1.4em 0 0;
+  padding-top: 1.2em;
+  border-top: 3px solid var(--ink);
+}
+
 /* privacy promise */
 .promise .wrap {
   max-width: 760px;
@@ -171,6 +190,13 @@ footer p {
   }
   .demo iframe {
     height: clamp(620px, 86vh, 800px);
+  }
+
+  .real-help .wrap {
+    max-width: none;
+  }
+  .real-help p {
+    max-width: 38em;
   }
 
   .promise .wrap {

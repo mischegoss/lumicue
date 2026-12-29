@@ -370,7 +370,8 @@
   #ending button {
     min-height: 44px;
   }
-  #more-games {
+  #more-games,
+  #real-help {
     padding: 4px 6px;
   }
 }

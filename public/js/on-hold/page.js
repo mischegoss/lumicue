@@ -14,6 +14,7 @@ export const page = {
   playAgain: byId('play-again'),
   share: byId('share'),
   moreGames: byId('more-games'),
+  realHelp: byId('real-help'),
   shareNote: byId('share-note'),
   announcer: byId('announcer'), // read aloud by screen readers
 };
