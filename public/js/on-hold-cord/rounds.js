@@ -38,7 +38,7 @@ export const ROUNDS = [
     title: 'The old email',
     says: '“Code sent to old, random email!”',
     oddball: 'sock',
-    shelves: [{ x: 200, y: 490, width: 146 }, HIGH_RIGHT, LOW_LEFT],
+    shelves: [{ x: 200, y: 500, width: 146 }, HIGH_RIGHT, LOW_LEFT],
     who: [
       { name: 'flipPhone', x: 165, on: 0 },
       { name: 'laptop', x: 235, on: 0 },
@@ -50,7 +50,7 @@ export const ROUNDS = [
     title: 'The expired code',
     says: '“The code expired after 1 minute!”',
     oddball: 'toast',
-    shelves: [{ x: 200, y: 500, width: 84 }, LOW_RIGHT, HIGH_LEFT],
+    shelves: [{ x: 200, y: 500, width: 110 }, LOW_RIGHT, HIGH_LEFT],
     who: [
       { name: 'calendar', x: 200, on: 0 },
       { name: 'alarmClock', x: 200, on: 0, up: 1 },
@@ -76,7 +76,7 @@ export const ROUNDS = [
     title: 'The robot test',
     says: '“Now prove you’re not a robot!”',
     oddball: 'banana',
-    shelves: [{ x: 200, y: 500, width: 118 }, HIGH_RIGHT, LOW_LEFT],
+    shelves: [{ x: 200, y: 500, width: 146 }, HIGH_RIGHT, LOW_LEFT],
     who: [
       { name: 'trafficLight', x: 169, on: 0 },
       { name: 'trafficLight', x: 231, on: 0 },

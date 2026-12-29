@@ -11,7 +11,8 @@ const { Worker, isMainThread, parentPort, workerData } = require('worker_threads
 const path = require('path');
 const { pathToFileURL } = require('url');
 const GAMES = Number(process.argv[2]) || 100;
-const TOO_MANY_KNOTS = 4; // the same as in main.js
+const TOO_MANY_KNOTS = 4; // these two are the same as in main.js
+const EXTRA_MISSES = 2;
 const GIVE_UP = 40; // swings
 
 const load = (name) => import(pathToFileURL(path.join(__dirname, '../public/js/on-hold-cord', name)));
@@ -53,12 +54,14 @@ async function playRound(number) {
     for (let g = 0; g < GAMES; g++) {
       let world = setUp();
       let knots = 0;
+      let extraMisses = 0;
       let swings = 0;
       let startedOver = false;
       while (world.left().length && swings < GIVE_UP) {
-        if (knots === TOO_MANY_KNOTS || !world.left().some(({ body }) => canReach(body.position, knots))) {
+        if (extraMisses === EXTRA_MISSES || !world.left().some(({ body }) => canReach(body.position, knots))) {
           world = setUp();
           knots = 0;
+          extraMisses = 0;
           startedOver = true;
         }
         const before = world.left().length;
@@ -68,7 +71,10 @@ async function playRound(number) {
           flung += world.flung.length;
         } while (!world.isSettled());
         swings += 1;
-        if (!world.wasStuck && world.left().length === before) knots += 1;
+        if (!world.wasStuck && world.left().length === before) {
+          if (knots === TOO_MANY_KNOTS) extraMisses += 1;
+          else knots += 1;
+        }
       }
       counts.push(world.left().length ? Infinity : swings);
       if (startedOver) gamesStartedOver += 1;
