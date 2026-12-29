@@ -595,6 +595,7 @@ function adjustForHomePage() {
   if (window.name !== 'demo') return;
   document.documentElement.classList.add('is-in-page');
   page.moreGames.target = '_parent';
+  page.realHelp.target = '_parent';
 }
 
 /* ---------- the start button ---------- */

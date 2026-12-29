@@ -53,6 +53,8 @@ firestore.rules           Who can write to the database, and what
 
 **Change the words.** Each round shows one line, in `js/on-hold-cord/rounds.js`. The ending is in `js/on-hold-cord/hold-lines.js`.
 
+**Change the real help section.** It is in `index.html`, under "Need help in real life?", and the game's ending links to it. It must never read like an ad. Check the phone number and hours at [eldercare.acl.gov](https://eldercare.acl.gov/) now and then. It says nobody pays us, so if LumiCue ever gets a sponsor, change those words first.
+
 **Add more paperwork.** Add a drawing to `PAPERWORK` in `js/on-hold-cord/things.js`. Keep at least eight.
 
 **Change how often the cord catches on a shelf.** Edit `SNAG_CHANCE` in `js/on-hold-cord/physics.js`. 0 means never.

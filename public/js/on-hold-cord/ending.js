@@ -27,7 +27,7 @@ export function hideEnding() {
 /** Stands the human behind the heap, as big as the space under the buttons allows. */
 function addHuman(human) {
   const codeTop = parseFloat(page.code.style.top);
-  const room = codeTop - page.moreGames.getBoundingClientRect().bottom - 4;
+  const room = codeTop - page.realHelp.getBoundingClientRect().bottom - 4;
   const size = Math.min(330, innerWidth * 0.8, Math.max(100, room));
   const element = document.createElement('div');
   element.id = 'human';
