@@ -18,6 +18,7 @@ public/
   js/home/
     main.js               Starts everything on the home page
     signup-form.js        The "Let us know" form
+    real-help.js          Hides the "Need help in real life?" section if people ask
     save-signup.js        Sends the form to Firestore
     sample-cards.js       The three cards beside "What is LumiCue?" on big screens
     frog/                 The frog game
@@ -53,7 +54,7 @@ firestore.rules           Who can write to the database, and what
 
 **Change the words.** Each round shows one line, in `js/on-hold-cord/rounds.js`. The ending is in `js/on-hold-cord/hold-lines.js`.
 
-**Change the real help section.** It is in `index.html`, under "Need help in real life?", and the game's ending links to it. It must never read like an ad. Check the phone number and hours at [eldercare.acl.gov](https://eldercare.acl.gov/) now and then. It says nobody pays us, so if LumiCue ever gets a sponsor, change those words first.
+**Change the real help section.** It is in `index.html`, under "Need help in real life?", and the game's ending links to it. People can hide it for one visit (`js/home/real-help.js`). It must never read like an ad. Check the phone number and hours at [eldercare.acl.gov](https://eldercare.acl.gov/) now and then. It says nobody pays us, so if LumiCue ever gets a sponsor, change those words first.
 
 **Add more paperwork.** Add a drawing to `PAPERWORK` in `js/on-hold-cord/things.js`. Keep at least eight.
 
