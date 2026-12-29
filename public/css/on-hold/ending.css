@@ -46,6 +46,26 @@
   font-size: 18px;
   text-underline-offset: 4px;
 }
+/* The help link, and the choice not to see it again this visit */
+#help-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 -16px;
+  white-space: nowrap;
+}
+#help-row[hidden] {
+  display: none;
+}
+#ending #hide-help {
+  width: auto;
+  min-height: 40px;
+  padding: 4px 6px;
+  border-radius: 8px;
+  background: none;
+  color: #fff;
+  font-size: 15px;
+}
 #share-note {
   min-height: 24px;
   font-size: 18px;

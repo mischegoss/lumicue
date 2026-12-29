@@ -6,6 +6,9 @@ import { announce, showMessage } from '../on-hold/messages.js';
 import { page } from '../on-hold/page.js';
 import { ENDING } from './hold-lines.js';
 
+const HIDE_HELP_KEY = 'lumicue.hide-help';
+let isHelpHidden = wasHelpHidden();
+
 export const isShowingEnding = () => page.stage.classList.contains('is-over');
 
 export function showEnding() {
@@ -13,6 +16,7 @@ export function showEnding() {
   showMessage('');
   page.endingTitle.textContent = 'A REAL HUMAN!';
   page.endingText.textContent = ENDING.replaceAll('{name}', human.name);
+  page.helpRow.hidden = isHelpHidden;
   page.stage.classList.add('is-over');
   announce(`${page.endingTitle.textContent} ${page.endingText.textContent}`);
   addHuman(human);
@@ -24,10 +28,33 @@ export function hideEnding() {
   page.shareNote.textContent = '';
 }
 
+/** Puts the help link away until the next visit. It is always on the home page too. */
+export function hideHelp() {
+  isHelpHidden = true;
+  try {
+    // The browser forgets this when the tab closes, so it lasts for one visit
+    sessionStorage.setItem(HIDE_HELP_KEY, 'yes');
+  } catch {
+    // Saving is blocked. It stays hidden until the page is loaded again.
+  }
+  page.helpRow.hidden = true;
+  page.playAgain.focus({ preventScroll: true, focusVisible: false });
+  announce('The help link is hidden for this visit.');
+}
+
+function wasHelpHidden() {
+  try {
+    return sessionStorage.getItem(HIDE_HELP_KEY) === 'yes';
+  } catch {
+    return false;
+  }
+}
+
 /** Stands the human behind the heap, as big as the space under the buttons allows. */
 function addHuman(human) {
   const codeTop = parseFloat(page.code.style.top);
-  const room = codeTop - page.realHelp.getBoundingClientRect().bottom - 4;
+  const lowestLink = isHelpHidden ? page.moreGames : page.helpRow;
+  const room = codeTop - lowestLink.getBoundingClientRect().bottom - 4;
   const size = Math.min(330, innerWidth * 0.8, Math.max(100, room));
   const element = document.createElement('div');
   element.id = 'human';

@@ -374,6 +374,9 @@
   #real-help {
     padding: 4px 6px;
   }
+  #ending #hide-help {
+    min-height: 32px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
