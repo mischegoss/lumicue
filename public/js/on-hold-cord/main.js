@@ -8,9 +8,11 @@
  *   1. The phone line gives you an excuse, and characters sit on shelves.  rounds.js
  *   2. The player pulls the phone back on its cord and lets go.            cord.js
  *   3. It swings out and back, and knocks down who it hits.                physics.js
+ *      On the way, the cord flings people onto other shelves.
  *   4. Everybody down? You win a number. If it is an 8, then 7 pieces of
  *      paperwork and 1 duck jump out.                                      passcode.js, things.js
- * You cannot lose. Every miss puts a knot in the cord, and after a few of them
+ * You cannot lose. But every miss puts a knot in the cord, and every knot makes it shorter, so soon
+ * the phone cannot reach the lower shelves. When it cannot reach anybody, or the cord is a mess,
  * a "Start over" button offers to untangle it.
  * Then you dial the whole code on a giant rotary phone, everything goes flying,  dial.js
  * and a real human picks up.                                               ending.js
@@ -23,9 +25,9 @@ import { shareResult } from '../on-hold/share.js';
 import { drawPhone, listenForPulls } from './cord.js';
 import { createDial } from './dial.js';
 import { hideEnding, hideHelp, isShowingEnding, showEnding } from './ending.js';
-import { MISSES, STUCK, TOO_KNOTTED } from './hold-lines.js';
+import { MISSES, SHORTER, STUCK, TOO_KNOTTED } from './hold-lines.js';
 import { countOut, drawCode, explode, newCode, lockCode } from './passcode.js';
-import { createWorld, HOOK, pullTo, REST, STEP } from './physics.js';
+import { canReach, createWorld, HOOK, pullTo, REST, STEP } from './physics.js';
 import { FINALE, ROUNDS } from './rounds.js';
 
 const SAVE_KEY = 'lumicue.wheres-my-code';
@@ -42,6 +44,7 @@ const TEASE_TIME = 1300;
 const LAUGH_TIME = 2400;
 const DANCE_EVERY = [5000, 8000];
 const DANCE_TIME = 2800;
+const MISSES_BEFORE_HELP = 2; // in a row, and then the hand shows a better swing
 const MOVE_CHANCE = 0.6; // how often a dancer lands somewhere new
 const HOP_TIME = 480;
 const CRY_TIME = 3000; // in the big finish, how long each one gets to be the big crier
@@ -55,7 +58,7 @@ let { code, won } = loadPlace(); // the five numbers, and the ones unlocked so f
 let roundNumber = won.length;
 let hasStarted = false; // true once the start button is pressed
 let isNewCall = !won.length; // the locking scene plays once, at the start of a call
-let knots = 0; // how tangled the cord is. Every miss adds one.
+let knots = 0; // how tangled the cord is. Every miss adds one, and each one makes the cord shorter.
 let untangleAt = 0; // when the phone started spinning the knots out
 
 /* ---------- starting ---------- */
@@ -64,7 +67,7 @@ function startRound() {
   const plan = ROUNDS[roundNumber] ?? FINALE;
   hideEnding();
   hideHint();
-  page.stage.classList.remove('is-knotted', 'is-beaten', 'is-winning', 'is-exploding', 'is-whirling', 'is-ganging-up', 'is-locking');
+  page.stage.classList.remove('is-knotted', 'is-out-of-reach', 'is-beaten', 'is-winning', 'is-exploding', 'is-whirling', 'is-ganging-up', 'is-locking');
   page.stage.classList.toggle('is-finale', Boolean(plan.isFinale));
   page.cardArea.textContent = '';
   page.effects.textContent = '';
@@ -72,6 +75,7 @@ function startRound() {
   Object.assign(round, {
     plan,
     world: createWorld(plan),
+    missesInARow: 0,
     phase: 'watching', // beginRound changes it. watching, aiming, swinging, dialing or won
     heldAt: null, // where the player is holding the phone
     hint: null, // the pull that the demo hand shows
@@ -105,7 +109,7 @@ function beginRound() {
   const now = performance.now();
   Object.assign(round, {
     phase: 'aiming',
-    hintFrom: now + (roundNumber === 0 ? 1800 : 6000),
+    hintFrom: now + (roundNumber === 0 ? 1800 : 10000),
     teaseAt: now + 500,
     danceAt: now + 4300,
   });
@@ -256,16 +260,21 @@ function afterSwing() {
   const left = round.world.left().length;
   const isMiss = left === round.standingBefore && !round.world.wasStuck; // the cord catching is not your fault
   round.phase = 'aiming';
-  round.hint = helpfulPull();
-  round.hintFrom = performance.now() + (isMiss ? 1800 : 6000);
+  round.missesInARow = isMiss ? round.missesInARow + 1 : 0;
+  round.hintFrom = performance.now() + (round.missesInARow >= MISSES_BEFORE_HELP ? 1800 : 10000);
   if (isMiss) {
     knots = Math.min(TOO_MANY_KNOTS, knots + 1);
     everybodyLaughs();
-    if (knots === TOO_MANY_KNOTS) offerToStartOver();
   }
-  const tip = knots === TOO_MANY_KNOTS ? TOO_KNOTTED : whatWentWrong();
-  announce(`${isMiss ? tip : ''} ${left} still up.`);
+  round.hint = helpfulPull();
+  const isTooKnotted = knots === TOO_MANY_KNOTS || !reachable().length;
+  if (isTooKnotted) offerToStartOver();
+  const tip = isTooKnotted ? TOO_KNOTTED : isMiss ? `${whatWentWrong()} ${SHORTER}` : '';
+  announce(`${tip} ${left} still up.`);
 }
+
+/** Everybody the phone can still get to, with all these knots in the cord. */
+const reachable = () => round.world.left().filter(({ body }) => canReach(body.position, knots));
 
 function everybodyLaughs() {
   const now = performance.now();
@@ -314,19 +323,23 @@ function cry(now) {
 function hopSomewhereNew(dancer, now) {
   for (const { character, fromX, fromY } of round.world.changePerch(dancer)) character.hop = { fromX, fromY, startedAt: now };
   round.hint = helpfulPull();
+  if (!reachable().length) offerToStartOver();
 }
 
 /** Where to draw somebody. In the middle of a hop, that is partway between the old perch and the new one. */
 function whereIs({ body, hop }, now) {
   const { x, y } = body.position;
   const left = hop ? 1 - (now - hop.startedAt) / HOP_TIME : 0;
-  if (left <= 0) return { x, y };
-  return { x: x + (hop.fromX - x) * left, y: y + (hop.fromY - y) * left - Math.sin(left * Math.PI) * 55 };
+  if (left <= 0) return { x, y, angle: body.angle };
+  // Flung by the cord? Then they tumble on the way.
+  const angle = body.angle * (1 - left) + (hop.isFlung ? Math.PI * 2 * (1 - left) : 0);
+  return { angle, x: x + (hop.fromX - x) * left, y: y + (hop.fromY - y) * left - Math.sin(left * Math.PI) * 55 };
 }
 
-/** A pull that should hit whoever is lowest: enough cord to reach them, from the other side. */
+/** A pull that should hit the lowest one in reach: enough cord to get to them, from the other side. */
 function helpfulPull() {
-  const spots = round.world.left().map(({ body }) => ({ x: body.position.x - HOOK.x, y: body.position.y - HOOK.y }));
+  const targets = reachable().length ? reachable() : round.world.left();
+  const spots = targets.map(({ body }) => ({ x: body.position.x - HOOK.x, y: body.position.y - HOOK.y }));
   const lowest = spots.reduce((low, spot) => (spot.y > low.y ? spot : low));
   const cord = Math.hypot(lowest.x, lowest.y);
   const across = Math.min(150, cord * 0.85) * (lowest.x < 0 ? 1 : -1);
@@ -336,6 +349,8 @@ function helpfulPull() {
 /** The cord is a mess. You can untangle it and try the round again, or ignore this and keep swinging. */
 function offerToStartOver() {
   page.stage.classList.add('is-knotted');
+  // Nobody left to swing at? Then it is the only thing to do, so it goes in the middle.
+  page.stage.classList.toggle('is-out-of-reach', !reachable().length);
   showBigButton('Start over');
 }
 
@@ -452,6 +467,10 @@ function tick() {
   const { world } = round;
   const wasStuck = world.stuckAt > 0;
   world.step().forEach(knockDown);
+  for (const { character, fromX, fromY } of world.flung) {
+    character.hop = { fromX, fromY, startedAt: performance.now(), isFlung: true };
+    navigator.vibrate?.(10);
+  }
   if (world.stuckAt && !wasStuck) {
     announce(STUCK);
     navigator.vibrate?.([20, 60, 20, 60, 20]);
@@ -459,7 +478,7 @@ function tick() {
   if (round.phase === 'won' || round.plan.isFinale) return;
   // Even a character that wobbles off late counts.
   if (!world.left().length) {
-    page.stage.classList.remove('is-knotted');
+    page.stage.classList.remove('is-knotted', 'is-out-of-reach');
     win();
   } else if (round.phase === 'swinging' && world.isSettled()) {
     afterSwing();
@@ -476,10 +495,10 @@ function drawCharacters(now) {
       element.remove();
       continue;
     }
-    const { x, y } = whereIs(character, now);
+    const { x, y, angle } = whereIs(character, now);
     element.style.width = `${width}px`;
     element.style.height = `${height}px`;
-    element.style.transform = `translate(${left + x * scale - width / 2}px,${top + y * scale - height / 2}px) rotate(${body.angle}rad)`;
+    element.style.transform = `translate(${left + x * scale - width / 2}px,${top + y * scale - height / 2}px) rotate(${angle}rad)`;
     const far = Math.hypot(shown.x - x, shown.y - y) || 1;
     const isSad = Boolean(round.plan.isFinale);
     const isScared = !isSad && (body.speed > 1.2 || (round.world.isSwinging && far < 130));
@@ -554,13 +573,13 @@ function hintSpot(now) {
   else if (progress >= 0.6 && progress < 0.72) amount = 1;
   const isHolding = progress < 0.72;
   const { x: pullX, y: pullY } = round.hint;
-  const spot = pullTo(pullX * amount, pullY * amount);
+  const spot = pullTo(pullX * amount, pullY * amount, knots);
   if (isHolding) moveHand(spot);
   page.hintHand.classList.toggle('is-showing', isHolding);
   if (isHolding) return spot;
   // Let go: a quick pretend swing, fading back to the middle
   const after = (progress - 0.72) / 0.28;
-  return pullTo(pullX * Math.cos(after * Math.PI * 1.5) * (1 - after), pullY * (1 - after));
+  return pullTo(pullX * Math.cos(after * Math.PI * 1.5) * (1 - after), pullY * (1 - after), knots);
 }
 
 function hideHint() {
@@ -630,6 +649,7 @@ showStartButton();
 listenForPulls({
   canPull: () => round.phase === 'aiming',
   getScale: () => view.scale,
+  getKnots: () => (untangleAt ? 0 : knots), // they are already spinning out
   onPull(spot) {
     hideHint();
     round.heldAt = spot;

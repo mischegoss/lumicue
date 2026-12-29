@@ -13,9 +13,13 @@ export const CHARACTER_SIZE = 66;
 export const SMALLEST_PULL = 24; // sideways. Anything less is a tap or a change of mind.
 
 const LONGEST_CORD = 300;
+const KNOT_COST = 32; // how much cord each knot uses up. Three knots, and the bottom shelf is out of reach.
+const PHONE_REACH = 35; // the phone can still clip somebody this far past the end of the cord
 const SHORTEST_CORD = 60;
 const SWING_POWER = 0.085; // speed for each step you pull sideways
 const GRAVITY = 0.277;
+const FLING_TIME = 29; // ticks in the air, after the cord hits somebody
+const CORD_REACH = 60; // the cord only hits people at least this far above the phone. Lower ones get the phone itself.
 const STUCK_FOR = 60; // ticks
 const SNAG_CHANCE = 0.6; // rolled once a round. 0 means the cord never catches on a shelf.
 const WHIP_SPEED = 8; // how fast the phone whips around once the cord catches
@@ -23,12 +27,18 @@ const SHORTEST_WHIP = 34; // with less loose cord than this, it slips off instea
 const JOLT = 4.5; // how hard the shelf shakes when the phone comes loose
 const LONGEST_WAIT = 300; // ticks before we stop waiting for things to settle
 
-/** Where the phone goes when it is pulled this far. The cord only stretches so much. */
-export function pullTo(pullX, pullY) {
+/** How far the cord stretches with this many knots in it. */
+export const longestCord = (knots) => LONGEST_CORD - KNOT_COST * knots;
+
+/** Can a phone with this many knots in its cord still hit somebody here? */
+export const canReach = ({ x, y }, knots) => Math.hypot(x - HOOK.x, y - HOOK.y) <= longestCord(knots) + PHONE_REACH;
+
+/** Where the phone goes when it is pulled this far. The cord only stretches so much, and less with knots in it. */
+export function pullTo(pullX, pullY, knots = 0) {
   const x = Math.max(24, Math.min(376, REST.x + pullX)) - HOOK.x;
   const y = Math.max(-20, REST.y + pullY - HOOK.y);
   const length = Math.hypot(x, y) || 1;
-  const fixed = Math.max(SHORTEST_CORD, Math.min(LONGEST_CORD, length)) / length;
+  const fixed = Math.max(SHORTEST_CORD, Math.min(longestCord(knots), length)) / length;
   return { x: HOOK.x + x * fixed, y: HOOK.y + y * fixed };
 }
 
@@ -52,12 +62,19 @@ export function createWorld(plan) {
     });
     return { name, width, height, body, perch: { x, y, isStacked: up > 0 }, isDown: false, isGone: false };
   });
+  // Everywhere somebody can stand: where they all began, and the middle of each empty shelf
+  const perches = [
+    ...characters.map((c) => c.perch),
+    ...plan.shelves
+      .filter((_, i) => !plan.who.some(({ on }) => on === i))
+      .map(({ x, y }) => ({ x, y: y - CHARACTER_SIZE / 2, isStacked: false })),
+  ];
   Composite.add(engine.world, [wall(-50), wall(450), ...shelves, ...characters.map((c) => c.body)]);
 
   // The phone swings in front of the shelves and walls. It only bumps into characters, but its cord can catch.
   const phone = Bodies.circle(REST.x, REST.y, 21, { density: 0.02, frictionAir: 0.002, friction: 0.1, restitution: 0.2 });
   let cord = null;
-  const world = { characters, phone, isSwinging: false, ticks: 0, calmTicks: 0, turns: 0, stuckAt: 0, caught: null, canSnag: !plan.isFinale && Math.random() < SNAG_CHANCE };
+  const world = { characters, phone, isSwinging: false, ticks: 0, calmTicks: 0, turns: 0, stuckAt: 0, caught: null, flung: [], canSnag: !plan.isFinale && Math.random() < SNAG_CHANCE };
   let direction = 0;
   let stuckOn = null;
   let sides = []; // which side of the cord each shelf end was on, a tick ago
@@ -122,21 +139,76 @@ export function createWorld(plan) {
     world.reelIn();
   };
 
+  const isAt = (body, { x, y }) => Math.abs(body.position.x - x) < CHARACTER_SIZE * 1.05 && Math.abs(body.position.y - y) < CHARACTER_SIZE * 0.8;
+  const isSteady = ({ body, landsAt }) => !landsAt && body.speed < 0.3 && Math.abs(Math.sin(body.angle)) < 0.1;
+
+  /** Room to land here? Not on top of anybody, or halfway through a shelf. */
+  const isClear = (spot) =>
+    !world.left().some(({ body }) => isAt(body, spot)) &&
+    !plan.shelves.some(
+      (shelf) =>
+        Math.abs(shelf.x - spot.x) < (shelf.width + CHARACTER_SIZE) / 2 &&
+        spot.y + CHARACTER_SIZE / 2 > shelf.y + 2 &&
+        spot.y - CHARACTER_SIZE / 2 < shelf.y + 14,
+    );
+
+  /**
+   * The cord sweeps across the shelves too. It is too light to knock anybody down, but it sends
+   * them flying: to another shelf, or onto somebody's head. Some of them land upside down.
+   */
+  const whipWithCord = () => {
+    for (const character of world.left()) {
+      const { body } = character;
+      const before = character.sideOfCord;
+      character.sideOfCord = sideOfCord(body.position);
+      if (!phone.isSolid || world.caught || character.wasFlung || !before || before === character.sideOfCord) continue;
+      const cordLength = Math.hypot(phone.position.x - HOOK.x, phone.position.y - HOOK.y);
+      if (Math.hypot(body.position.x - HOOK.x, body.position.y - HOOK.y) > cordLength - CORD_REACH) continue;
+      // Behind the hook, there is no cord to be hit by
+      if ((body.position.x - HOOK.x) * (phone.position.x - HOOK.x) + (body.position.y - HOOK.y) * (phone.position.y - HOOK.y) < 0) continue;
+      const { x, y } = body.position;
+      const isHoldingSomebodyUp = world.left().some((other) => other !== character && isAt(other.body, { x, y: y - CHARACTER_SIZE }));
+      if (!isSteady(character) || isHoldingSomebodyUp) continue;
+      const heads = world
+        .left()
+        .filter((other) => other !== character && isSteady(other))
+        .map((other) => ({ x: other.body.position.x, y: other.body.position.y - CHARACTER_SIZE }));
+      const spots = [...perches.filter((perch) => !perch.isStacked), ...heads].filter((spot) => isClear(spot));
+      if (!spots.length) continue;
+      const spot = spots[Math.floor(Math.random() * spots.length)];
+      Composite.remove(engine.world, body);
+      Body.setPosition(body, { x: spot.x, y: spot.y });
+      Body.setAngle(body, Math.random() < 0.5 ? Math.PI : 0);
+      Body.setVelocity(body, { x: 0, y: 0 });
+      Body.setAngularVelocity(body, 0);
+      Object.assign(character, { wasFlung: true, landsAt: world.ticks + FLING_TIME });
+      world.flung.push({ character, fromX: x, fromY: y });
+    }
+  };
+
+  /** Back on their feet, or their heads. If the phone is in the way, they hang in the air until it has gone by. */
+  const landTheFlung = () => {
+    for (const character of characters) {
+      const { body, landsAt } = character;
+      if (!landsAt || world.ticks < landsAt) continue;
+      const isInTheWay = world.isSwinging && Math.hypot(phone.position.x - body.position.x, phone.position.y - body.position.y) < 75;
+      if (isInTheWay) continue;
+      character.landsAt = 0;
+      Composite.add(engine.world, body);
+    }
+  };
+
   /**
    * Somebody finds a new perch: an empty one, or they trade places with a friend.
    * Gives back everybody who moved, and where they were.
    */
   world.changePerch = (character) => {
-    const isAt = (body, { x, y }) => Math.abs(body.position.x - x) < CHARACTER_SIZE * 1.05 && Math.abs(body.position.y - y) < CHARACTER_SIZE * 0.8;
-    const isSteady = ({ body }) => body.speed < 0.3 && Math.abs(Math.sin(body.angle)) < 0.1;
     if (!isSteady(character)) return [];
     const everybodyElse = world.left().filter((other) => other !== character);
     const friends = everybodyElse.filter(isSteady);
     const { x, y } = character.body.position;
     const isHoldingSomebodyUp = everybodyElse.some(({ body }) => isAt(body, { x, y: y - CHARACTER_SIZE }));
-    const emptyPerches = characters
-      .map((other) => other.perch)
-      .filter((perch) => !perch.isStacked && !world.left().some(({ body }) => isAt(body, perch)));
+    const emptyPerches = perches.filter((perch) => !perch.isStacked && !world.left().some(({ body }) => isAt(body, perch)));
     const choices = [...friends, ...(isHoldingSomebodyUp ? [] : emptyPerches)];
     if (!choices.length) return [];
     const choice = choices[Math.floor(Math.random() * choices.length)];
@@ -155,7 +227,7 @@ export function createWorld(plan) {
     return [put(character, theirs.spot, theirs.angle), put(choice, mine.spot, mine.angle)];
   };
 
-  const bodiesLeft = () => world.left().map((c) => c.body);
+  const bodiesLeft = () => world.left().filter((c) => !c.landsAt).map((c) => c.body);
   const setSolid = (isSolid) => {
     phone.isSolid = isSolid;
     phone.collisionFilter.mask = isSolid ? 1 : 0;
@@ -176,6 +248,7 @@ export function createWorld(plan) {
     Composite.add(engine.world, [phone, cord]);
     Object.assign(world, { isSwinging: true, ticks: 0, calmTicks: 0, turns: 0, stuckAt: 0 });
     sides = [];
+    characters.forEach((c) => Object.assign(c, { sideOfCord: 0, wasFlung: false }));
     world.caught = null;
   };
 
@@ -196,6 +269,8 @@ export function createWorld(plan) {
     if (world.isSwinging && !world.stuckAt && !phone.isSolid && !Query.collides(phone, bodiesLeft()).length) setSolid(true);
     Engine.update(engine, STEP);
     world.ticks += 1;
+    world.flung = []; // whoever the cord hit this tick, and where they were
+    landTheFlung();
 
     const knockedDown = characters.filter((c) => !c.isDown && c.body.position.y > DOWN_Y);
     knockedDown.forEach((c) => (c.isDown = true));
@@ -210,7 +285,10 @@ export function createWorld(plan) {
       if (world.ticks - world.stuckAt > STUCK_FOR) yankLoose();
     } else if (world.isSwinging) {
       if (world.caught) whipAround();
-      else catchOnShelf();
+      else {
+        whipWithCord();
+        catchOnShelf();
+      }
       if (!world.caught && phone.velocity.x * direction < -0.4) {
         direction = -direction;
         world.turns += 1;
@@ -218,12 +296,12 @@ export function createWorld(plan) {
       if (!world.caught && (world.turns >= 2 || world.ticks > LONGEST_WAIT - 60)) world.reelIn();
     }
     const isMoving = (body) => body.speed > 0.35 || body.angularSpeed > 0.02;
-    const isBusy = world.isSwinging || bodiesLeft().some(isMoving);
+    const isBusy = world.isSwinging || bodiesLeft().some(isMoving) || characters.some((c) => c.landsAt);
     world.calmTicks = isBusy ? 0 : world.calmTicks + 1;
     return knockedDown;
   };
 
   world.left = () => characters.filter((c) => !c.isDown);
-  world.isSettled = () => world.calmTicks > 8 || world.ticks > LONGEST_WAIT;
+  world.isSettled = () => world.calmTicks > 8 || (world.ticks > LONGEST_WAIT && !characters.some((c) => c.landsAt));
   return world;
 }

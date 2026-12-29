@@ -45,7 +45,7 @@ public/
     art/                    The drawings, one file per character
     (everything else)       One job per file, explained at the top
 
-tools/test-rounds.cjs     Plays the game hundreds of times to check how hard each round is
+tools/test-rounds.cjs     Plays each round many times to check how hard it is
 
 firebase.json             Hosting settings
 firestore.rules           Who can write to the database, and what
@@ -58,6 +58,8 @@ firestore.rules           Who can write to the database, and what
 **Change the list of helplines.** It is in `help.html`, one card each, with the rules for adding one at the top. It must never read like an ad. Check the numbers and hours now and then. It says nobody pays us, so if LumiCue ever gets a sponsor, change those words first. The home page section that points to it can be hidden for one visit (`js/home/real-help.js`).
 
 **Add more paperwork.** Add a drawing to `PAPERWORK` in `js/on-hold-cord/things.js`. Keep at least eight.
+
+**Make the game easier or harder.** Edit `KNOT_COST` in `js/on-hold-cord/physics.js`. It is how much shorter the cord gets with each miss. Then run `node tools/test-rounds.cjs`.
 
 **Change how often the cord catches on a shelf.** Edit `SNAG_CHANCE` in `js/on-hold-cord/physics.js`. 0 means never.
 
