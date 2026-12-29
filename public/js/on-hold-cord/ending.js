@@ -29,7 +29,7 @@ export function hideEnding() {
   page.shareNote.textContent = '';
 }
 
-/** Puts the help link away until the next visit. It is always on the home page too. */
+/** Puts the help link away until the next visit. The list itself, help.html, is always there. */
 export function hideHelp() {
   isHelpHidden = true;
   try {

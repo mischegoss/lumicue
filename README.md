@@ -9,6 +9,7 @@ It is plain HTML, CSS and JavaScript. There is nothing to install and no build s
 ```
 public/
   index.html              The home page
+  help.html               The list of helplines for caregivers
   on-hold.html            The Where's My Code? game (also shown inside the home page)
 
   css/home/               Home page styles: base, frog, sections, sample-cards, form
@@ -54,7 +55,7 @@ firestore.rules           Who can write to the database, and what
 
 **Change the words.** Each round shows one line, in `js/on-hold-cord/rounds.js`. The ending is in `js/on-hold-cord/hold-lines.js`.
 
-**Change the real help section.** It is in `index.html`, under "Need help in real life?", and the game's ending links to it. People can hide it for one visit (`js/home/real-help.js`). It must never read like an ad. Check the phone number and hours at [eldercare.acl.gov](https://eldercare.acl.gov/) now and then. It says nobody pays us, so if LumiCue ever gets a sponsor, change those words first.
+**Change the list of helplines.** It is in `help.html`, one card each, with the rules for adding one at the top. It must never read like an ad. Check the numbers and hours now and then. It says nobody pays us, so if LumiCue ever gets a sponsor, change those words first. The home page section that points to it can be hidden for one visit (`js/home/real-help.js`).
 
 **Add more paperwork.** Add a drawing to `PAPERWORK` in `js/on-hold-cord/things.js`. Keep at least eight.
 
