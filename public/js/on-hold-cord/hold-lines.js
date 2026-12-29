@@ -12,11 +12,14 @@ export const MISSES = {
   tooWeak: 'Too gentle. Pull way out to the side.',
 };
 
+/** Read aloud with the tip above. */
+export const SHORTER = 'That put a knot in the cord, so it is shorter now.';
+
 /** Read aloud when the cord wraps around a shelf. */
 export const STUCK = 'The cord is all tangled.';
 
-/** Read aloud after four misses in one round. */
-export const TOO_KNOTTED = 'The cord is full of knots. You can start this round over.';
+/** Read aloud after four misses in one round, or when the phone cannot reach anybody. */
+export const TOO_KNOTTED = 'The cord is too knotted. You can start this round over.';
 
 /** The very end. {name} is the human. */
 export const ENDING = '{name} says “Thanks for holding! What’s your code?”';

@@ -68,10 +68,11 @@ export function drawPhone(x, y, { knots = 0, spin = 0, caught = null } = {}) {
  * Listens for one finger, the mouse, or the keyboard.
  *   canPull()     is it the player's turn?
  *   getScale()    how much the picture is zoomed
+ *   getKnots()    how many knots are in the cord. They make it shorter.
  *   onPull(spot)  the phone is being held at this spot ("null" means they changed their mind)
  *   onLetGo(spot)
  */
-export function listenForPulls({ canPull, getScale, onPull, onLetGo }) {
+export function listenForPulls({ canPull, getScale, getKnots, onPull, onLetGo }) {
   const grab = byId('grab');
   let drag = null;
   let keys = null; // the pull, when it is set by arrow keys
@@ -104,7 +105,7 @@ export function listenForPulls({ canPull, getScale, onPull, onLetGo }) {
     if (event.pointerId !== drag?.id) return;
     drag.x = (event.clientX - drag.startX) / getScale();
     drag.y = (event.clientY - drag.startY) / getScale();
-    onPull(pullTo(drag.x, drag.y));
+    onPull(pullTo(drag.x, drag.y, getKnots()));
   });
 
   const letGo = (event) => {
@@ -112,7 +113,7 @@ export function listenForPulls({ canPull, getScale, onPull, onLetGo }) {
     const { x, y } = drag;
     drag = null;
     if (event.type === 'pointercancel' || Math.abs(x) < SMALLEST_PULL) onPull(null);
-    else onLetGo(pullTo(x, y));
+    else onLetGo(pullTo(x, y, getKnots()));
   };
   addEventListener('pointerup', letGo);
   addEventListener('pointercancel', letGo);
@@ -125,11 +126,11 @@ export function listenForPulls({ canPull, getScale, onPull, onLetGo }) {
     if (!canPull() || drag || (isLettingGo && event.repeat)) return;
     keys ??= { x: -130, y: 80 };
     if (isLettingGo) {
-      if (Math.abs(keys.x) >= SMALLEST_PULL) onLetGo(pullTo(keys.x, keys.y));
+      if (Math.abs(keys.x) >= SMALLEST_PULL) onLetGo(pullTo(keys.x, keys.y, getKnots()));
       return;
     }
     const [x, y] = moves[event.key];
     keys = { x: Math.max(-176, Math.min(176, keys.x + x)), y: Math.max(-20, Math.min(230, keys.y + y)) };
-    onPull(pullTo(keys.x, keys.y));
+    onPull(pullTo(keys.x, keys.y, getKnots()));
   });
 }
