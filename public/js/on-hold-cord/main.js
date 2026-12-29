@@ -3,6 +3,7 @@
  *
  * To reach a human you need a five-number code, and nobody wants to give it to you.
  * You have one, but these characters just locked it. passcode.js shows how.
+ * Nothing moves until the player presses the big start button.
  * There are five rounds, and each one unlocks a number. A round goes like this:
  *   1. The phone line gives you an excuse, and characters sit on shelves.  rounds.js
  *   2. The player pulls the phone back on its cord and lets go.            cord.js
@@ -52,6 +53,7 @@ const shown = { ...REST }; // where the phone is drawn right now
 const round = {}; // everything about the round being played. startRound fills it in.
 let { code, won } = loadPlace(); // the five numbers, and the ones unlocked so far
 let roundNumber = won.length;
+let hasStarted = false; // true once the start button is pressed
 let isNewCall = !won.length; // the locking scene plays once, at the start of a call
 let knots = 0; // how tangled the cord is. Every miss adds one.
 let untangleAt = 0; // when the phone started spinning the knots out
@@ -70,13 +72,13 @@ function startRound() {
   Object.assign(round, {
     plan,
     world: createWorld(plan),
-    phase: plan.isFinale ? 'watching' : 'aiming', // watching, aiming, swinging, dialing or won
+    phase: 'watching', // beginRound changes it. watching, aiming, swinging, dialing or won
     heldAt: null, // where the player is holding the phone
     hint: null, // the pull that the demo hand shows
     dial: null, // the rotary phone, in the big finish
-    hintFrom: performance.now() + (roundNumber === 0 ? 1800 : 6000),
-    teaseAt: performance.now() + 500, // when somebody next sticks a tongue out
-    danceAt: performance.now() + 4300, // when somebody next gets big and dances
+    hintFrom: Infinity, // when the hand shows what to do
+    teaseAt: Infinity, // when somebody next sticks a tongue out
+    danceAt: Infinity, // when somebody next gets big and dances
     dancer: null,
     crier: null,
     cryAt: Infinity, // when the next big cry starts. The finish sets it.
@@ -90,10 +92,23 @@ function startRound() {
   round.world.characters.forEach(addCharacter);
   drawCode(won, ROUNDS.length);
   updateLayout();
+  if (hasStarted) beginRound();
+}
+
+/** Everything is in its place. Go! */
+function beginRound() {
+  const { plan } = round;
   if (plan.isFinale) {
     showOff();
     return;
   }
+  const now = performance.now();
+  Object.assign(round, {
+    phase: 'aiming',
+    hintFrom: now + (roundNumber === 0 ? 1800 : 6000),
+    teaseAt: now + 500,
+    danceAt: now + 4300,
+  });
   round.hint = helpfulPull();
   showMessage(plan.says);
   if (isNewCall) {
@@ -113,7 +128,6 @@ async function lockItUp() {
   round.phase = 'watching';
   page.stage.classList.add('is-locking');
   drawCode(code, ROUNDS.length);
-  await untilOnScreen();
   await wait(1300);
   if (isOver()) return;
   page.stage.classList.add('is-ganging-up');
@@ -131,21 +145,6 @@ function finishLocking() {
   round.hintFrom = performance.now() + 1500;
   everybodyLaughs();
   announce(`${round.plan.says} They locked your code. Knock all ${round.plan.who.length} of them down to unlock a number.`);
-}
-
-/** On the home page, the game loads before anybody has scrolled down to it. */
-function untilOnScreen() {
-  return new Promise((done) => {
-    const watcher = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        watcher.disconnect();
-        done();
-      },
-      { threshold: 0.6 },
-    );
-    watcher.observe(page.stage);
-  });
 }
 
 function addShelf({ x, y, width }) {
@@ -598,9 +597,34 @@ function adjustForHomePage() {
   page.moreGames.target = '_parent';
 }
 
+/* ---------- the start button ---------- */
+
+/** Testers could not tell if this was a video or a game, so it holds still and asks to be played. */
+function showStartButton() {
+  const isTouch = matchMedia('(hover: none)').matches;
+  byId('start-words').textContent = won.length ? 'Keep playing' : isTouch ? 'Tap to play' : 'Click to play';
+  setCovered(true);
+}
+
+function start() {
+  if (hasStarted) return;
+  hasStarted = true;
+  setCovered(false);
+  if (!round.dial) byId('grab').focus({ preventScroll: true, focusVisible: false });
+  beginRound();
+}
+
+/** While the start button is up, nothing behind it can be reached by keyboard or screen reader. */
+function setCovered(isCovered) {
+  page.stage.classList.toggle('is-not-started', isCovered);
+  page.cardArea.inert = isCovered;
+  byId('grab').inert = isCovered;
+}
+
 /* ---------- go ---------- */
 
 adjustForHomePage();
+showStartButton();
 
 listenForPulls({
   canPull: () => round.phase === 'aiming',
@@ -612,12 +636,13 @@ listenForPulls({
   },
   onLetGo: swing,
 });
+byId('start').addEventListener('click', start);
 byId('big-button').addEventListener('click', () => {
   if (round.phase === 'won') goToRound(roundNumber + 1);
   else startRound();
 });
 const skipLocking = () => {
-  if (round.phase === 'watching' && !round.plan.isFinale) finishLocking();
+  if (hasStarted && round.phase === 'watching' && !round.plan.isFinale) finishLocking();
 };
 addEventListener('pointerdown', skipLocking, true);
 addEventListener('keydown', skipLocking, true);

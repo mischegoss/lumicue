@@ -103,6 +103,77 @@
   display: block;
 }
 
+/* The start screen: the game, dimmed, with one big button on top */
+#start {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  width: 100%;
+  padding: 0;
+  background: rgb(21 10 82 / 60%);
+  color: #fff;
+}
+.is-not-started #start {
+  display: block;
+}
+.is-not-started #message {
+  visibility: hidden;
+}
+#start:focus-visible {
+  outline-offset: -8px;
+}
+/* The title sits above the wall phone, and the button in the middle of the picture */
+#start-title,
+#start-label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--from-bottom) * var(--scale));
+  translate: -50% 0;
+}
+#start-title {
+  --from-bottom: 632px;
+  width: calc(380px * var(--scale));
+  font-size: calc(47px * var(--scale));
+  line-height: 1;
+  text-wrap: balance;
+}
+#start-label {
+  --from-bottom: 262px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: calc(22px * var(--scale)) calc(30px * var(--scale));
+  border: 5px solid var(--ink);
+  border-radius: 20px;
+  background: var(--yellow);
+  box-shadow: 0 7px 0 var(--ink);
+  color: var(--ink);
+  font-size: calc(34px * var(--scale));
+  line-height: 1;
+  white-space: nowrap;
+  animation: come-on 1.6s ease-in-out infinite;
+}
+#start-label svg {
+  flex: none;
+  width: 0.85em;
+}
+#start-words {
+  padding-top: 0.14em; /* these letters sit a little high */
+}
+#start:hover #start-label {
+  background: #fff3cf;
+}
+#start:active #start-label {
+  box-shadow: 0 2px 0 var(--ink);
+  translate: -50% 5px;
+}
+@keyframes come-on {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
 /* The passcode. Characters fall behind it. */
 #code {
   position: absolute;
@@ -305,6 +376,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #start-label,
   .is-ganging-up .character svg,
   .is-whirling #card-area,
   .is-exploding #stage-flash,
