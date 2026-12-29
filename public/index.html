@@ -6,7 +6,7 @@
     <title>LumiCue: short, silly games for caregivers</title>
     <meta
       name="description"
-      content="LumiCue is an app filled with short, snarkily fun, low-tech games for caregivers, plus a way to reach a real person when you need actual help. No ads." />
+      content="LumiCue is a growing set of short, snarkily fun, low-tech games for caregivers, plus a way to reach a real person when you need actual help. No ads." />
     <meta property="og:title" content="LumiCue: short, silly games for caregivers" />
     <meta
       property="og:description"
@@ -38,7 +38,8 @@
               <path
                 d="M32 35.5V38M32 50v2.5M23.5 44H26M38 44h2.5M26 38l1.8 1.8M36.2 48.2L38 50M26 50l1.8-1.8M36.2 39.8L38 38" />
             </g></svg
-          ><span>LumiCue</span>
+          ><span>LumiCue<span class="colon">:</span></span>
+          <span class="tagline">Short, silly games for caregivers</span>
         </p>
       </div>
     </header>
@@ -87,7 +88,7 @@
           <div>
             <h2>What is LumiCue?</h2>
             <p>
-              LumiCue is an app filled with short, snarkily fun, low-tech games for caregivers. No advice, no extra
+              LumiCue is a growing set of short, snarkily fun, low-tech games for caregivers. No advice, no extra
               stress, no ragebaiting calls for you to “just relax for a while.”
             </p>
             <p>
@@ -96,7 +97,7 @@
             </p>
             <p>
               <strong
-                >It’s free, and there’s no app store. Preview the first game here (with new games added soon). You’ll be
+                >It’s free, and there’s no app store. The first one is a preview. More are coming soon. You’ll be
                 able to add it to your phone, too.</strong
               >
             </p>
@@ -120,7 +121,7 @@
             <p>Fling the rotary phone to unlock the code, but watch out for tangling cords and piles of paperwork.</p>
             <p>P.S. There is no sound. If you know what a rotary phone is, you’ve heard enough hold music in your lifetime anyhow.</p>
           </div>
-          <iframe name="demo" src="on-hold?v=27" title="Where’s My Code? Playable preview" loading="lazy"></iframe>
+          <iframe name="demo" src="on-hold?v=28" title="Where’s My Code? Playable preview" loading="lazy"></iframe>
         </div>
       </section>
 
@@ -140,17 +141,9 @@
       <section class="signup" id="signup">
         <div class="wrap">
           <div id="signup-questions">
-            <h2 id="signup-title" tabindex="-1">Help us make the next game</h2>
-            <p>We’ll also email you when there’s a new game.</p>
+            <h2 id="signup-title" tabindex="-1">Get the next game when it’s ready</h2>
+            <p>Leave your email and we’ll write when there’s a new game.</p>
             <form id="signup-form" novalidate>
-              <div>
-                <label for="bugging-you">What’s bugging you?</label
-                ><textarea id="bugging-you" rows="2" maxlength="450"></textarea>
-              </div>
-              <div>
-                <label for="next-game">What game would you like to see next?</label
-                ><textarea id="next-game" rows="2" maxlength="450"></textarea>
-              </div>
               <div>
                 <label for="email">Your email</label
                 ><input
@@ -160,6 +153,14 @@
                   maxlength="200"
                   required
                   aria-describedby="signup-error" />
+              </div>
+              <div>
+                <label for="bugging-you">What’s bugging you? <span class="optional">(optional)</span></label
+                ><textarea id="bugging-you" rows="2" maxlength="450"></textarea>
+              </div>
+              <div>
+                <label for="next-game">What game would you like to see next? <span class="optional">(optional)</span></label
+                ><textarea id="next-game" rows="2" maxlength="450"></textarea>
               </div>
               <div class="bot-trap" aria-hidden="true">
                 <label for="website">Leave this blank</label><input id="website" tabindex="-1" autocomplete="off" />
@@ -181,7 +182,8 @@
           <div class="promise-sign">
             <h2>We do not sell your data.</h2>
             <p>
-              We use your email only to write to you about LumiCue. There are no ads and no ad trackers, and nobody
+              We use your email only to write to you about LumiCue. We use your answers only to come up with new games.
+              Please leave out names and medical details. There are no ads and no ad trackers, and nobody
               pays us to point you anywhere. The games don’t
               collect anything about you. There is no AI in the background.
             </p>

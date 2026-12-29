@@ -100,6 +100,25 @@ header {
 .logo span {
   padding-top: 6px;
 }
+.logo .tagline {
+  font-weight: 400;
+  font-size: 22px;
+}
+/* On phones, the tagline goes on its own line, so the colon is only for screen readers */
+@media (max-width: 599px) {
+  .logo {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .logo .tagline {
+    flex-basis: 100%;
+    font-size: clamp(18px, 5.4vw, 21px);
+  }
+  .logo .colon {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+}
 section {
   padding: 56px 0;
 }

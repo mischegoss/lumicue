@@ -17,6 +17,9 @@ label {
   line-height: 1.25;
   margin-bottom: 7px;
 }
+.optional {
+  font-weight: 400;
+}
 input,
 textarea {
   display: block;

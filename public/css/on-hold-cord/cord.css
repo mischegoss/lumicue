@@ -102,6 +102,11 @@
 .is-beaten #big-button {
   display: block;
 }
+/* After a win, it sits in the middle, where the start button was. At the bottom, it could be
+   below the edge of the window on the home page, and the game looked broken. */
+.is-beaten #big-button {
+  bottom: calc(262px * var(--scale));
+}
 
 /* The start screen: the game, dimmed, with one big button on top */
 #start {
